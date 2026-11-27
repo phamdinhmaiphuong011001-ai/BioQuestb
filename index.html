@@ -1503,76 +1503,7 @@ function pomPickUnseenQuestion(currentIndex, stage) {
   return null;
 }
 
-async function nextQuestion() {
-  if (gameHearts <= 0) {
-    if (confirm('Bệnh nhân nguy kịch! Bạn đã hết 3 tim. Bạn có muốn hồi sinh tại chặng này không?')) {
-      gameHearts = 3; updateHud();
-    } else { return; }
-  }
-
-  if (gameLevel > 200) {
-    showCelebrationModal();
-    return;
-  }
-
-  isAnswered = false;
-  document.getElementById('gameActionBtn').classList.add('hidden');
-  document.getElementById('gameExplain').style.display = 'none';
-
-  const stage = getCurrentStageInfo(gameLevel);
-  updateHud();
-
-  const currentIndex = gameLevel - 1;
-  if (Array.isArray(sessionGameQuestions) && sessionGameQuestions.length <= currentIndex + 4) {
-    try {
-      await prefetchNextQuestions(stage);
-    } catch (e) {}
-  }
-
-  let currentQ = sessionGameQuestions && sessionGameQuestions[currentIndex];
-  const seen = pomGetSeenSet();
-  if (!currentQ || !currentQ.q || seen.has(pomNormalizeText(currentQ.q))) {
-    currentQ = pomPickUnseenQuestion(currentIndex, stage);
-  }
-
-  if (!currentQ || !Array.isArray(currentQ.opts) || currentQ.opts.length === 0) {
-    return;
-  }
-
-  pomMarkSeen(currentQ.q);
-
-  const shuffledOpts = currentQ.opts.map((text, idx) => ({ text, isCorrect: (idx === currentQ.ans) }));
-  for (let i = shuffledOpts.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffledOpts[i], shuffledOpts[j]] = [shuffledOpts[j], shuffledOpts[i]];
-  }
-
-  document.getElementById('gameQuestion').textContent = `Câu ${gameLevel}: ${currentQ.q}`;
-  const optBox = document.getElementById('gameOptions');
-  optBox.innerHTML = '';
-
-  shuffledOpts.forEach((o, i) => {
-    const btn = document.createElement('button');
-    btn.className = 'p-btn';
-    btn.innerHTML = `<span class="p-key">${String.fromCharCode(65 + i)}</span> <span>${o.text}</span>`;
-    btn.onclick = () => answerQuestion(btn, o.isCorrect, currentQ);
-    optBox.appendChild(btn);
-  });
-
-  clearInterval(gameTimerInterval);
-  currentRemainingTime = stage.time;
-  const timerEl = document.getElementById('hudTimer');
-  timerEl.textContent = currentRemainingTime + 's';
-
-  gameTimerInterval = setInterval(() => {
-    currentRemainingTime--;
-    timerEl.textContent = currentRemainingTime + 's';
-    if (currentRemainingTime <= 0) {
-      clearInterval(gameTimerInterval);
-      timeoutQuestion(currentQ);
-    }
-  }, 1000);
-}
+function answerQuestion(selectedBtn, isCorrect, qObj) {
 function answerQuestion(selectedBtn, isCorrect, qObj) {
   if (isAnswered) return;
   isAnswered = true;
