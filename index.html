@@ -3378,12 +3378,13 @@ window.addEventListener('DOMContentLoaded', () => {
     console.error("Lỗi khởi tạo:", err);
   }
 });
-  // === BỌC TRỰC TIẾP HÀM nextQuestion() CHO PATH OF MEDICINE ===
+  // === CHỐNG LẶP CÂU HỎI MẠNH CHO PATH OF MEDICINE (THEO DÕI TRỰC TIẾP #gameQuestion) ===
 (() => {
-  const SEEN_KEY = 'bioquest_pom_seen_questions_v1';
-  const POOL_KEY = 'bioquest_pom_dynamic_pool_v1';
+  const SEEN_KEY = 'bioquest_pom_seen_questions_v2';
+  const POOL_KEY = 'bioquest_pom_dynamic_pool_v2';
   const SESSION_SEEN = new Set();
-  let isRefilling = false;
+  let isSwapping = false;
+  let isFetching = false;
 
   const normalizeQ = (str = '') =>
     String(str)
@@ -3394,6 +3395,12 @@ window.addEventListener('DOMContentLoaded', () => {
       .replace(/\s+/g, ' ')
       .trim();
 
+  const isPlaceholderText = (norm) =>
+    !norm ||
+    norm.includes('nhan bat dau ca truc') ||
+    norm.includes('path of medicine') ||
+    norm.length < 12;
+
   const loadSeenSet = () => {
     const set = new Set(SESSION_SEEN);
     try {
@@ -3403,19 +3410,16 @@ window.addEventListener('DOMContentLoaded', () => {
     return set;
   };
 
-  const markCurrentQuestionSeen = () => {
-    const qEl = document.getElementById('gameQuestion');
-    const txt = qEl ? (qEl.innerText || qEl.textContent || '') : '';
-    const norm = normalizeQ(txt);
-    if (!norm || norm.includes('nhan bat dau ca truc') || norm.includes('path of medicine')) return;
+  const saveSeenNorm = (norm) => {
+    if (isPlaceholderText(norm)) return;
     SESSION_SEEN.add(norm);
-    const arr = Array.from(loadSeenSet()).slice(-500);
+    const arr = Array.from(loadSeenSet()).slice(-600);
     try {
       localStorage.setItem(SEEN_KEY, JSON.stringify(arr));
     } catch (e) {}
   };
 
-  const loadDynamicPool = () => {
+  const loadPool = () => {
     try {
       const raw = JSON.parse(localStorage.getItem(POOL_KEY) || '[]');
       return Array.isArray(raw) ? raw : [];
@@ -3424,29 +3428,29 @@ window.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  const saveDynamicPool = (list) => {
-    if (!Array.isArray(list) || !list.length) return;
+  const saveToPool = (items) => {
+    if (!Array.isArray(items) || !items.length) return;
     const map = new Map();
-    for (const item of [...loadDynamicPool(), ...list]) {
-      const key = normalizeQ(item && item.question);
-      if (key && !map.has(key)) map.set(key, item);
+    for (const q of [...loadPool(), ...items]) {
+      const k = normalizeQ(q && q.question);
+      if (k && !map.has(k)) map.set(k, q);
     }
     try {
-      localStorage.setItem(POOL_KEY, JSON.stringify(Array.from(map.values()).slice(-300)));
+      localStorage.setItem(POOL_KEY, JSON.stringify(Array.from(map.values()).slice(-400)));
     } catch (e) {}
   };
 
-  async function fetchFreshBioQuestions(count = 8) {
+  async function fetchGeminiQuestions(count = 10) {
     const key = typeof GEMINI_API_KEY === 'string' && GEMINI_API_KEY.trim() ? GEMINI_API_KEY.trim() : '';
-    if (!key || isRefilling) return [];
-    isRefilling = true;
+    if (!key || isFetching) return [];
+    isFetching = true;
     try {
-      const recent = Array.from(loadSeenSet()).slice(-25).join(' | ');
+      const seenList = Array.from(loadSeenSet()).slice(-30).join(' | ');
       const prompt = [
-        `Tạo ${count} câu hỏi trắc nghiệm Sinh học THPT (chương trình GDPT 2018) cho game Path of Medicine.`,
-        `Đa dạng kiến thức: Di truyền học (Menđen, Moocgan, di truyền liên kết giới tính, phả hệ), Sinh học tế bào, Sinh lý thực vật & động vật, Tiến hóa, Sinh thái học.`,
-        `Mỗi câu gồm 4 phương án A, B, C, D, 1 đáp án đúng và giải thích ngắn gọn.`,
-        `TUYỆT ĐỐI KHÔNG lặp lại hoặc trùng ý các câu đã làm: ${recent || 'Chưa có'}.`,
+        `Tạo ${count} câu hỏi trắc nghiệm Sinh học THPT (GDPT 2018) cho game Path of Medicine.`,
+        `Phủ đều các mảng: Di truyền học (Menđen, Moocgan, liên kết gen, hoán vị gen, phả hệ), Sinh học tế bào, Chuyển hóa vật chất & năng lượng, Sinh lý thực vật - động vật, Tiến hóa, Sinh thái học.`,
+        `Mỗi câu 4 đáp án A, B, C, D, 1 đáp án đúng, giải thích ngắn gọn.`,
+        `TUYỆT ĐỐI KHÔNG lặp lại hoặc trùng nội dung các câu đã xuất hiện: ${seenList || 'Chưa có'}.`,
         `Chỉ trả về JSON mảng thuần túy: [{"question":"...","options":["...","...","...","..."],"correctIndex":0,"explain":"..."}]`
       ].join('\n');
 
@@ -3463,33 +3467,34 @@ window.addEventListener('DOMContentLoaded', () => {
       );
       if (!res.ok) return [];
       const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-      const parsed = JSON.parse(text);
-      if (!Array.isArray(parsed)) return [];
-      return parsed.filter((q) => q && q.question && Array.isArray(q.options) && q.options.length === 4);
+      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+      const arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr.filter((x) => x && x.question && Array.isArray(x.options) && x.options.length === 4);
     } catch (e) {
       return [];
     } finally {
-      isRefilling = false;
+      isFetching = false;
     }
   }
 
-  function applyQuestionToGameUI(qObj) {
-    if (!qObj || !qObj.question || !Array.isArray(qObj.options) || qObj.options.length !== 4) return;
+  function renderQuestionNow(qObj) {
+    if (!qObj || !qObj.question || !Array.isArray(qObj.options) || qObj.options.length !== 4) return false;
     const qEl = document.getElementById('gameQuestion');
     const optEl = document.getElementById('gameOptions');
     const expEl = document.getElementById('gameExplain');
-    if (!qEl || !optEl) return;
+    if (!qEl || !optEl) return false;
 
-    // Đảo ngẫu nhiên vị trí đáp án
-    const correctText = qObj.options[typeof qObj.correctIndex === 'number' ? qObj.correctIndex : 0];
-    const shuffled = [...qObj.options];
-    for (let i = shuffled.length - 1; i > 0; i--) {
+    const correctIdxRaw = typeof qObj.correctIndex === 'number' ? qObj.correctIndex : 0;
+    const correctAnswerText = qObj.options[correctIdxRaw] ?? qObj.options[0];
+    const choices = [...qObj.options];
+    for (let i = choices.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      [choices[i], choices[j]] = [choices[j], choices[i]];
     }
-    const newCorrectIdx = Math.max(0, shuffled.indexOf(correctText));
+    const newCorrectIdx = Math.max(0, choices.indexOf(correctAnswerText));
 
+    isSwapping = true;
     qEl.textContent = qObj.question;
     if (expEl) {
       expEl.textContent = qObj.explain ? `💡 Giải thích: ${qObj.explain}` : '';
@@ -3497,77 +3502,109 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     optEl.innerHTML = '';
-    const labels = ['A', 'B', 'C', 'D'];
-    shuffled.forEach((optText, idx) => {
+    const letters = ['A', 'B', 'C', 'D'];
+    choices.forEach((optText, idx) => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'pixel-option-btn';
-      btn.textContent = `${labels[idx]}. ${optText}`;
+      btn.textContent = `${letters[idx]}. ${optText}`;
       btn.onclick = () => {
-        const allBtns = optEl.querySelectorAll('button');
-        allBtns.forEach((b) => (b.disabled = true));
+        const btns = optEl.querySelectorAll('button');
+        btns.forEach((b) => (b.disabled = true));
         if (idx === newCorrectIdx) {
           btn.classList.add('correct');
         } else {
           btn.classList.add('wrong');
-          if (allBtns[newCorrectIdx]) allBtns[newCorrectIdx].classList.add('correct');
+          if (btns[newCorrectIdx]) btns[newCorrectIdx].classList.add('correct');
         }
         if (expEl && qObj.explain) expEl.style.display = 'block';
       };
       optEl.appendChild(btn);
     });
 
-    markCurrentQuestionSeen();
+    saveSeenNorm(normalizeQ(qObj.question));
+    setTimeout(() => {
+      isSwapping = false;
+    }, 60);
+    return true;
   }
 
-  function installNextQuestionGuard() {
-    if (typeof window.nextQuestion !== 'function' || window.nextQuestion._pomAntiRepeat) return;
-    const origNextQuestion = window.nextQuestion;
+  async function ensureNonRepeatingQuestion() {
+    if (isSwapping) return;
+    const qEl = document.getElementById('gameQuestion');
+    if (!qEl) return;
 
-    window.nextQuestion = async function (...args) {
-      // Ghi nhận câu vừa làm xong trước khi sang câu mới
-      markCurrentQuestionSeen();
-      const prevNorm = normalizeQ(document.getElementById('gameQuestion')?.innerText || '');
+    const norm = normalizeQ(qEl.innerText || qEl.textContent || '');
+    if (isPlaceholderText(norm)) return;
 
-      const result = await origNextQuestion.apply(this, args);
+    const seen = loadSeenSet();
+    if (!seen.has(norm)) {
+      saveSeenNorm(norm);
+      return;
+    }
 
-      // Đợi microtask/render hoàn tất rồi kiểm tra xem câu mới có bị trùng không
-      await new Promise((r) => setTimeout(r, 80));
-      const currNorm = normalizeQ(document.getElementById('gameQuestion')?.innerText || '');
-      const seen = loadSeenSet();
+    // Câu hiện tại đã từng xuất hiện -> đổi ngay sang câu chưa từng làm
+    let candidates = loadPool().filter((q) => {
+      const k = normalizeQ(q && q.question);
+      return k && !seen.has(k);
+    });
 
-      if (!currNorm || currNorm === prevNorm || seen.has(currNorm)) {
-        const dynPool = loadDynamicPool().filter((item) => !seen.has(normalizeQ(item.question)));
-        if (dynPool.length > 0) {
-          const picked = dynPool[Math.floor(Math.random() * dynPool.length)];
-          applyQuestionToGameUI(picked);
-        } else {
-          const freshBatch = await fetchFreshBioQuestions(8);
-          if (freshBatch.length > 0) {
-            saveDynamicPool(freshBatch);
-            const unused = freshBatch.filter((item) => !seen.has(normalizeQ(item.question)));
-            applyQuestionToGameUI(unused[0] || freshBatch[0]);
-          } else {
-            // Hết mọi câu và không gọi được AI -> xóa lịch sử cũ để bốc lại vòng mới
-            SESSION_SEEN.clear();
-            try { localStorage.removeItem(SEEN_KEY); } catch (e) {}
-          }
-        }
-      } else {
-        markCurrentQuestionSeen();
+    if (candidates.length === 0) {
+      const generated = await fetchGeminiQuestions(10);
+      if (generated.length > 0) {
+        saveToPool(generated);
+        candidates = generated.filter((q) => !seen.has(normalizeQ(q.question)));
       }
-      return result;
-    };
+    }
 
-    window.nextQuestion._pomAntiRepeat = true;
+    if (candidates.length > 0) {
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+      renderQuestionNow(picked);
+    } else {
+      // Nếu thật sự hết toàn bộ kho và không gọi thêm được -> làm mới lịch sử cũ
+      SESSION_SEEN.clear();
+      try { localStorage.removeItem(SEEN_KEY); } catch (e) {}
+      saveSeenNorm(norm);
+    }
   }
+
+  function hookObserver() {
+    const qEl = document.getElementById('gameQuestion');
+    if (!qEl || qEl._pomObserved) return;
+    qEl._pomObserved = true;
+
+    const observer = new MutationObserver(() => {
+      if (!isSwapping) {
+        ensureNonRepeatingQuestion();
+      }
+    });
+    observer.observe(qEl, { childList: true, characterData: true, subtree: true });
+  }
+
+  function hookNextBtn() {
+    if (typeof window.nextQuestion === 'function' && !window.nextQuestion._pomHooked) {
+      const orig = window.nextQuestion;
+      window.nextQuestion = async function (...args) {
+        const res = await orig.apply(this, args);
+        setTimeout(ensureNonRepeatingQuestion, 120);
+        setTimeout(ensureNonRepeatingQuestion, 600);
+        return res;
+      };
+      window.nextQuestion._pomHooked = true;
+    }
+  }
+
+  const init = () => {
+    hookObserver();
+    hookNextBtn();
+  };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', installNextQuestionGuard);
+    document.addEventListener('DOMContentLoaded', init);
   } else {
-    installNextQuestionGuard();
+    init();
   }
-  setTimeout(installNextQuestionGuard, 500);
+  setInterval(init, 1000);
 })();
 </script>
 </body>
