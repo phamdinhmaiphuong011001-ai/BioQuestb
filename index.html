@@ -1426,6 +1426,83 @@ Yêu cầu bắt buộc: Trả về DUY NHẤT một chuỗi JSON hợp lệ kh�
   }
 }
 
+const POM_SEEN_STORAGE_KEY = 'bioquest_pom_seen_q_v3';
+
+function pomNormalizeText(s = '') {
+  return String(s)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\w\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function pomGetSeenSet() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(POM_SEEN_STORAGE_KEY) || '[]');
+    return new Set(Array.isArray(arr) ? arr : []);
+  } catch (e) {
+    return new Set();
+  }
+}
+
+function pomMarkSeen(qText) {
+  const norm = pomNormalizeText(qText);
+  if (!norm) return;
+  const set = pomGetSeenSet();
+  set.add(norm);
+  try {
+    localStorage.setItem(POM_SEEN_STORAGE_KEY, JSON.stringify(Array.from(set).slice(-600)));
+  } catch (e) {}
+}
+
+function pomPickUnseenQuestion(currentIndex, stage) {
+  const seen = pomGetSeenSet();
+  const candidates = [];
+
+  if (Array.isArray(sessionGameQuestions)) {
+    for (let i = currentIndex; i < sessionGameQuestions.length; i++) {
+      if (sessionGameQuestions[i]) candidates.push(sessionGameQuestions[i]);
+    }
+    for (let i = 0; i < currentIndex; i++) {
+      if (sessionGameQuestions[i]) candidates.push(sessionGameQuestions[i]);
+    }
+  }
+
+  if (Array.isArray(SEED_QUESTIONS) && SEED_QUESTIONS.length > 0) {
+    const startSeed = (currentIndex * 7) % SEED_QUESTIONS.length;
+    for (let offset = 0; offset < SEED_QUESTIONS.length; offset++) {
+      const item = SEED_QUESTIONS[(startSeed + offset) % SEED_QUESTIONS.length];
+      if (item) candidates.push(item);
+    }
+  }
+
+  for (const q of candidates) {
+    const norm = pomNormalizeText(q && q.q);
+    if (norm && !seen.has(norm)) {
+      return q;
+    }
+  }
+
+  // Nếu toàn bộ câu hiện có đều đã xuất hiện, reset bộ nhớ lịch sử và chọn câu khác với câu vừa rồi
+  try {
+    localStorage.removeItem(POM_SEEN_STORAGE_KEY);
+  } catch (e) {}
+
+  const fallbackPool = [
+    ...(Array.isArray(sessionGameQuestions) ? sessionGameQuestions : []),
+    ...(Array.isArray(SEED_QUESTIONS) ? SEED_QUESTIONS : [])
+  ].filter(Boolean);
+
+  if (fallbackPool.length > 0) {
+    const randomIdx = Math.floor(Math.random() * fallbackPool.length);
+    return fallbackPool[randomIdx];
+  }
+
+  return null;
+}
+
 async function nextQuestion() {
   if (gameHearts <= 0) {
     if (confirm('Bệnh nhân nguy kịch! Bạn đã hết 3 tim. Bạn có muốn hồi sinh tại chặng này không?')) {
@@ -1446,14 +1523,23 @@ async function nextQuestion() {
   updateHud();
 
   const currentIndex = gameLevel - 1;
-  if (sessionGameQuestions.length <= currentIndex + 3) {
-    prefetchNextQuestions(stage);
+  if (Array.isArray(sessionGameQuestions) && sessionGameQuestions.length <= currentIndex + 4) {
+    try {
+      await prefetchNextQuestions(stage);
+    } catch (e) {}
   }
 
-  let currentQ = sessionGameQuestions[currentIndex];
-  if (!currentQ) {
-    currentQ = SEED_QUESTIONS[currentIndex % SEED_QUESTIONS.length];
+  let currentQ = sessionGameQuestions && sessionGameQuestions[currentIndex];
+  const seen = pomGetSeenSet();
+  if (!currentQ || !currentQ.q || seen.has(pomNormalizeText(currentQ.q))) {
+    currentQ = pomPickUnseenQuestion(currentIndex, stage);
   }
+
+  if (!currentQ || !Array.isArray(currentQ.opts) || currentQ.opts.length === 0) {
+    return;
+  }
+
+  pomMarkSeen(currentQ.q);
 
   const shuffledOpts = currentQ.opts.map((text, idx) => ({ text, isCorrect: (idx === currentQ.ans) }));
   for (let i = shuffledOpts.length - 1; i > 0; i--) {
@@ -1487,7 +1573,6 @@ async function nextQuestion() {
     }
   }, 1000);
 }
-
 function answerQuestion(selectedBtn, isCorrect, qObj) {
   if (isAnswered) return;
   isAnswered = true;
