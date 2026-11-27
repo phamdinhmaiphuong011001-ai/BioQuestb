@@ -821,6 +821,210 @@ if (!savedKey || savedKey.includes('AFF2Dj68XZQ') || savedKey.includes('Pkscw') 
   try { localStorage.setItem('bioquest_gemini_key', DEFAULT_GEMINI_KEY); } catch(e) {}
 }
 let GEMINI_API_KEY = savedKey;
+  // === TÍCH HỢP CHỐNG LẶP TRỰC TIẾP CHO PATH OF MEDICINE ===
+(() => {
+  const SEEN_KEY = 'bioquest_pom_seen_questions_v1';
+  const POOL_KEY = 'bioquest_pom_dynamic_pool_v1';
+  const SESSION_SEEN = new Set();
+
+  const normalizeQ = (str = '') =>
+    String(str)
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^\w\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  const extractQuestionText = (item) => {
+    if (!item) return '';
+    if (typeof item === 'string') return item;
+    return item.question || item.q || item.prompt || item.text || item.title || item.content || '';
+  };
+
+  const loadSeenSet = () => {
+    const set = new Set(SESSION_SEEN);
+    try {
+      const saved = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
+      if (Array.isArray(saved)) saved.forEach((k) => k && set.add(k));
+    } catch (e) {}
+    return set;
+  };
+
+  const markSeen = (item) => {
+    const raw = extractQuestionText(item);
+    const norm = normalizeQ(raw);
+    if (!norm) return;
+    SESSION_SEEN.add(norm);
+    const merged = Array.from(loadSeenSet()).slice(-500);
+    try {
+      localStorage.setItem(SEEN_KEY, JSON.stringify(merged));
+    } catch (e) {}
+  };
+
+  const loadDynamicPool = () => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(POOL_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  };
+
+  const appendDynamicPool = (items) => {
+    if (!Array.isArray(items) || items.length === 0) return;
+    const current = loadDynamicPool();
+    const map = new Map();
+    for (const q of [...current, ...items]) {
+      const k = normalizeQ(extractQuestionText(q));
+      if (k && !map.has(k)) map.set(k, q);
+    }
+    try {
+      localStorage.setItem(POOL_KEY, JSON.stringify(Array.from(map.values()).slice(-300)));
+    } catch (e) {}
+  };
+
+  const shuffleQuestionOptions = (q) => {
+    if (!q || typeof q !== 'object') return q;
+    const opts = q.options || q.choices || q.answers;
+    if (!Array.isArray(opts) || opts.length < 2) return q;
+
+    const correctIdx =
+      typeof q.correctIndex === 'number'
+        ? q.correctIndex
+        : typeof q.answerIndex === 'number'
+        ? q.answerIndex
+        : typeof q.correct === 'number'
+        ? q.correct
+        : 0;
+
+    const correctVal = opts[correctIdx];
+    const copy = [...opts];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    const nextIdx = correctVal !== undefined ? Math.max(0, copy.indexOf(correctVal)) : 0;
+
+    const updated = { ...q, options: copy, correctIndex: nextIdx };
+    if (Array.isArray(q.choices)) updated.choices = copy;
+    if (Array.isArray(q.answers)) updated.answers = copy;
+    if (typeof q.answerIndex === 'number') updated.answerIndex = nextIdx;
+    if (typeof q.correct === 'number') updated.correct = nextIdx;
+    return updated;
+  };
+
+  async function requestGeminiBatch(topic = 'Sinh học THPT GDPT 2018', count = 8) {
+    const key = typeof GEMINI_API_KEY === 'string' && GEMINI_API_KEY.trim() ? GEMINI_API_KEY.trim() : '';
+    if (!key) return [];
+    const recentSeen = Array.from(loadSeenSet()).slice(-20).join(' | ');
+    const prompt = [
+      `Bạn là hệ thống ra đề cho game Sinh học Path of Medicine (chương trình GDPT 2018, chủ đề/cấp độ: ${topic}).`,
+      `Hãy tạo ${count} câu hỏi trắc nghiệm hoàn toàn mới, đa dạng chủ đề (Di truyền học, Sinh học tế bào, Sinh lý thực vật - động vật, Tiến hóa, Sinh thái học).`,
+      `Mỗi câu gồm 4 phương án lựa chọn, 1 đáp án đúng và lời giải thích ngắn gọn.`,
+      `TUYỆT ĐỐI KHÔNG lặp lại hoặc trùng ý các câu đã làm: ${recentSeen || 'Chưa có'}.`,
+      `Chỉ trả về JSON mảng thuần túy dạng: [{"question":"...","options":["...","...","...","..."],"correctIndex":0,"explain":"..."}]`
+    ].join('\n');
+
+    try {
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { responseMimeType: 'application/json' }
+          })
+        }
+      );
+      if (!resp.ok) return [];
+      const data = await resp.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+      const list = JSON.parse(text);
+      if (!Array.isArray(list)) return [];
+      return list.filter((x) => x && extractQuestionText(x) && Array.isArray(x.options) && x.options.length === 4);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  async function resolveUniqueQuestion(candidateList = [], topic = 'Sinh học THPT') {
+    const seen = loadSeenSet();
+    const dyn = loadDynamicPool();
+    const combined = [...dyn, ...(Array.isArray(candidateList) ? candidateList : [])];
+
+    const unseen = combined.filter((item) => {
+      const k = normalizeQ(extractQuestionText(item));
+      return k && !seen.has(k);
+    });
+
+    if (unseen.length > 0) {
+      const picked = unseen[Math.floor(Math.random() * unseen.length)];
+      markSeen(picked);
+      return shuffleQuestionOptions(picked);
+    }
+
+    const aiBatch = await requestGeminiBatch(topic, 8);
+    if (aiBatch.length > 0) {
+      appendDynamicPool(aiBatch);
+      const fresh = aiBatch.filter((item) => !seen.has(normalizeQ(extractQuestionText(item))));
+      const picked = fresh[0] || aiBatch[0];
+      markSeen(picked);
+      return shuffleQuestionOptions(picked);
+    }
+
+    // Hết sạch mọi câu trong kho và ngoại tuyến -> làm mới lịch sử để tiếp tục chơi vòng mới
+    SESSION_SEEN.clear();
+    try { localStorage.removeItem(SEEN_KEY); } catch (e) {}
+    if (combined.length > 0) {
+      const picked = combined[Math.floor(Math.random() * combined.length)];
+      markSeen(picked);
+      return shuffleQuestionOptions(picked);
+    }
+    return null;
+  }
+
+  // Tự động bọc các hàm sinh/lấy câu hỏi phổ biến của Path of Medicine khi trang tải xong
+  window.addEventListener('DOMContentLoaded', () => {
+    const candidateFnNames = [
+      'generateGameQuestion',
+      'getGameQuestion',
+      'nextGameQuestion',
+      'loadLevelQuestion',
+      'generateLevelQuestion',
+      'createPathOfMedicineQuestion',
+      'getNextQuestion'
+    ];
+
+    for (const fnName of candidateFnNames) {
+      if (typeof window[fnName] === 'function' && !window[fnName]._antiRepeatWrapped) {
+        const originalFn = window[fnName];
+        const wrapped = async function (...args) {
+          const topicHint = typeof args[0] === 'string' ? args[0] : (args[0]?.topic || 'Sinh học THPT');
+          const rawResult = await originalFn.apply(this, args);
+          const pool = Array.isArray(rawResult) ? rawResult : rawResult ? [rawResult] : [];
+          const uniqueQ = await resolveUniqueQuestion(pool, topicHint);
+          return uniqueQ || rawResult;
+        };
+        wrapped._antiRepeatWrapped = true;
+        window[fnName] = wrapped;
+      }
+    }
+  });
+
+  // Xuất hàm tiện ích để có thể gọi trực tiếp nếu cần
+  window.bioquestAntiRepeat = {
+    resolveUniqueQuestion,
+    requestGeminiBatch,
+    clearSeenHistory: () => {
+      SESSION_SEEN.clear();
+      try {
+        localStorage.removeItem(SEEN_KEY);
+      } catch (e) {}
+    }
+  };
+})();
 
 /* =========================================================
    4. HỆ THỐNG ÂM THANH 8-BIT
