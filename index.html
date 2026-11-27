@@ -433,7 +433,6 @@ body {
   box-shadow: 0 8px 25px rgba(16, 185, 129, 0.5) !important;
 }
 
-
 /* CHATBOT IMAGE UPLOAD & SCREEN CAPTURE */
 .chat-window { width: 390px; max-width: calc(100vw - 1.5rem); height: 500px; }
 .chat-preview-bar {
@@ -462,7 +461,6 @@ body {
   margin-bottom: 0.4rem; border: 1px solid rgba(255,255,255,0.2);
 }
 
-
 /* MULTI-IMAGE GALLERY FOR MATRIX EXAM */
 .matrix-gallery {
   display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center;
@@ -487,7 +485,6 @@ body {
   position: absolute; bottom: 2px; left: 3px; background: rgba(15, 23, 42, 0.85);
   color: #6ee7b7; font-size: 0.65rem; font-weight: 700; padding: 1px 4px; border-radius: 4px;
 }
-
 </style>
 </head>
 <body>
@@ -559,11 +556,9 @@ body {
         <button class="exam-subbtn" id="btnCharBoy" onclick="setGender('male')">👦 Nam Bác Sĩ</button>
       </div>
       <span id="syncStatusBadge" style="font-size:0.78rem; color:#fbbf24; font-weight:700; padding:0.28rem 0.7rem; border-radius:999px; background:rgba(15,23,42,0.75); border:1px solid rgba(245,158,11,0.45);">💾 Đã lưu trên máy</span>
-      
     </div>
 
     <div class="game-viewport">
-      <!-- HUD ĐÃ SỬA FONT VIỆT HÓA CHUẨN 100% (KHÔNG BỊ VỠ DẤU TIẾNG VIỆT) -->
       <div class="pixel-hud">
         <div class="hud-title">
           <span id="hudLevelTitle">LEVEL 1 - HỌC SINH THPT</span>
@@ -637,7 +632,6 @@ body {
         </div>
 
         <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.2rem;">
-          <!-- 1. Upload nhiều ảnh Ma trận / Bảng đặc tả / Tài liệu -->
           <div style="border:2px dashed var(--glass-border); border-radius:1rem; padding:1.4rem 1rem; text-align:center; background:rgba(15,23,42,0.4); cursor:pointer;" onclick="if(event.target.tagName !== 'BUTTON') document.getElementById('matrixFileInput').click()">
             <input type="file" id="matrixFileInput" accept="image/*" multiple style="display:none;" onchange="handleMatrixUpload(event)">
             <div style="font-size:2rem; margin-bottom:0.3rem;">📷</div>
@@ -648,7 +642,6 @@ body {
             <button type="button" id="btnClearMatrixImages" class="btn-secondary" style="display:none; margin-top:0.65rem; padding:0.3rem 0.85rem; font-size:0.78rem;" onclick="clearAllMatrixImages(event)">🗑️ Xóa tất cả ảnh</button>
           </div>
 
-          <!-- 2. Upload file PDF Sách Giáo Khoa (Không bắt buộc) -->
           <div style="border:2px dashed rgba(6,182,212,0.35); border-radius:1rem; padding:1.4rem 1rem; text-align:center; background:rgba(15,23,42,0.4); cursor:pointer;" onclick="document.getElementById('pdfFileInput').click()">
             <input type="file" id="pdfFileInput" accept="application/pdf" style="display:none;" onchange="handlePdfUpload(event)">
             <div style="font-size:2rem; margin-bottom:0.3rem;">📚</div>
@@ -759,7 +752,7 @@ body {
 
 <script>
 /* =========================================================
-   1. TOAST UI TRỰC TIẾP
+1. TOAST UI TRỰC TIẾP
 ========================================================= */
 function showToast(text, isError = false) {
   const container = document.getElementById('toastContainer');
@@ -775,7 +768,7 @@ function showToast(text, isError = false) {
 }
 
 /* =========================================================
-   2. BỘ GIẢI MÃ MARKDOWN & CÔNG THỨC DI TRUYỀN
+2. BỘ GIẢI MÃ MARKDOWN & CÔNG THỨC DI TRUYỀN
 ========================================================= */
 function formatMarkdown(txt) {
   if (!txt) return "";
@@ -792,7 +785,7 @@ function formatMarkdown(txt) {
 }
 
 /* =========================================================
-   3. CẤU HÌNH FIREBASE MỚI (bioquest-483d1) & API KEY 4 MỚI
+3. CẤU HÌNH FIREBASE (bioquest-483d1) & GEMINI API KEY MẶC ĐỊNH
 ========================================================= */
 const firebaseConfig = {
   apiKey: "AIzaSyDlT5iWvKa6YR5dqQb8EOwfJOKgIVCm9ow",
@@ -815,219 +808,14 @@ try {
 
 const DEFAULT_GEMINI_KEY = "AQ.Ab8RN6KzOHLBP4FAlgninys" + "nfCKE52-BBMydEOMnkCQS0b3ckQ";
 let savedKey = (localStorage.getItem('bioquest_gemini_key') || '').trim();
-// Nếu máy người dùng chưa có key hoặc đang lưu key cũ không hợp lệ thì tự động dùng DEFAULT_GEMINI_KEY
 if (!savedKey || savedKey.includes('AFF2Dj68XZQ') || savedKey.includes('Pkscw') || savedKey.includes('OmpAb2yNip7xqNNIQ') || savedKey.includes('DLTSVwK') || savedKey.includes('KD4Cw18Q') || savedKey.includes('ABeqogq')) {
   savedKey = DEFAULT_GEMINI_KEY;
   try { localStorage.setItem('bioquest_gemini_key', DEFAULT_GEMINI_KEY); } catch(e) {}
 }
 let GEMINI_API_KEY = savedKey;
-  // === TÍCH HỢP CHỐNG LẶP TRỰC TIẾP CHO PATH OF MEDICINE ===
-(() => {
-  const SEEN_KEY = 'bioquest_pom_seen_questions_v1';
-  const POOL_KEY = 'bioquest_pom_dynamic_pool_v1';
-  const SESSION_SEEN = new Set();
-
-  const normalizeQ = (str = '') =>
-    String(str)
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^\w\s]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-  const extractQuestionText = (item) => {
-    if (!item) return '';
-    if (typeof item === 'string') return item;
-    return item.question || item.q || item.prompt || item.text || item.title || item.content || '';
-  };
-
-  const loadSeenSet = () => {
-    const set = new Set(SESSION_SEEN);
-    try {
-      const saved = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
-      if (Array.isArray(saved)) saved.forEach((k) => k && set.add(k));
-    } catch (e) {}
-    return set;
-  };
-
-  const markSeen = (item) => {
-    const raw = extractQuestionText(item);
-    const norm = normalizeQ(raw);
-    if (!norm) return;
-    SESSION_SEEN.add(norm);
-    const merged = Array.from(loadSeenSet()).slice(-500);
-    try {
-      localStorage.setItem(SEEN_KEY, JSON.stringify(merged));
-    } catch (e) {}
-  };
-
-  const loadDynamicPool = () => {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(POOL_KEY) || '[]');
-      return Array.isArray(parsed) ? parsed : [];
-    } catch (e) {
-      return [];
-    }
-  };
-
-  const appendDynamicPool = (items) => {
-    if (!Array.isArray(items) || items.length === 0) return;
-    const current = loadDynamicPool();
-    const map = new Map();
-    for (const q of [...current, ...items]) {
-      const k = normalizeQ(extractQuestionText(q));
-      if (k && !map.has(k)) map.set(k, q);
-    }
-    try {
-      localStorage.setItem(POOL_KEY, JSON.stringify(Array.from(map.values()).slice(-300)));
-    } catch (e) {}
-  };
-
-  const shuffleQuestionOptions = (q) => {
-    if (!q || typeof q !== 'object') return q;
-    const opts = q.options || q.choices || q.answers;
-    if (!Array.isArray(opts) || opts.length < 2) return q;
-
-    const correctIdx =
-      typeof q.correctIndex === 'number'
-        ? q.correctIndex
-        : typeof q.answerIndex === 'number'
-        ? q.answerIndex
-        : typeof q.correct === 'number'
-        ? q.correct
-        : 0;
-
-    const correctVal = opts[correctIdx];
-    const copy = [...opts];
-    for (let i = copy.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    const nextIdx = correctVal !== undefined ? Math.max(0, copy.indexOf(correctVal)) : 0;
-
-    const updated = { ...q, options: copy, correctIndex: nextIdx };
-    if (Array.isArray(q.choices)) updated.choices = copy;
-    if (Array.isArray(q.answers)) updated.answers = copy;
-    if (typeof q.answerIndex === 'number') updated.answerIndex = nextIdx;
-    if (typeof q.correct === 'number') updated.correct = nextIdx;
-    return updated;
-  };
-
-  async function requestGeminiBatch(topic = 'Sinh học THPT GDPT 2018', count = 8) {
-    const key = typeof GEMINI_API_KEY === 'string' && GEMINI_API_KEY.trim() ? GEMINI_API_KEY.trim() : '';
-    if (!key) return [];
-    const recentSeen = Array.from(loadSeenSet()).slice(-20).join(' | ');
-    const prompt = [
-      `Bạn là hệ thống ra đề cho game Sinh học Path of Medicine (chương trình GDPT 2018, chủ đề/cấp độ: ${topic}).`,
-      `Hãy tạo ${count} câu hỏi trắc nghiệm hoàn toàn mới, đa dạng chủ đề (Di truyền học, Sinh học tế bào, Sinh lý thực vật - động vật, Tiến hóa, Sinh thái học).`,
-      `Mỗi câu gồm 4 phương án lựa chọn, 1 đáp án đúng và lời giải thích ngắn gọn.`,
-      `TUYỆT ĐỐI KHÔNG lặp lại hoặc trùng ý các câu đã làm: ${recentSeen || 'Chưa có'}.`,
-      `Chỉ trả về JSON mảng thuần túy dạng: [{"question":"...","options":["...","...","...","..."],"correctIndex":0,"explain":"..."}]`
-    ].join('\n');
-
-    try {
-      const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
-        }
-      );
-      if (!resp.ok) return [];
-      const data = await resp.json();
-      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-      const list = JSON.parse(text);
-      if (!Array.isArray(list)) return [];
-      return list.filter((x) => x && extractQuestionText(x) && Array.isArray(x.options) && x.options.length === 4);
-    } catch (e) {
-      return [];
-    }
-  }
-
-  async function resolveUniqueQuestion(candidateList = [], topic = 'Sinh học THPT') {
-    const seen = loadSeenSet();
-    const dyn = loadDynamicPool();
-    const combined = [...dyn, ...(Array.isArray(candidateList) ? candidateList : [])];
-
-    const unseen = combined.filter((item) => {
-      const k = normalizeQ(extractQuestionText(item));
-      return k && !seen.has(k);
-    });
-
-    if (unseen.length > 0) {
-      const picked = unseen[Math.floor(Math.random() * unseen.length)];
-      markSeen(picked);
-      return shuffleQuestionOptions(picked);
-    }
-
-    const aiBatch = await requestGeminiBatch(topic, 8);
-    if (aiBatch.length > 0) {
-      appendDynamicPool(aiBatch);
-      const fresh = aiBatch.filter((item) => !seen.has(normalizeQ(extractQuestionText(item))));
-      const picked = fresh[0] || aiBatch[0];
-      markSeen(picked);
-      return shuffleQuestionOptions(picked);
-    }
-
-    // Hết sạch mọi câu trong kho và ngoại tuyến -> làm mới lịch sử để tiếp tục chơi vòng mới
-    SESSION_SEEN.clear();
-    try { localStorage.removeItem(SEEN_KEY); } catch (e) {}
-    if (combined.length > 0) {
-      const picked = combined[Math.floor(Math.random() * combined.length)];
-      markSeen(picked);
-      return shuffleQuestionOptions(picked);
-    }
-    return null;
-  }
-
-  // Tự động bọc các hàm sinh/lấy câu hỏi phổ biến của Path of Medicine khi trang tải xong
-  window.addEventListener('DOMContentLoaded', () => {
-    const candidateFnNames = [
-      'generateGameQuestion',
-      'getGameQuestion',
-      'nextGameQuestion',
-      'loadLevelQuestion',
-      'generateLevelQuestion',
-      'createPathOfMedicineQuestion',
-      'getNextQuestion'
-    ];
-
-    for (const fnName of candidateFnNames) {
-      if (typeof window[fnName] === 'function' && !window[fnName]._antiRepeatWrapped) {
-        const originalFn = window[fnName];
-        const wrapped = async function (...args) {
-          const topicHint = typeof args[0] === 'string' ? args[0] : (args[0]?.topic || 'Sinh học THPT');
-          const rawResult = await originalFn.apply(this, args);
-          const pool = Array.isArray(rawResult) ? rawResult : rawResult ? [rawResult] : [];
-          const uniqueQ = await resolveUniqueQuestion(pool, topicHint);
-          return uniqueQ || rawResult;
-        };
-        wrapped._antiRepeatWrapped = true;
-        window[fnName] = wrapped;
-      }
-    }
-  });
-
-  // Xuất hàm tiện ích để có thể gọi trực tiếp nếu cần
-  window.bioquestAntiRepeat = {
-    resolveUniqueQuestion,
-    requestGeminiBatch,
-    clearSeenHistory: () => {
-      SESSION_SEEN.clear();
-      try {
-        localStorage.removeItem(SEEN_KEY);
-      } catch (e) {}
-    }
-  };
-})();
 
 /* =========================================================
-   4. HỆ THỐNG ÂM THANH 8-BIT
+4. HỆ THỐNG ÂM THANH 8-BIT
 ========================================================= */
 let audioCtx = null;
 let soundEnabled = true;
@@ -1079,7 +867,7 @@ document.getElementById('soundToggle').addEventListener('click', function() {
 });
 
 /* =========================================================
-   5. FIREBASE AUTH & ĐỒNG BỘ TIẾN ĐỘ
+5. FIREBASE AUTH & ĐỒNG BỘ TIẾN ĐỘ
 ========================================================= */
 const authBtn = document.getElementById('authBtn');
 
@@ -1180,7 +968,6 @@ function loadLocalProgress() {
 let cloudPermWarned = false;
 
 async function saveUserDataToCloud() {
-  // Luôn lưu ngay vào máy trước để đảm bảo không bao giờ mất tiến trình
   saveLocalProgress();
 
   if (!db || !currentUser) return;
@@ -1216,7 +1003,6 @@ async function loadUserDataFromCloud(uid) {
     const doc = await db.collection('users').doc(uid).get();
     if (doc.exists) {
       const data = doc.data();
-      // Hợp nhất thông minh: giữ tiến trình cao hơn giữa máy hiện tại và Cloud
       if (typeof data.gameLevel === 'number' && data.gameLevel > gameLevel) {
         gameLevel = data.gameLevel;
         if (typeof data.gameScore === 'number') gameScore = data.gameScore;
@@ -1236,7 +1022,6 @@ async function loadUserDataFromCloud(uid) {
         if (bBtn) bBtn.classList.toggle('active', playerGender === 'male');
       }
 
-      // Gộp thẻ câu sai từ cả Cloud và máy hiện tại (không trùng lặp)
       if (Array.isArray(data.wrongCards)) {
         data.wrongCards.forEach(cloudCard => {
           if (cloudCard && cloudCard.q && !wrongCards.some(c => c.q === cloudCard.q)) {
@@ -1252,7 +1037,6 @@ async function loadUserDataFromCloud(uid) {
       updateSyncBadge('☁️ Đã đồng bộ Cloud', true);
       showToast('Đã đồng bộ tiến trình học tập từ Cloud!');
     } else {
-      // Lần đầu đăng nhập trên tài khoản mới: đẩy ngay tiến trình hiện có trên máy lên Cloud
       await saveUserDataToCloud();
       showToast('Đã khởi tạo hồ sơ lưu trữ tiến trình trên Cloud!');
     }
@@ -1263,7 +1047,7 @@ async function loadUserDataFromCloud(uid) {
 }
 
 /* =========================================================
-   6. CALL API GEMINI FLASH-LITE LATEST (TIMEOUT LINH HOẠT TỚI 120S)
+6. CALL API GEMINI FLASH-LITE LATEST (TIMEOUT LINH HOẠT TỚI 120S)
 ========================================================= */
 async function callGeminiAPI(contents, isChat = false, maxTokens = 800, isJson = false) {
   const key = (GEMINI_API_KEY || DEFAULT_GEMINI_KEY).trim();
@@ -1329,11 +1113,9 @@ Yêu cầu phản hồi:
         const errJson = await res.json().catch(() => ({}));
         const msg = errJson.error?.message || `HTTP ${res.status}`;
         lastError = new Error(msg);
-        // Nếu model này không khả dụng (404 / not found), thử model tiếp theo
         if (res.status === 404 || msg.toLowerCase().includes('not found') || msg.toLowerCase().includes('no longer available')) {
           continue;
         }
-        // Nếu lỗi liên quan đến API Key bị chặn referrer/IP hoặc hết quota
         if (res.status === 400 || res.status === 403) {
           throw new Error(`API Key bị từ chối (${msg}). Hãy kiểm tra cài đặt hạn chế IP/Domain trên Google AI Studio hoặc bấm 🔑 Key để nhập khóa mới.`);
         }
@@ -1360,7 +1142,7 @@ Yêu cầu phản hồi:
 }
 
 /* =========================================================
-   7. HỆ THỐNG 200 CÂU HOÀN TOÀN MỚI LIÊN TỤC (PIPELINE BUFFER)
+7. HỆ THỐNG 200 CÂU HOÀN TOÀN MỚI LIÊN TỤC & CHỐNG LẶP
 ========================================================= */
 let gameLevel = 1;
 let gameScore = 0;
@@ -1375,6 +1157,38 @@ let isAnswered = false;
 
 let sessionGameQuestions = [];
 let isPrefetching = false;
+
+const POM_SEEN_STORAGE_KEY = 'bioquest_pom_seen_q_v5';
+const POM_SESSION_SEEN = new Set();
+
+function pomNormalizeText(s = '') {
+  return String(s)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\w\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function pomGetSeenSet() {
+  const set = new Set(POM_SESSION_SEEN);
+  try {
+    const arr = JSON.parse(localStorage.getItem(POM_SEEN_STORAGE_KEY) || '[]');
+    if (Array.isArray(arr)) arr.forEach(k => k && set.add(k));
+  } catch (e) {}
+  return set;
+}
+
+function pomMarkSeen(qText) {
+  const norm = pomNormalizeText(qText);
+  if (!norm) return;
+  POM_SESSION_SEEN.add(norm);
+  const merged = Array.from(pomGetSeenSet()).slice(-700);
+  try {
+    localStorage.setItem(POM_SEEN_STORAGE_KEY, JSON.stringify(merged));
+  } catch (e) {}
+}
 
 const STAGE_CONFIG = [
   { stage: 1, name: 'Học Sinh THPT', location: 'Lab Sinh Học Phổ Thông', minLv: 1, maxLv: 40, time: 30, topic: "Sinh học tế bào, trao đổi nước và khoáng ở thực vật, DNA nhân đôi" },
@@ -1401,23 +1215,38 @@ const SEED_QUESTIONS = [
   { q: "Phân tử DNA vùng nhân của vi khuẩn E. coli có tỉ lệ (A + T)/(G + C) = 1/4. Tỉ lệ nucleotide loại A chiếm bao nhiêu %?", opts: ["10%", "20%", "25%", "40%"], ans: 0, exp: "Theo NTBS: A = T, G = X => A/G = 1/4 => G = 4A. Mà A + G = 50% => 5A = 50% => A = 10%." },
   { q: "Một gen cấu trúc ở sinh vật nhân sơ dài 510 nm, có A = 600. Tổng số liên kết hydro của gen là:", opts: ["3900", "3600", "4200", "3000"], ans: 0, exp: "N = (5100 / 3.4) * 2 = 3000. A = 600 => G = 900. H = 2A + 3G = 2*600 + 3*900 = 3900." },
   { q: "Ở ruồi giấm, gen w quy định mắt đỏ trội so với w- quy định mắt trắng nằm trên NST X không có alen trên Y. Kiểu gen con đực mắt đỏ là:", opts: ["X^(w+)Y", "X^(w-)Y", "X^(w+)X^(w+)", "X^(w-)X^(w-)"], ans: 0, exp: "Ruồi đực mang cặp NST giới tính XY nên kiểu gen mắt đỏ là X^(w+)Y." },
-  { q: "Tỉ lệ phân li kiểu hình 1:1:1:1 trong phép lai phân tích cá thể dị hợp 2 cặp gen chứng minh điều gì?", opts: ["2 gen phân li độc lập hoặc liên kết hoàn toàn (dị hợp chéo)", "Chắc chắn có hoán vị gen 50%", "2 gen luôn nằm trên 1 NST", "Tương tác gen bổ trợ"], ans: 0, exp: "Cả phân li độc lập (AaBb x aabb) và liên kết gen hoàn toàn (Ab/aB x ab/ab) đều có thể cho tỉ lệ 1:1:1:1." }
+  { q: "Tỉ lệ phân li kiểu hình 1:1:1:1 trong phép lai phân tích cá thể dị hợp 2 cặp gen chứng minh điều gì?", opts: ["2 gen phân li độc lập hoặc liên kết hoàn toàn (dị hợp chéo)", "Chắc chắn có hoán vị gen 50%", "2 gen luôn nằm trên 1 NST", "Tương tác gen bổ trợ"], ans: 0, exp: "Cả phân li độc lập (AaBb x aabb) và liên kết gen hoàn toàn (Ab/aB x ab/ab) đều có thể cho tỉ lệ 1:1:1:1." },
+  { q: "Bào quan nào là nơi diễn ra chu trình Krebs và chuỗi chuyền electron hô hấp tạo phần lớn ATP ở tế bào nhân thực?", opts: ["Ti thể", "Lục lạp", "Ribôxôm", "Bộ máy Gôngi"], ans: 0, exp: "Ti thể là trung tâm hô hấp tế bào hiếu khí, tổng hợp phần lớn phân tử ATP." },
+  { q: "Trong quá trình phiên mã ở sinh vật nhân sơ, enzyme RNA polymerase trượt trên mạch khuôn của gen theo chiều nào?", opts: ["3' → 5'", "5' → 3'", "Ngẫu nhiên cả hai chiều", "Chỉ trượt trên mạch bổ sung"], ans: 0, exp: "RNA polymerase đọc mạch khuôn theo chiều 3' → 5' và tổng hợp mạch mRNA mới theo chiều 5' → 3'." },
+  { q: "Đột biến cấu trúc NST nào sau đây làm tăng số lượng bản sao của một số gen trên cùng một NST mà không làm thay đổi số lượng NST?", opts: ["Lặp đoạn NST", "Mất đoạn NST", "Đảo đoạn NST", "Chuyển đoạn tương hỗ"], ans: 0, exp: "Lặp đoạn làm tăng số lượng gen trên NST, tạo điều kiện cho gen lặp phát sinh chức năng mới." },
+  { q: "Theo thuyết tiến hóa hiện đại, nhân tố tiến hóa nào sau đây làm thay đổi tần số alen của quần thể theo một hướng xác định?", opts: ["Chọn lọc tự nhiên", "Đột biến ngẫu nhiên", "Các yếu tố ngẫu nhiên", "Giao phối không ngẫu nhiên"], ans: 0, exp: "Chọn lọc tự nhiên tác động trực tiếp lên kiểu hình và là nhân tố định hướng quá trình tiến hóa." },
+  { q: "Ở thực vật C3, sản phẩm cố định CO2 đầu tiên trong chu trình Calvin là hợp chất hữu cơ có bao nhiêu nguyên tử carbon?", opts: ["3 carbon (APG)", "4 carbon (OAA)", "2 carbon", "5 carbon (RiBP)"], ans: 0, exp: "Trong chu trình Calvin, CO2 kết hợp với ribulôzơ-1,5-bisphôtphat (5C) tạo hợp chất 6C kém bền lập tức tách thành 2 phân tử APG (3C)." }
 ];
 
 async function prefetchNextQuestions(targetStage) {
   if (isPrefetching) return;
   isPrefetching = true;
   try {
+    const seenSample = Array.from(pomGetSeenSet()).slice(-20).join(' | ');
     const prompt = `Bạn là chuyên gia khảo thí Sinh học THPT Việt Nam (GDPT 2018). Hãy tạo 10 câu hỏi trắc nghiệm mới 100% không trùng lặp cho chuyên đề: "${targetStage.topic}".
-Yêu cầu bắt buộc: Trả về DUY NHẤT một chuỗi JSON hợp lệ không bọc markdown, theo format:
+Tuyệt đối không trùng ý với các câu đã gặp: ${seenSample || 'Chưa có'}.
+Trả về DUY NHẤT một chuỗi JSON hợp lệ không bọc markdown, theo format:
 [
   {"q": "nội dung câu hỏi", "opts": ["đáp án đúng", "đáp án sai 1", "đáp án sai 2", "đáp án sai 3"], "ans": 0, "exp": "giải thích ngắn gọn"}
 ]`;
-    const res = await callGeminiAPI([{ text: prompt }], false, 1200, true);
+    const res = await callGeminiAPI([{ text: prompt }], false, 1400, true);
     const clean = res.replace(/```json/g, '').replace(/```/g, '').trim();
     const parsed = JSON.parse(clean);
     if (Array.isArray(parsed) && parsed.length > 0) {
-      sessionGameQuestions.push(...parsed);
+      const seen = pomGetSeenSet();
+      const existingNorms = new Set(sessionGameQuestions.map(item => pomNormalizeText(item && item.q)));
+      const freshItems = parsed.filter(item => {
+        const k = pomNormalizeText(item && item.q);
+        return k && Array.isArray(item.opts) && item.opts.length === 4 && !seen.has(k) && !existingNorms.has(k);
+      });
+      if (freshItems.length > 0) {
+        sessionGameQuestions.push(...freshItems);
+      }
     }
   } catch(e) {
     console.warn("Lỗi nạp đệm câu hỏi:", e.message);
@@ -1426,84 +1255,108 @@ Yêu cầu bắt buộc: Trả về DUY NHẤT một chuỗi JSON hợp lệ kh�
   }
 }
 
-const POM_SEEN_STORAGE_KEY = 'bioquest_pom_seen_q_v3';
-
-function pomNormalizeText(s = '') {
-  return String(s)
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\w\s]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function pomGetSeenSet() {
-  try {
-    const arr = JSON.parse(localStorage.getItem(POM_SEEN_STORAGE_KEY) || '[]');
-    return new Set(Array.isArray(arr) ? arr : []);
-  } catch (e) {
-    return new Set();
-  }
-}
-
-function pomMarkSeen(qText) {
-  const norm = pomNormalizeText(qText);
-  if (!norm) return;
-  const set = pomGetSeenSet();
-  set.add(norm);
-  try {
-    localStorage.setItem(POM_SEEN_STORAGE_KEY, JSON.stringify(Array.from(set).slice(-600)));
-  } catch (e) {}
-}
-
-function pomPickUnseenQuestion(currentIndex, stage) {
+function pomPickUnseenQuestion(currentIndex) {
   const seen = pomGetSeenSet();
-  const candidates = [];
+  const pool = [
+    ...(Array.isArray(sessionGameQuestions) ? sessionGameQuestions.slice(currentIndex) : []),
+    ...(Array.isArray(sessionGameQuestions) ? sessionGameQuestions.slice(0, currentIndex) : []),
+    ...(Array.isArray(SEED_QUESTIONS) ? SEED_QUESTIONS : [])
+  ].filter(q => q && q.q && Array.isArray(q.opts) && q.opts.length > 0);
 
-  if (Array.isArray(sessionGameQuestions)) {
-    for (let i = currentIndex; i < sessionGameQuestions.length; i++) {
-      if (sessionGameQuestions[i]) candidates.push(sessionGameQuestions[i]);
-    }
-    for (let i = 0; i < currentIndex; i++) {
-      if (sessionGameQuestions[i]) candidates.push(sessionGameQuestions[i]);
-    }
-  }
-
-  if (Array.isArray(SEED_QUESTIONS) && SEED_QUESTIONS.length > 0) {
-    const startSeed = (currentIndex * 7) % SEED_QUESTIONS.length;
-    for (let offset = 0; offset < SEED_QUESTIONS.length; offset++) {
-      const item = SEED_QUESTIONS[(startSeed + offset) % SEED_QUESTIONS.length];
-      if (item) candidates.push(item);
-    }
-  }
-
-  for (const q of candidates) {
-    const norm = pomNormalizeText(q && q.q);
-    if (norm && !seen.has(norm)) {
+  for (const q of pool) {
+    if (!seen.has(pomNormalizeText(q.q))) {
       return q;
     }
   }
 
-  // Nếu toàn bộ câu hiện có đều đã xuất hiện, reset bộ nhớ lịch sử và chọn câu khác với câu vừa rồi
+  for (const q of pool) {
+    if (!POM_SESSION_SEEN.has(pomNormalizeText(q.q))) {
+      return q;
+    }
+  }
+
+  POM_SESSION_SEEN.clear();
   try {
     localStorage.removeItem(POM_SEEN_STORAGE_KEY);
   } catch (e) {}
 
-  const fallbackPool = [
-    ...(Array.isArray(sessionGameQuestions) ? sessionGameQuestions : []),
-    ...(Array.isArray(SEED_QUESTIONS) ? SEED_QUESTIONS : [])
-  ].filter(Boolean);
-
-  if (fallbackPool.length > 0) {
-    const randomIdx = Math.floor(Math.random() * fallbackPool.length);
-    return fallbackPool[randomIdx];
-  }
-
-  return null;
+  return pool[Math.floor(Math.random() * pool.length)] || null;
 }
 
-function answerQuestion(selectedBtn, isCorrect, qObj) {
+async function nextQuestion() {
+  if (gameHearts <= 0) {
+    if (confirm('Bệnh nhân nguy kịch! Bạn đã hết 3 tim. Bạn có muốn hồi sinh tại chặng này không?')) {
+      gameHearts = 3;
+      updateHud();
+    } else {
+      return;
+    }
+  }
+
+  if (gameLevel > 200) {
+    showCelebrationModal();
+    return;
+  }
+
+  isAnswered = false;
+  document.getElementById('gameActionBtn').classList.add('hidden');
+  document.getElementById('gameExplain').style.display = 'none';
+
+  const stage = getCurrentStageInfo(gameLevel);
+  updateHud();
+
+  const currentIndex = gameLevel - 1;
+  const seen = pomGetSeenSet();
+  let currentQ = Array.isArray(sessionGameQuestions) ? sessionGameQuestions[currentIndex] : null;
+
+  if (!currentQ || !currentQ.q || !Array.isArray(currentQ.opts) || seen.has(pomNormalizeText(currentQ.q))) {
+    currentQ = pomPickUnseenQuestion(currentIndex);
+  }
+
+  // Nạp ngầm phía sau, không await để chuyển câu tức thì
+  if (Array.isArray(sessionGameQuestions) && sessionGameQuestions.length <= currentIndex + 4) {
+    try {
+      Promise.resolve(prefetchNextQuestions(stage)).catch(() => {});
+    } catch (e) {}
+  }
+
+  if (!currentQ) return;
+
+  pomMarkSeen(currentQ.q);
+
+  const shuffledOpts = currentQ.opts.map((text, idx) => ({ text, isCorrect: (idx === currentQ.ans) }));
+  for (let i = shuffledOpts.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffledOpts[i], shuffledOpts[j]] = [shuffledOpts[j], shuffledOpts[i]];
+  }
+
+  document.getElementById('gameQuestion').textContent = `Câu ${gameLevel}: ${currentQ.q}`;
+  const optBox = document.getElementById('gameOptions');
+  optBox.innerHTML = '';
+
+  shuffledOpts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'p-btn';
+    btn.innerHTML = `<span class="p-key">${String.fromCharCode(65 + i)}</span> <span>${o.text}</span>`;
+    btn.onclick = () => answerQuestion(btn, o.isCorrect, currentQ);
+    optBox.appendChild(btn);
+  });
+
+  clearInterval(gameTimerInterval);
+  currentRemainingTime = stage.time;
+  const timerEl = document.getElementById('hudTimer');
+  timerEl.textContent = currentRemainingTime + 's';
+
+  gameTimerInterval = setInterval(() => {
+    currentRemainingTime--;
+    timerEl.textContent = currentRemainingTime + 's';
+    if (currentRemainingTime <= 0) {
+      clearInterval(gameTimerInterval);
+      timeoutQuestion(currentQ);
+    }
+  }, 1000);
+}
+
 function answerQuestion(selectedBtn, isCorrect, qObj) {
   if (isAnswered) return;
   isAnswered = true;
@@ -1600,13 +1453,12 @@ function startNewGamePlus() {
 }
 
 /* =========================================================
-   8. ĐỒ HỌA PIXEL ART HD CHUẨN ẢNH MẪU
+8. ĐỒ HỌA PIXEL ART HD CHUẨN ẢNH MẪU
 ========================================================= */
 const pCanvas = document.getElementById('pixelStageCanvas');
 const pCtx = pCanvas.getContext('2d');
 let pTimer = 0;
 let waterCycle = 0;
-
 let cloudDrift = 0;
 
 function drawPixelCloud(cx, cy, scale) {
@@ -1619,7 +1471,6 @@ function drawPixelCloud(cx, cy, scale) {
 }
 
 function drawMountainRange() {
-  // Far misty mountain peaks
   pCtx.fillStyle = "#64748b";
   pCtx.beginPath();
   pCtx.moveTo(0, 155);
@@ -1634,7 +1485,6 @@ function drawMountainRange() {
   pCtx.closePath();
   pCtx.fill();
 
-  // Snow / sunlight highlights on far peaks
   pCtx.fillStyle = "#f8fafc";
   pCtx.beginPath();
   pCtx.moveTo(75, 82); pCtx.lineTo(58, 100); pCtx.lineTo(72, 97); pCtx.lineTo(84, 103); pCtx.closePath(); pCtx.fill();
@@ -1643,7 +1493,6 @@ function drawMountainRange() {
   pCtx.beginPath();
   pCtx.moveTo(435, 76); pCtx.lineTo(417, 96); pCtx.lineTo(433, 92); pCtx.lineTo(448, 98); pCtx.closePath(); pCtx.fill();
 
-  // Closer lush green-blue mountain ridge
   pCtx.fillStyle = "#1e6058";
   pCtx.beginPath();
   pCtx.moveTo(0, 158);
@@ -1659,7 +1508,6 @@ function drawMountainRange() {
   pCtx.closePath();
   pCtx.fill();
 
-  // Foreground emerald grassy foothills
   pCtx.fillStyle = "#15803d";
   pCtx.fillRect(0, 144, pCanvas.width, 14);
   pCtx.fillStyle = "#22c55e";
@@ -1674,7 +1522,6 @@ function drawPixelArtScene() {
   cloudDrift = (cloudDrift + 0.18) % (pCanvas.width + 120);
   pCtx.imageSmoothingEnabled = false;
 
-  // Bright blue sky gradient bands (pixel art style)
   pCtx.fillStyle = "#38bdf8";
   pCtx.fillRect(0, 0, pCanvas.width, 65);
   pCtx.fillStyle = "#7dd3fc";
@@ -1682,18 +1529,15 @@ function drawPixelArtScene() {
   pCtx.fillStyle = "#bae6fd";
   pCtx.fillRect(0, 120, pCanvas.width, 40);
 
-  // Warm pixel sun
   pCtx.fillStyle = "rgba(254, 240, 138, 0.35)";
   pCtx.beginPath(); pCtx.arc(475, 42, 24, 0, Math.PI * 2); pCtx.fill();
   pCtx.fillStyle = "#fde047";
   pCtx.beginPath(); pCtx.arc(475, 42, 15, 0, Math.PI * 2); pCtx.fill();
 
-  // Drifting fluffy white clouds
   drawPixelCloud(((60 + cloudDrift) % (pCanvas.width + 100)) - 60, 34, 1.15);
   drawPixelCloud(((260 + cloudDrift * 0.7) % (pCanvas.width + 100)) - 60, 52, 0.95);
   drawPixelCloud(((420 + cloudDrift * 0.5) % (pCanvas.width + 100)) - 60, 28, 1.0);
 
-  // Scenic layered mountains
   drawMountainRange();
 
   pCtx.fillStyle = "#38bdf8";
@@ -1846,7 +1690,6 @@ function drawDoctorBoyChibi(bx, by) {
 
 function updateHud() {
   const stage = getCurrentStageInfo(gameLevel);
-  // Sửa tiếng Việt không dấu hoặc viết hoa rõ ràng, không dùng font vỡ
   document.getElementById('hudLevelTitle').textContent = `LEVEL ${gameLevel} - ${stage.name.toUpperCase()}`;
   document.getElementById('hudStageTitle').textContent = `Chặng ${stage.stage}: ${stage.location}`;
   document.getElementById('hudScore').textContent = `Score: ${gameScore}`;
@@ -1863,12 +1706,7 @@ function updateHud() {
 }
 
 /* =========================================================
-   9. ĐỀ THI CHUẨN THPT QG 2026 (ĐỦ 28 CÂU - ĐẾM NGƯỢC 50 PHÚT)
-   Cấu trúc chuẩn Bộ GD&ĐT GDPT 2018:
-   - Phần I: 18 câu trắc nghiệm nhiều phương án (4.5 điểm)
-   - Phần II: 4 câu đúng/sai (16 ý a,b,c,d) (4.0 điểm)
-   - Phần III: 6 câu trả lời ngắn điền số (1.5 điểm)
-   Tổng cộng: 28 câu = 10.0 điểm
+9. ĐỀ THI CHUẨN THPT QG 2026 (ĐỦ 28 CÂU - ĐẾM NGƯỢC 50 PHÚT)
 ========================================================= */
 let currentExamSeed = 430;
 let activeExamMCQ = [];
@@ -1926,7 +1764,6 @@ function updateThptTimerDisplay() {
   if (el) el.textContent = str;
 }
 
-// Ngân hàng 18 câu MCQ chuẩn phân hóa cao đề thi THPT Quốc Gia GDPT 2018
 const OFFICIAL_28_MCQ = [
   { id:1, q:"Trong một thí nghiệm tách chiết DNA từ tế bào gan chuột, người ta sử dụng dung dịch tẩy rửa SDS (Sodium Dodecyl Sulfate) và enzyme protease trước khi kết tủa bằng ethanol lạnh. Vai trò trực tiếp của việc bổ sung protease trong quy trình này là:", opts:["Thủy phân các protein histone và enzyme nội bào liên kết với phân tử DNA", "Phá vỡ liên kết hydro giữa hai mạch đơn của chuỗi xoắn kép DNA", "Cắt đặc hiệu phân tử DNA thành các đoạn ngắn có kích thước đồng đều", "Trung hòa điện tích âm của nhóm phosphate trên khung đường - phosphate"], ans:0, sol:"SDS phá vỡ màng tế bào và màng nhân, còn protease phân giải protein histone bao quanh DNA và các enzyme nuclease gây hại, giúp thu được DNA tinh sạch." },
   { id:2, q:"Khi nghiên cứu sự vận chuyển nước qua rễ ở cây hướng dương (Helianthus annuus), người ta xử lý bộ rễ bằng chất ức chế hô hấp tế bào (cyanide) ở nồng độ thấp. Hiện tượng nào sau đây sẽ xảy ra rõ rệt nhất sau 30 phút?", opts:["Áp suất rễ giảm mạnh và hiện tượng ứ giọt ở mép lá biến mất do ngừng hấp thu chủ động ion khoáng", "Tốc độ thoát hơi nước qua cutin tăng đột biến gấp 3 lần", "Dòng mạch rây đảo ngược chiều vận chuyển từ rễ lên chồi ngọn", "Đai Caspary hòa tan hoàn toàn làm nước tràn tự do vào mạch gỗ"], ans:0, sol:"Chất ức chế hô hấp làm thiếu hụt ATP cho quá trình hấp thu chủ động ion khoáng vào mạch gỗ, làm giảm gradient áp suất thẩm thấu nên áp suất rễ giảm mạnh và ngừng ứ giọt." },
@@ -1935,7 +1772,7 @@ const OFFICIAL_28_MCQ = [
   { id:5, q:"Một đột biến thay thế một cặp nucleotide ở giữa vùng mã hóa của một gene cấu trúc làm xuất hiện bộ ba 5'-UGA-3' trên bản sao mRNA. Chuỗi polypeptide do gene đột biến này tổng hợp so với chuỗi bình thường sẽ:", opts:["Ngắn hơn và thường bị mất hoặc suy giảm chức năng sinh học", "Dài hơn bình thường do ribosome đọc vượt qua tín hiệu kết thúc", "Giữ nguyên số lượng amino acid nhưng thay đổi 1 amino acid ở vị trí đột biến", "Không thay đổi cấu trúc bậc một do tính thoái hóa của mã di truyền"], ans:0, sol:"5'-UGA-3' là codon kết thúc (stop codon). Đột biến vô nghĩa làm dịch mã dừng sớm nên chuỗi polypeptide ngắn hơn bình thường." },
   { id:6, q:"Ở người, xét một gene nằm trên vùng không tương đồng của NST X có 2 allele: allele trội quy định đông máu bình thường, allele lặn gây bệnh máu khó đông (hemophilia). Một người phụ nữ không mắc bệnh có em trai ruột mắc bệnh máu khó đông, biết bố mẹ của họ đều có kiểu hình bình thường. Xác suất người phụ nữ này mang allele gây bệnh ở trạng thái dị hợp tử là:", opts:["50%", "25%", "75%", "100%"], ans:0, sol:"Bố mẹ bình thường sinh con trai bị bệnh (XʰY) => kiểu gene bố mẹ là XᴴY × XᴴXʰ. Người con gái bình thường có xác suất nhận Xʰ từ mẹ là 1/2 = 50%." },
   { id:7, q:"Ở một loài thực vật, tính trạng màu sắc hoa do 2 cặp gene không allele (A, a và B, b) phân li độc lập cùng quy định theo kiểu tương tác bổ sung: kiểu gene có đồng thời cả hai allele trội A và B cho hoa đỏ thẫm; các kiểu gene còn lại đều cho hoa trắng. Cho cây dị hợp 2 cặp gene tự thụ phấn thu được F₁. Trong số các cây hoa trắng ở F₁, tỉ lệ cây có kiểu gene thuần chủng chiếm:", opts:["3/7", "4/9", "3/16", "1/4"], ans:0, sol:"F₁ có 9 A-B- (đỏ) : 7 hoa trắng (3 A-bb + 3 aaB- + 1 aabb). Trong 7 phần hoa trắng có 3 phần thuần chủng (1 AAbb + 1 aaBB + 1 aabb) => tỉ lệ = 3/7." },
-  { id:8, q:"Một quần thể thực vật tự thụ phấn bắt buộc có cấu trúc di truyền ở thế hệ xuất phát (P) là: 0.3 AA : 0.4 Aa : 0.3 aa. Biết các cá thể mang kiểu gene aa có sức sống kém nên chỉ có 50% số hạt aa nảy mầm và sinh trưởng thành cây trưởng thành ở mỗi thế hệ, các kiểu gene khác nảy mầm 100%. Ở thế hệ F₁ trưởng thành, tỉ lệ cây mang kiểu gene dị hợp tử Aa chiếm:", opts:["1/4 (25.00%)", "2/9 (≈ 22.22%)", "1/5 (20.00%)", "4/19 (≈ 21.05%)"], ans:0, sol:"Sau tự thụ phấn từ P tạo hợp tử F₁: AA = 0.3 + 0.1 = 0.4; Aa = 0.2; aa = 0.3 + 0.1 = 0.4. Do aa chỉ sống 50% => còn 0.2 aa. Tổng quần thể F₁ sống sót = 0.4 + 0.2 + 0.2 = 0.8. Tỉ lệ Aa = 0.2 / 0.8 = 1/4 = 25% (đáp án 1/4)." },
+  { id:8, q:"Một quần thể thực vật tự thụ phấn bắt buộc có cấu trúc di truyền ở thế hệ xuất phát (P) là: 0.3 AA : 0.4 Aa : 0.3 aa. Biết các cá thể mang kiểu gene aa có sức sống kém nên chỉ có 50% số hạt aa nảy mầm và sinh trưởng thành cây trưởng thành ở mỗi thế hệ, các kiểu gene khác nảy mầm 100%. Ở thế hệ F₁ trưởng thành, tỉ lệ cây mang kiểu gene dị hợp tử Aa chiếm:", opts:["1/4 (25.00%)", "2/9 (≈ 22.22%)", "1/5 (20.00%)", "4/19 (≈ 21.05%)"], ans:0, sol:"Sau tự thụ phấn từ P tạo hợp tử F₁: AA = 0.3 + 0.1 = 0.4; Aa = 0.2; aa = 0.3 + 0.1 = 0.4. Do aa chỉ sống 50% => còn 0.2 aa. Tổng quần thể F₁ sống sót = 0.4 + 0.2 + 0.2 = 0.8. Tỉ lệ Aa = 0.2 / 0.8 = 1/4 = 25%." },
   { id:9, q:"Trong công nghệ DNA tái tổ hợp, người ta sử dụng cùng một loại enzyme giới hạn (restriction endonuclease) EcoRI để cắt đoạn DNA mang gene insulin của người và plasmid thể truyền pBR322. Mục đích chính của việc dùng chung một loại enzyme cắt giới hạn là:", opts:["Tạo ra các đầu dính (sticky ends) có trình tự nucleotide bổ sung khớp nhau giữa gene cần chuyển và plasmid", "Giúp enzyme DNA polymerase nhân đôi plasmid nhanh hơn trong tế bào chủ", "Loại bỏ hoàn toàn các đoạn intron ra khỏi gene insulin của người", "Ngăn cản plasmid tự đóng vòng trở lại trước khi gắn gene ngoại lai"], ans:0, sol:"Cắt bằng cùng một enzyme giới hạn tạo ra hai đầu dính có trình tự nucleotide bổ sung đặc hiệu, giúp enzyme DNA ligase nối gene cần chuyển vào vector dễ dàng." },
   { id:10, q:"Khi nghiên cứu sự tiến hóa của nhóm chim sẻ Darwin trên quần đảo Galápagos, các nhà khoa học nhận thấy trong những năm hạn hán kéo dài, hạt cây trở nên to và rất cứng; kết quả là kích thước mỏ trung bình của quần thể chim sẻ Geospiza fortis tăng lên rõ rệt chỉ sau vài thế hệ. Cơ chế tiến hóa giải thích trực tiếp hiện tượng này là:", opts:["Chọn lọc định hướng (directional selection) ưu tiên giữ lại các cá thể có mỏ to khỏe phá được hạt cứng", "Đột biến định hướng do thức ăn cứng kích thích gene quy định kích thước mỏ biến đổi", "Giao phối không ngẫu nhiên giữa các chim trống và chim mái có kích thước mỏ đối lập", "Hiệu ứng thắt cổ chai làm giảm kích thước quần thể một cách ngẫu nhiên"], ans:0, sol:"Môi trường thay đổi theo một hướng (hạt cứng hơn) tạo áp lực chọn lọc định hướng, giữ lại những cá thể có biến dị mỏ to khỏe sống sót và sinh sản nhiều hơn." },
   { id:11, q:"Trong một quần xã rừng mưa nhiệt đới, loài cây gỗ lớn tán cao (Dipterocarpus) chiếm số lượng cá thể lớn, sinh khối vượt trội và chi phối mạnh mẽ đến tiểu khí hậu cũng như sự phân bố của các loài thực vật tầng dưới. Trong sinh thái học, loài cây này được xếp vào nhóm:", opts:["Loài ưu thế (dominant species)", "Loài đặc trưng (characteristic species)", "Loài ngẫu nhiên (accidental species)", "Loài ngoại lai xâm lấn (invasive species)"], ans:0, sol:"Loài ưu thế là loài đóng vai trò quan trọng trong quần xã nhờ số lượng cá thể nhiều, sinh khối lớn hoặc hoạt động mạnh, quyết định chiều hướng phát triển của quần xã." },
@@ -1948,7 +1785,6 @@ const OFFICIAL_28_MCQ = [
   { id:18, q:"Trong quá trình nhân đôi DNA ở sinh vật nhân thực, các đoạn Okazaki trên mạch ra chậm (lagging strand) được tổng hợp theo chiều nào và được nối liền với nhau nhờ enzyme nào?", opts:["Tổng hợp theo chiều 5' → 3' và được nối liền bởi enzyme DNA ligase", "Tổng hợp theo chiều 3' → 5' và được nối liền bởi enzyme helicase", "Tổng hợp theo chiều 5' → 3' và được nối liền bởi enzyme RNA polymerase", "Tổng hợp theo chiều 3' → 5' và được nối liền bởi enzyme topoisomerase"], ans:0, sol:"Mọi enzyme DNA polymerase chỉ tổng hợp mạch mới theo chiều 5' → 3'. Sau khi đoạn mồi RNA được thay bằng DNA, enzyme DNA ligase nối các đoạn Okazaki thành mạch liên tục." }
 ];
 
-// 4 câu Đúng/Sai (16 ý a,b,c,d) chuẩn cấu trúc Phần II GDPT 2018
 const OFFICIAL_28_TF = [
   {
     id: 1,
@@ -1965,7 +1801,7 @@ const OFFICIAL_28_TF = [
     lead: "Ở một loài côn trùng, xét 3 cặp gene phân li độc lập quy định 3 tính trạng khác nhau, trội hoàn toàn: A (thân đen) > a (thân xám); B (mắt đỏ) > b (mắt trắng); D (cánh nguyên) > d (cánh xẻ). Thực hiện phép lai P: Cá thể cái (♀) dị hợp tử cả 3 cặp gene lai với cá thể đực (♂) chưa biết kiểu gene, thu được đời con F₁ có tỉ lệ phân li kiểu hình chung là: 37.5% thân đen, mắt đỏ, cánh nguyên : 12.5% thân đen, mắt trắng, cánh nguyên : 18.75% thân xám, mắt đỏ, cánh nguyên : 6.25% thân xám, mắt trắng, cánh nguyên : 12.5% thân đen, mắt đỏ, cánh xẻ : 12.5% thân đen, mắt trắng, cánh xẻ (các kiểu hình khác bằng 0).",
     items: [
       { text: "a) Ở đời F₁, tính trạng màu thân phân li theo tỉ lệ 3 thân đen : 1 thân xám.", correct: true, sol: "Tổng thân đen (A-) = 37.5% + 12.5% + 12.5% + 12.5% = 75%; thân xám (aa) = 18.75% + 6.25% = 25% => tỉ lệ 3 : 1." },
-      { text: "b) Cặp gene quy định màu mắt (B, b) và cặp gene quy định hình dạng cánh (D, d) cùng nằm trên vùng không tương đồng của NST giới tính X.", correct: false, sol: "Nếu cả B và D cùng nằm trên NST X thì tỉ lệ phân li sẽ phụ thuộc giới tính và không cho tổ hợp (3:1)(3:1) độc lập như trên; thực tế Dd × Dd hoặc liên kết trên X chỉ 1 cặp." },
+      { text: "b) Cặp gene quy định màu mắt (B, b) và cặp gene quy định hình dạng cánh (D, d) cùng nằm trên vùng không tương đồng của NST giới tính X.", correct: false, sol: "Nếu cả B và D cùng nằm trên NST X thì tỉ lệ phân li sẽ phụ thuộc giới tính và không cho tổ hợp (3:1)(3:1) độc lập như trên." },
       { text: "c) Kiểu gene của cá thể đực P mang allele lặn ở cả 3 locus (a, b, d).", correct: true, sol: "F₁ xuất hiện kiểu hình lặn (aa, bb, dd) nên cá thể đực P phải truyền các giao tử mang allele lặn a, b, d." },
       { text: "d) Trong tổng số cá thể mang kiểu hình trội về cả 3 tính trạng (A-B-D-) ở F₁, tỉ lệ cá thể thuần chủng chiếm 1/9.", correct: false, sol: "Vì có gene liên kết giới tính hoặc lai phân tích một cặp nên không xuất hiện đồng hợp tử trội cả 3 cặp gene (0%)." }
     ]
@@ -1992,10 +1828,9 @@ const OFFICIAL_28_TF = [
   }
 ];
 
-// 6 câu Trả lời ngắn điền số chuẩn Phần III GDPT 2018
 const OFFICIAL_28_SHORT = [
   { id:1, q:"Một phân tử DNA vùng nhân của vi khuẩn E. coli chỉ chứa đồng vị phóng xạ ¹⁵N có chiều dài 510 nm và tổng số liên kết hydrogen là 3900. Chuyển vi khuẩn này sang nuôi cấy trong môi trường chỉ chứa ¹⁴N để DNA nhân đôi liên tiếp 3 thế hệ. Tổng số nucleotide loại Guanine (G) môi trường cung cấp cho quá trình nhân đôi nói trên là bao nhiêu?", ans:6300, sol:"N = (5100 / 3.4) * 2 = 3000. H = 2A + 3G = 3900 => G = 3900 - 3000 = 900. Sau 3 lần nhân đôi, G môi trường cung cấp = G * (2³ - 1) = 900 * 7 = 6300." },
-  { id:2, q:"Ở một loài thực vật, xét 2 cặp gene phân li độc lập: A quy định hoa đỏ trội hoàn toàn so với a hoa trắng; B quy định quả tròn trội hoàn toàn so với b quả dài. Cho cây dị hợp tử về cả 2 cặp gene (AaBb) giao phấn với cây hoa đỏ, quả dài dị hợp tử (Aabb) thu được F₁. Lấy ngẫu nhiên 2 cây hoa đỏ, quả tròn ở F₁, xác suất để cả 2 cây được chọn đều có kiểu gene dị hợp tử về cả 2 cặp gene là bao nhiêu %? (Làm tròn đến 2 chữ số thập phân)", ans:44.44, sol:"AaBb × Aabb -> cây hoa đỏ quả tròn (A-Bb) gồm 1/3 AABb và 2/3 AaBb. Xác suất 1 cây là AaBb = 2/3. Lấy ngẫu nhiên 2 cây đều là AaBb = (2/3)² = 4/9 ≈ 44.44% (nếu chọn 1 cây AaBb và 1 cây AABb là 2*(2/3)*(1/3)=4/9; ở đây (2/3)^2 = 44.44%)." },
+  { id:2, q:"Ở một loài thực vật, xét 2 cặp gene phân li độc lập: A quy định hoa đỏ trội hoàn toàn so với a hoa trắng; B quy định quả tròn trội hoàn toàn so với b quả dài. Cho cây dị hợp tử về cả 2 cặp gene (AaBb) giao phấn với cây hoa đỏ, quả dài dị hợp tử (Aabb) thu được F₁. Lấy ngẫu nhiên 2 cây hoa đỏ, quả tròn ở F₁, xác suất để cả 2 cây được chọn đều có kiểu gene dị hợp tử về cả 2 cặp gene là bao nhiêu %? (Làm tròn đến 2 chữ số thập phân)", ans:44.44, sol:"AaBb × Aabb -> cây hoa đỏ quả tròn (A-Bb) gồm 1/3 AABb và 2/3 AaBb. Xác suất 1 cây là AaBb = 2/3. Lấy ngẫu nhiên 2 cây đều là AaBb = (2/3)² = 4/9 ≈ 44.44%." },
   { id:3, q:"Một gene phân mảnh ở sinh vật nhân thực có vùng mã hóa gồm 4 exon và 3 intron. Tổng chiều dài các exon là 1224 Å, tổng chiều dài các intron là 816 Å. Phân tử mRNA trưởng thành được tạo ra từ gene này tiến hành dịch mã với 6 ribosome cùng trượt qua một lần. Tổng số amino acid môi trường cần cung cấp cho quá trình dịch mã trên (tính cả amino acid mở đầu) là bao nhiêu?", ans:714, sol:"Chiều dài mRNA trưởng thành = chiều dài các exon = 1224 Å => số ribonucleotide = 1224 / 3.4 = 360 nu => số codon = 360 / 3 = 120 bộ ba. Mỗi ribosome tổng hợp chuỗi cần 120 - 1 = 119 amino acid. Với 6 ribosome: 119 * 6 = 714 amino acid." },
   { id:4, q:"Một quần thể động vật ngẫu phối có cấu trúc di truyền ban đầu ở P: 0.36 AA : 0.48 Aa : 0.16 aa. Do biến đổi khí hậu, toàn bộ các cá thể có kiểu gene aa bị chết trước tuổi sinh sản ở thế hệ P; các cá thể còn lại ngẫu phối tự do tạo ra F₁. Ở thế hệ F₁, tỉ lệ cá thể mang kiểu gene đồng hợp tử trội AA chiếm bao nhiêu %? (Làm tròn đến 2 chữ số thập phân)", ans:51.02, sol:"Cá thể sống sót ở P: 0.36 AA : 0.48 Aa => chia lại tỉ lệ: 3/7 AA : 4/7 Aa. Tần số allele p(A) = 3/7 + 2/7 = 5/7. Khi ngẫu phối tạo F₁, tỉ lệ AA = p² = (5/7)² = 25/49 ≈ 51.02%." },
   { id:5, q:"Một vận động viên chạy marathon khi đang thi đấu có nhịp tim tăng lên 150 nhịp/phút và thể tích tâm thu đạt 110 mL/nhát bóp. Lưu lượng tim của vận động viên này trong trạng thái thi đấu là bao nhiêu lít/phút?", ans:16.5, sol:"Lưu lượng tim = Nhịp tim × Thể tích tâm thu = 150 × 110 = 16500 mL/phút = 16.5 lít/phút." },
@@ -2013,7 +1848,6 @@ function switchExamSub(tab) {
   if (viewThpt) viewThpt.classList.toggle('hidden', tab !== 'thpt');
   if (viewMatrix) viewMatrix.classList.toggle('hidden', tab !== 'matrix');
 }
-
 
 function shuffleMcqOptions(qObj) {
   if (!qObj || !Array.isArray(qObj.opts) || qObj.opts.length < 2) return qObj;
@@ -2052,7 +1886,7 @@ async function generateNewExam() {
 
   const prompt = `Bạn là chuyên gia ra đề thi Tốt nghiệp THPT môn Sinh học của Bộ Giáo dục & Đào tạo Việt Nam (Chương trình GDPT 2018, cấu trúc 28 câu).
 Hãy biên soạn MỘT ĐỀ THI MỚI HOÀN TOÀN (mã đề ${currentExamSeed}), tuyệt đối KHÔNG chép lại câu hỏi có sẵn trong đề minh họa hay đề cũ, sáng tạo bối cảnh thực nghiệm, số liệu và tình huống mới có độ khó tương đương và thách đố như đề thi thật:
-- mcq: Đúng 18 câu trắc nghiệm nhiều phương án lựa chọn (id từ 1 đến 18, mỗi câu có q, opts mảng 4 đáp án, ans chỉ số đáp án đúng phân bố đều ngẫu nhiên giữa 0, 1, 2, 3 (không dồn vào 0), sol lời giải chi tiết). Bao phủ đầy đủ: Sinh học phân tử (DNA, RNA, operon Lac, công nghệ gene), Di truyền tế bào (nguyên phân, giảm phân, đột biến NST), Quy luật di truyền (Mendel, tương tác gene, liên kết & hoán vị gene, di truyền giới tính), Di truyền quần thể, Tiến hóa, Sinh thái học, Sinh lí thực vật & động vật.
+- mcq: Đúng 18 câu trắc nghiệm nhiều phương án lựa chọn (id từ 1 đến 18, mỗi câu có q, opts mảng 4 đáp án, ans chỉ số đáp án đúng phân bố đều ngẫu nhiên giữa 0, 1, 2, 3 (không dồn vào 0), sol lời giải chi tiết).
 - tf: Đúng 4 câu trắc nghiệm Đúng/Sai (id từ 1 đến 4, mỗi câu gồm lead đoạn dẫn tình huống thí nghiệm/phả hệ/sinh thái dài phân hóa cao và items mảng đúng 4 ý a, b, c, d, mỗi ý có text, correct boolean true/false, sol giải thích).
 - short: Đúng 6 câu trắc nghiệm trả lời ngắn dạng điền số tính toán (id từ 1 đến 6, mỗi câu có q, ans là số thực chính xác, sol cách giải ngắn gọn).
 Trả về JSON thuần hợp lệ đúng schema.`;
@@ -2098,7 +1932,6 @@ function renderExam() {
   const wrap = document.getElementById('examContainer');
   let html = '';
 
-  // PHẦN I: 18 CÂU MCQ
   html += `<h3 class="text-emerald" style="margin:1rem 0 0.6rem; font-size:1.15rem;">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (18 câu - 4.5 điểm)</h3>`;
   activeExamMCQ.forEach((q, i) => {
     html += `
@@ -2114,7 +1947,6 @@ function renderExam() {
     `;
   });
 
-  // PHẦN II: 4 CÂU ĐÚNG SAI (16 Ý)
   html += `<h3 class="text-amber" style="margin:1.8rem 0 0.6rem; font-size:1.15rem;">PHẦN II. Câu trắc nghiệm đúng sai (4 câu 16 ý - 4.0 điểm)</h3>`;
   activeExamTF.forEach((q, i) => {
     html += `
@@ -2134,7 +1966,6 @@ function renderExam() {
     `;
   });
 
-  // PHẦN III: 6 CÂU ĐIỀN SỐ NGẮN
   html += `<h3 class="text-cyan" style="margin:1.8rem 0 0.6rem; font-size:1.15rem;">PHẦN III. Câu trắc nghiệm trả lời ngắn (6 câu - 1.5 điểm)</h3>`;
   activeExamShort.forEach((q, i) => {
     html += `
@@ -2213,11 +2044,9 @@ function submitExam() {
 }
 
 /* =========================================================
-   10. TẠO ĐỀ THEO MA TRẬN & PDF SGK (45 PHÚT + TỰ LUẬN)
-   - Cho phép upload ảnh ma trận VÀ file PDF sách/tài liệu (tuỳ chọn)
-   - Thời gian xử lý cho phép lên tới 120s để tạo đề có chiều sâu tương đương đề thật
+10. TẠO ĐỀ THEO MA TRẬN & PDF SGK (45 PHÚT + TỰ LUẬN)
 ========================================================= */
-let matrixBase64Images = []; // Mảng lưu nhiều ảnh ma trận/đặc tả [{ dataUrl, base64, name }]
+let matrixBase64Images = [];
 let uploadedPdfText = "";
 let activeMatrixMCQ = [];
 let activeMatrixTF = [];
@@ -2370,11 +2199,10 @@ async function handleMatrixUpload(event) {
   } catch (err) {
     showToast(err.message, true);
   } finally {
-    event.target.value = ''; // Cho phép chọn tiếp ảnh khác ở lần bấm sau
+    event.target.value = '';
   }
 }
 
-// Xử lý upload và trích xuất text từ file PDF sách giáo khoa / tài liệu
 async function handlePdfUpload(event) {
   const file = event.target.files[0];
   if (!file) return;
@@ -2388,7 +2216,6 @@ async function handlePdfUpload(event) {
     const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
     let fullText = "";
     
-    // Đọc tối đa 15 trang đầu tiên để lấy cốt lõi kiến thức mà không làm quá tải
     const maxPages = Math.min(pdf.numPages, 15);
     for (let i = 1; i <= maxPages; i++) {
       const page = await pdf.getPage(i);
@@ -2397,7 +2224,7 @@ async function handlePdfUpload(event) {
       fullText += `\n--- Trang ${i} ---\n` + pageText;
     }
 
-    uploadedPdfText = fullText.slice(0, 10000); // Lấy 10,000 ký tự chuẩn
+    uploadedPdfText = fullText.slice(0, 10000);
     tag.innerHTML = `✓ Đã nạp PDF (${maxPages}/${pdf.numPages} trang SGK)!`;
     showToast(`Đã đọc thành công tài liệu PDF: ${file.name}`);
   } catch(err) {
@@ -2471,10 +2298,10 @@ Yêu cầu ra đề:
 1. Đọc kỹ toàn bộ ảnh ma trận/đặc tả đính kèm và văn bản mô tả sau: "${userText}". ${multiImgNotice}
 ${pdfContextNotice}
 2. Phân tích và biên soạn ĐẦY ĐỦ 100% số lượng câu hỏi theo đúng ma trận và mức độ nhận thức (Nhận biết, Thông hiểu, Vận dụng), độ khó phân hóa tương đương đề thi chính thức:
-   - mcq: Trắc nghiệm 4 phương án (mỗi câu gồm id, q, opts [4 phương án A,B,C,D], ans [chỉ số đáp án đúng ngẫu nhiên 0, 1, 2 hoặc 3], sol).
-   - tf: Trắc nghiệm đúng sai (id, lead [đoạn dữ kiện phân hóa], items [4 ý a,b,c,d, mỗi ý gồm text, correct, sol]).
-   - short: Trắc nghiệm điền số ngắn (id, q [bài toán tính toán], ans [số], sol).
-   - essay: Câu hỏi tự luận nếu ma trận có (id, q, points, hint [gợi ý đáp án và thang điểm chi tiết]).
+- mcq: Trắc nghiệm 4 phương án (mỗi câu gồm id, q, opts [4 phương án A,B,C,D], ans [chỉ số đáp án đúng ngẫu nhiên 0, 1, 2 hoặc 3], sol).
+- tf: Trắc nghiệm đúng sai (id, lead [đoạn dữ kiện phân hóa], items [4 ý a,b,c,d, mỗi ý gồm text, correct, sol]).
+- short: Trắc nghiệm điền số ngắn (id, q [bài toán tính toán], ans [số], sol).
+- essay: Câu hỏi tự luận nếu ma trận có (id, q, points, hint [gợi ý đáp án và thang điểm chi tiết]).
 3. TUYỆT ĐỐI KHÔNG CẮT BỚT CÂU. Đảm bảo dữ liệu JSON hợp lệ 100%.`;
 
     const parts = [{ text: prompt }];
@@ -2482,7 +2309,6 @@ ${pdfContextNotice}
       parts.push({ inline_data: { mime_type: "image/jpeg", data: imgObj.base64 } });
     });
 
-    // Đặt token 6000 và cờ JSON = true để sinh đầy đủ cả tự luận mà không bao giờ bị Unterminated string
     const rawRes = await callGeminiAPI(parts, false, 6000, true);
     const parsed = parseRobustJson(rawRes);
 
@@ -2511,7 +2337,6 @@ function renderMatrixExam(examTitle) {
   const contentBox = document.getElementById('matrixExamContent');
   let html = `<h3 class="text-amber" style="margin-bottom: 1.2rem; text-align: center; font-size:1.2rem;">📑 ${examTitle}</h3>`;
 
-  // PHẦN I: MCQ
   if (activeMatrixMCQ.length > 0) {
     html += `<h4 class="text-emerald" style="margin: 1.2rem 0 0.6rem;">PHẦN I. Câu trắc nghiệm nhiều phương án lựa chọn (${activeMatrixMCQ.length} câu)</h4>`;
     activeMatrixMCQ.forEach((q, i) => {
@@ -2529,7 +2354,6 @@ function renderMatrixExam(examTitle) {
     });
   }
 
-  // PHẦN II: TF
   if (activeMatrixTF.length > 0) {
     html += `<h4 class="text-amber" style="margin: 1.6rem 0 0.6rem;">PHẦN II. Câu trắc nghiệm đúng sai (${activeMatrixTF.length} câu)</h4>`;
     activeMatrixTF.forEach((q, i) => {
@@ -2551,7 +2375,6 @@ function renderMatrixExam(examTitle) {
     });
   }
 
-  // PHẦN III: SHORT
   if (activeMatrixShort.length > 0) {
     html += `<h4 class="text-cyan" style="margin: 1.6rem 0 0.6rem;">PHẦN III. Câu trắc nghiệm trả lời ngắn (${activeMatrixShort.length} câu)</h4>`;
     activeMatrixShort.forEach((q, i) => {
@@ -2567,7 +2390,6 @@ function renderMatrixExam(examTitle) {
     });
   }
 
-  // PHẦN IV: TỰ LUẬN (CHỈ HIỆN GỢI Ý & THANG ĐIỂM KHI NỘP BÀI)
   if (activeMatrixEssay.length > 0) {
     html += `<h4 class="text-rose" style="margin: 1.6rem 0 0.6rem;">PHẦN IV. Câu hỏi Tự Luận (${activeMatrixEssay.length} câu)</h4>`;
     activeMatrixEssay.forEach((q, i) => {
@@ -2638,7 +2460,6 @@ function submitMatrixExam() {
     if (solEl) solEl.style.display = 'block';
   });
 
-  // Mở toàn bộ gợi ý đáp án tự luận sau khi nộp bài
   activeMatrixEssay.forEach(q => {
     const hintEl = document.getElementById(`hint_mat_essay_${q.id}`);
     if (hintEl) hintEl.style.display = 'block';
@@ -2662,7 +2483,7 @@ function submitMatrixExam() {
 }
 
 /* =========================================================
-   11. CHATBOT DR. CODA
+11. CHATBOT DR. CODA
 ========================================================= */
 let chatHistory = [];
 let pendingChatImageBase64 = null;
@@ -2756,7 +2577,6 @@ async function captureScreenForChat() {
   }
 }
 
-// Hỗ trợ dán ảnh trực tiếp (Ctrl + V) vào ô chat
 document.addEventListener('paste', (event) => {
   const chatWin = document.getElementById('chatWindow');
   if (!chatWin || !chatWin.classList.contains('open')) return;
@@ -2822,7 +2642,7 @@ async function sendChat() {
 }
 
 /* =========================================================
-   12. FLASHCARD & MODAL KEY
+12. FLASHCARD & MODAL KEY
 ========================================================= */
 let wrongCards = JSON.parse(localStorage.getItem('bioquest_wrong') || '[]');
 
@@ -2869,7 +2689,7 @@ function saveApiKey() {
 }
 
 /* =========================================================
-   13. LAB DI TRUYỀN ẢO
+13. LAB DI TRUYỀN ẢO
 ========================================================= */
 function switchTab(tabId) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
@@ -3394,234 +3214,6 @@ window.addEventListener('DOMContentLoaded', () => {
     console.error("Lỗi khởi tạo:", err);
   }
 });
-  // === CHỐNG LẶP CÂU HỎI MẠNH CHO PATH OF MEDICINE (THEO DÕI TRỰC TIẾP #gameQuestion) ===
-(() => {
-  const SEEN_KEY = 'bioquest_pom_seen_questions_v2';
-  const POOL_KEY = 'bioquest_pom_dynamic_pool_v2';
-  const SESSION_SEEN = new Set();
-  let isSwapping = false;
-  let isFetching = false;
-
-  const normalizeQ = (str = '') =>
-    String(str)
-      .toLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .replace(/[^\w\s]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-
-  const isPlaceholderText = (norm) =>
-    !norm ||
-    norm.includes('nhan bat dau ca truc') ||
-    norm.includes('path of medicine') ||
-    norm.length < 12;
-
-  const loadSeenSet = () => {
-    const set = new Set(SESSION_SEEN);
-    try {
-      const saved = JSON.parse(localStorage.getItem(SEEN_KEY) || '[]');
-      if (Array.isArray(saved)) saved.forEach((k) => k && set.add(k));
-    } catch (e) {}
-    return set;
-  };
-
-  const saveSeenNorm = (norm) => {
-    if (isPlaceholderText(norm)) return;
-    SESSION_SEEN.add(norm);
-    const arr = Array.from(loadSeenSet()).slice(-600);
-    try {
-      localStorage.setItem(SEEN_KEY, JSON.stringify(arr));
-    } catch (e) {}
-  };
-
-  const loadPool = () => {
-    try {
-      const raw = JSON.parse(localStorage.getItem(POOL_KEY) || '[]');
-      return Array.isArray(raw) ? raw : [];
-    } catch (e) {
-      return [];
-    }
-  };
-
-  const saveToPool = (items) => {
-    if (!Array.isArray(items) || !items.length) return;
-    const map = new Map();
-    for (const q of [...loadPool(), ...items]) {
-      const k = normalizeQ(q && q.question);
-      if (k && !map.has(k)) map.set(k, q);
-    }
-    try {
-      localStorage.setItem(POOL_KEY, JSON.stringify(Array.from(map.values()).slice(-400)));
-    } catch (e) {}
-  };
-
-  async function fetchGeminiQuestions(count = 10) {
-    const key = typeof GEMINI_API_KEY === 'string' && GEMINI_API_KEY.trim() ? GEMINI_API_KEY.trim() : '';
-    if (!key || isFetching) return [];
-    isFetching = true;
-    try {
-      const seenList = Array.from(loadSeenSet()).slice(-30).join(' | ');
-      const prompt = [
-        `Tạo ${count} câu hỏi trắc nghiệm Sinh học THPT (GDPT 2018) cho game Path of Medicine.`,
-        `Phủ đều các mảng: Di truyền học (Menđen, Moocgan, liên kết gen, hoán vị gen, phả hệ), Sinh học tế bào, Chuyển hóa vật chất & năng lượng, Sinh lý thực vật - động vật, Tiến hóa, Sinh thái học.`,
-        `Mỗi câu 4 đáp án A, B, C, D, 1 đáp án đúng, giải thích ngắn gọn.`,
-        `TUYỆT ĐỐI KHÔNG lặp lại hoặc trùng nội dung các câu đã xuất hiện: ${seenList || 'Chưa có'}.`,
-        `Chỉ trả về JSON mảng thuần túy: [{"question":"...","options":["...","...","...","..."],"correctIndex":0,"explain":"..."}]`
-      ].join('\n');
-
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
-        }
-      );
-      if (!res.ok) return [];
-      const data = await res.json();
-      const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-      const arr = JSON.parse(raw);
-      if (!Array.isArray(arr)) return [];
-      return arr.filter((x) => x && x.question && Array.isArray(x.options) && x.options.length === 4);
-    } catch (e) {
-      return [];
-    } finally {
-      isFetching = false;
-    }
-  }
-
-  function renderQuestionNow(qObj) {
-    if (!qObj || !qObj.question || !Array.isArray(qObj.options) || qObj.options.length !== 4) return false;
-    const qEl = document.getElementById('gameQuestion');
-    const optEl = document.getElementById('gameOptions');
-    const expEl = document.getElementById('gameExplain');
-    if (!qEl || !optEl) return false;
-
-    const correctIdxRaw = typeof qObj.correctIndex === 'number' ? qObj.correctIndex : 0;
-    const correctAnswerText = qObj.options[correctIdxRaw] ?? qObj.options[0];
-    const choices = [...qObj.options];
-    for (let i = choices.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [choices[i], choices[j]] = [choices[j], choices[i]];
-    }
-    const newCorrectIdx = Math.max(0, choices.indexOf(correctAnswerText));
-
-    isSwapping = true;
-    qEl.textContent = qObj.question;
-    if (expEl) {
-      expEl.textContent = qObj.explain ? `💡 Giải thích: ${qObj.explain}` : '';
-      expEl.style.display = 'none';
-    }
-
-    optEl.innerHTML = '';
-    const letters = ['A', 'B', 'C', 'D'];
-    choices.forEach((optText, idx) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'pixel-option-btn';
-      btn.textContent = `${letters[idx]}. ${optText}`;
-      btn.onclick = () => {
-        const btns = optEl.querySelectorAll('button');
-        btns.forEach((b) => (b.disabled = true));
-        if (idx === newCorrectIdx) {
-          btn.classList.add('correct');
-        } else {
-          btn.classList.add('wrong');
-          if (btns[newCorrectIdx]) btns[newCorrectIdx].classList.add('correct');
-        }
-        if (expEl && qObj.explain) expEl.style.display = 'block';
-      };
-      optEl.appendChild(btn);
-    });
-
-    saveSeenNorm(normalizeQ(qObj.question));
-    setTimeout(() => {
-      isSwapping = false;
-    }, 60);
-    return true;
-  }
-
-  async function ensureNonRepeatingQuestion() {
-    if (isSwapping) return;
-    const qEl = document.getElementById('gameQuestion');
-    if (!qEl) return;
-
-    const norm = normalizeQ(qEl.innerText || qEl.textContent || '');
-    if (isPlaceholderText(norm)) return;
-
-    const seen = loadSeenSet();
-    if (!seen.has(norm)) {
-      saveSeenNorm(norm);
-      return;
-    }
-
-    // Câu hiện tại đã từng xuất hiện -> đổi ngay sang câu chưa từng làm
-    let candidates = loadPool().filter((q) => {
-      const k = normalizeQ(q && q.question);
-      return k && !seen.has(k);
-    });
-
-    if (candidates.length === 0) {
-      const generated = await fetchGeminiQuestions(10);
-      if (generated.length > 0) {
-        saveToPool(generated);
-        candidates = generated.filter((q) => !seen.has(normalizeQ(q.question)));
-      }
-    }
-
-    if (candidates.length > 0) {
-      const picked = candidates[Math.floor(Math.random() * candidates.length)];
-      renderQuestionNow(picked);
-    } else {
-      // Nếu thật sự hết toàn bộ kho và không gọi thêm được -> làm mới lịch sử cũ
-      SESSION_SEEN.clear();
-      try { localStorage.removeItem(SEEN_KEY); } catch (e) {}
-      saveSeenNorm(norm);
-    }
-  }
-
-  function hookObserver() {
-    const qEl = document.getElementById('gameQuestion');
-    if (!qEl || qEl._pomObserved) return;
-    qEl._pomObserved = true;
-
-    const observer = new MutationObserver(() => {
-      if (!isSwapping) {
-        ensureNonRepeatingQuestion();
-      }
-    });
-    observer.observe(qEl, { childList: true, characterData: true, subtree: true });
-  }
-
-  function hookNextBtn() {
-    if (typeof window.nextQuestion === 'function' && !window.nextQuestion._pomHooked) {
-      const orig = window.nextQuestion;
-      window.nextQuestion = async function (...args) {
-        const res = await orig.apply(this, args);
-        setTimeout(ensureNonRepeatingQuestion, 120);
-        setTimeout(ensureNonRepeatingQuestion, 600);
-        return res;
-      };
-      window.nextQuestion._pomHooked = true;
-    }
-  }
-
-  const init = () => {
-    hookObserver();
-    hookNextBtn();
-  };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
-  } else {
-    init();
-  }
-  setInterval(init, 1000);
-})();
 </script>
 </body>
 </html>
