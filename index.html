@@ -40,7 +40,6 @@ body {
 }
 h1,h2,h3,h4 { font-family: 'Montserrat', sans-serif; }
 
-/* FIX LỖI FONT CHỮ HUD GAME: Font Press Start 2P không có tiếng Việt -> dùng Montserrat/JetBrains Mono cho tiếng Việt chuẩn 100% */
 .pixel-font { font-family: 'Press Start 2P', monospace; }
 .hud-font { font-family: 'Montserrat', sans-serif; font-weight: 700; }
 .num-font { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
@@ -357,10 +356,7 @@ body {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55) !important;
 }
 
-.nav-btn {
-  position: relative;
-  letter-spacing: 0.2px;
-}
+.nav-btn { position: relative; letter-spacing: 0.2px; }
 .nav-btn.active {
   background: linear-gradient(135deg, rgba(16, 185, 129, 0.28), rgba(6, 182, 212, 0.22)) !important;
   border: 1px solid rgba(52, 211, 153, 0.65) !important;
@@ -374,52 +370,40 @@ body {
 }
 
 .banner {
-  position: relative;
-  overflow: hidden;
-  padding: 3.2rem 1.5rem !important;
+  position: relative; overflow: hidden; padding: 3.2rem 1.5rem !important;
   border: 1px solid rgba(52, 211, 153, 0.35) !important;
   background:
     radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.22), transparent 65%),
     linear-gradient(180deg, rgba(15, 23, 42, 0.9), rgba(7, 13, 25, 0.96)) !important;
 }
 .banner::before {
-  content: "";
-  position: absolute;
-  top: 0; left: 10%; right: 10%; height: 2px;
+  content: ""; position: absolute; top: 0; left: 10%; right: 10%; height: 2px;
   background: linear-gradient(90deg, transparent, #34d399, #38bdf8, #fbbf24, transparent);
 }
 .banner h1 {
   background: linear-gradient(135deg, #ffffff 15%, #6ee7b7 55%, #38bdf8 95%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 4px 18px rgba(16, 185, 129, 0.28));
   letter-spacing: -0.5px;
 }
 
 .feature-card {
-  position: relative;
-  overflow: hidden;
+  position: relative; overflow: hidden;
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s, box-shadow 0.25s !important;
 }
 .feature-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
+  content: ""; position: absolute; inset: 0;
   background: linear-gradient(135deg, rgba(52, 211, 153, 0.08), transparent 60%);
-  opacity: 0;
-  transition: opacity 0.25s;
-  pointer-events: none;
+  opacity: 0; transition: opacity 0.25s; pointer-events: none;
 }
 .feature-card:hover {
-  transform: translateY(-6px) !important;
-  border-color: #34d399 !important;
+  transform: translateY(-6px) !important; border-color: #34d399 !important;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6), 0 0 22px rgba(16, 185, 129, 0.25) !important;
 }
 .feature-card:hover::after { opacity: 1; }
 
 .game-viewport {
-  border: 2px solid #34d399 !important;
-  border-radius: 16px !important;
+  border: 2px solid #34d399 !important; border-radius: 16px !important;
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75), 0 0 35px rgba(16, 185, 129, 0.28) !important;
 }
 
@@ -471,9 +455,7 @@ body {
   overflow: hidden; border: 1.5px solid var(--emerald);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5); background: #090d16;
 }
-.matrix-thumb-item img {
-  width: 100%; height: 100%; object-fit: cover; display: block;
-}
+.matrix-thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .matrix-thumb-remove {
   position: absolute; top: 3px; right: 3px; width: 20px; height: 20px;
   border-radius: 50%; background: rgba(244, 63, 94, 0.92); color: #fff;
@@ -527,7 +509,7 @@ body {
       <div class="glass feature-card" onclick="switchTab('game')">
         <div class="icon">🕹️</div>
         <h3>Path of Medicine</h3>
-        <p>Game pixel RPG 200 Level độc bản. Hoàn thành 200 level lập tức kích hoạt bộ 200 câu mới tinh bằng AI.</p>
+        <p>Game pixel RPG 200 Level độc bản. Hoàn thành 200 level lập tức kích hoạt bộ câu hỏi hoàn toàn mới nối tiếp bằng AI.</p>
       </div>
       <div class="glass feature-card" onclick="switchTab('exam'); switchExamSub('thpt')">
         <div class="icon">📑</div>
@@ -743,10 +725,10 @@ body {
     <h3 style="color:#fbbf24; margin-bottom:0.8rem;">CHỨNG CHỈ Y SINH HUYỀN THOẠI</h3>
     <p style="color:#e2e8f0; font-size:0.95rem; line-height:1.6; margin-bottom:1.2rem;">
       Vinh danh: <strong class="text-emerald" id="certPlayerName">Bác Sĩ Xuất Chúng</strong><br>
-      Đã xuất sắc hoàn thành trọn vẹn <strong>200 Level</strong> độc bản!<br>
+      Đã xuất sắc hoàn thành trọn vẹn <strong>200 câu</strong>!<br>
       Tổng điểm: <strong class="text-amber" id="certScore">0</strong>
     </p>
-    <button class="btn-primary" onclick="startNewGamePlus()">🌟 KÍCH HOẠT 200 CÂU HOÀN TOÀN MỚI (NEW GAME+)</button>
+    <button class="btn-primary" onclick="startNewGamePlus()">🌟 TẠO TIẾP BỘ CÂU HỎI MỚI HOÀN TOÀN</button>
   </div>
 </div>
 
@@ -1061,7 +1043,7 @@ async function callGeminiAPI(contents, isChat = false, maxTokens = 800, isJson =
 
   const genConfig = {
     maxOutputTokens: isChat ? 1500 : maxTokens,
-    temperature: 0.25
+    temperature: 0.35
   };
 
   if (isJson) {
@@ -1075,12 +1057,12 @@ async function callGeminiAPI(contents, isChat = false, maxTokens = 800, isJson =
 
   if (isChat) {
     payload.systemInstruction = {
-      parts: [{ 
+      parts: [{
         text: `Bạn là Dr. Coda 🐦, cố vấn Sinh học THPT Việt Nam (GDPT 2018).
 Yêu cầu phản hồi:
 1. Chiều sâu & Rõ ràng: Giải thích cụ thể bản chất sinh học, quy luật di truyền hoặc từng bước lập luận bài toán trong 1 - 2 đoạn văn mạch lạc, không cụt lủn và không lan man.
 2. Trình bày: Dùng gạch đầu dòng, in đậm các thuật ngữ (DNA, RNA, allele, codon...) hoặc kiểu gene quan trọng.
-3. Nếu người dùng gửi ảnh đề bài tập, hãy đọc chính xác dữ kiện từ ảnh, phân tích hướng giải và trình bày lời giải chi tiết từng bước, chốt đáp án rõ ràng.` 
+3. Nếu người dùng gửi ảnh đề bài tập, hãy đọc chính xác dữ kiện từ ảnh, phân tích hướng giải và trình bày lời giải chi tiết từng bước, chốt đáp án rõ ràng.`
       }]
     };
   }
@@ -1142,7 +1124,7 @@ Yêu cầu phản hồi:
 }
 
 /* =========================================================
-7. HỆ THỐNG 200 CÂU HOÀN TOÀN MỚI LIÊN TỤC & CHỐNG LẶP
+7. HỆ THỐNG 200 CÂU CHỐNG LẶP 100% & TỰ ĐỘNG TẠO TIẾP SAU 200 CÂU
 ========================================================= */
 let gameLevel = 1;
 let gameScore = 0;
@@ -1154,11 +1136,14 @@ let currentRemainingTime = 45;
 let remain5050 = 2;
 let remainAdrenaline = 2;
 let isAnswered = false;
+let gameCycleCount = 1;
 
-let sessionGameQuestions = [];
+let questionQueue = [];
 let isPrefetching = false;
 
-const POM_SEEN_STORAGE_KEY = 'bioquest_pom_seen_q_v5';
+const POM_SEEN_KEY = 'bioquest_pom_seen_fingerprints_v7';
+const POM_BANK_KEY = 'bioquest_pom_question_bank_v7';
+const POM_CYCLE_KEY = 'bioquest_pom_cycle_v7';
 const POM_SESSION_SEEN = new Set();
 
 function pomNormalizeText(s = '') {
@@ -1171,22 +1156,86 @@ function pomNormalizeText(s = '') {
     .trim();
 }
 
+// Chữ ký nội dung rút gọn để bắt cả những câu hỏi chỉ đổi vài chữ đầu/cuối hoặc dấu câu
+function pomFingerprint(qText = '') {
+  const norm = pomNormalizeText(qText);
+  if (!norm) return '';
+  const tokens = norm.split(' ').filter(w => w.length > 1);
+  const core = tokens.slice(0, 14).join(' ');
+  return `${norm}|${core}`;
+}
+
+function pomIsAlreadySeen(qText) {
+  const norm = pomNormalizeText(qText);
+  if (!norm) return false;
+  const fp = pomFingerprint(qText);
+  const seen = pomGetSeenSet();
+  if (seen.has(norm) || seen.has(fp)) return true;
+
+  // Kiểm tra tiền tố 45 ký tự đầu để tránh các câu hỏi sinh trùng mở đầu
+  const prefix = norm.slice(0, 45);
+  if (prefix.length >= 24) {
+    for (const existing of seen) {
+      if (existing.startsWith(prefix)) return true;
+    }
+  }
+  return false;
+}
+
 function pomGetSeenSet() {
   const set = new Set(POM_SESSION_SEEN);
   try {
-    const arr = JSON.parse(localStorage.getItem(POM_SEEN_STORAGE_KEY) || '[]');
-    if (Array.isArray(arr)) arr.forEach(k => k && set.add(k));
+    const raw = JSON.parse(localStorage.getItem(POM_SEEN_KEY) || '[]');
+    if (Array.isArray(raw)) raw.forEach(item => item && set.add(item));
   } catch (e) {}
   return set;
 }
 
 function pomMarkSeen(qText) {
   const norm = pomNormalizeText(qText);
+  const fp = pomFingerprint(qText);
   if (!norm) return;
   POM_SESSION_SEEN.add(norm);
-  const merged = Array.from(pomGetSeenSet()).slice(-700);
+  if (fp) POM_SESSION_SEEN.add(fp);
+
+  const merged = Array.from(pomGetSeenSet()).slice(-1500);
   try {
-    localStorage.setItem(POM_SEEN_STORAGE_KEY, JSON.stringify(merged));
+    localStorage.setItem(POM_SEEN_KEY, JSON.stringify(merged));
+  } catch (e) {}
+}
+
+function pomLoadBank() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(POM_BANK_KEY) || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function pomSaveToBank(items) {
+  if (!Array.isArray(items) || !items.length) return;
+  const current = pomLoadBank();
+  const seenNorms = new Set();
+  const deduped = [];
+
+  for (const item of [...current, ...items]) {
+    if (!item || !item.q || !Array.isArray(item.opts) || item.opts.length < 2) continue;
+    const norm = pomNormalizeText(item.q);
+    if (!norm || seenNorms.has(norm)) continue;
+    seenNorms.add(norm);
+    deduped.push(item);
+  }
+
+  try {
+    localStorage.setItem(POM_BANK_KEY, JSON.stringify(deduped.slice(-800)));
+  } catch (e) {}
+}
+
+function pomResetSeenForFreshCycle() {
+  POM_SESSION_SEEN.clear();
+  try {
+    localStorage.removeItem(POM_SEEN_KEY);
   } catch (e) {}
 }
 
@@ -1220,67 +1269,110 @@ const SEED_QUESTIONS = [
   { q: "Trong quá trình phiên mã ở sinh vật nhân sơ, enzyme RNA polymerase trượt trên mạch khuôn của gen theo chiều nào?", opts: ["3' → 5'", "5' → 3'", "Ngẫu nhiên cả hai chiều", "Chỉ trượt trên mạch bổ sung"], ans: 0, exp: "RNA polymerase đọc mạch khuôn theo chiều 3' → 5' và tổng hợp mạch mRNA mới theo chiều 5' → 3'." },
   { q: "Đột biến cấu trúc NST nào sau đây làm tăng số lượng bản sao của một số gen trên cùng một NST mà không làm thay đổi số lượng NST?", opts: ["Lặp đoạn NST", "Mất đoạn NST", "Đảo đoạn NST", "Chuyển đoạn tương hỗ"], ans: 0, exp: "Lặp đoạn làm tăng số lượng gen trên NST, tạo điều kiện cho gen lặp phát sinh chức năng mới." },
   { q: "Theo thuyết tiến hóa hiện đại, nhân tố tiến hóa nào sau đây làm thay đổi tần số alen của quần thể theo một hướng xác định?", opts: ["Chọn lọc tự nhiên", "Đột biến ngẫu nhiên", "Các yếu tố ngẫu nhiên", "Giao phối không ngẫu nhiên"], ans: 0, exp: "Chọn lọc tự nhiên tác động trực tiếp lên kiểu hình và là nhân tố định hướng quá trình tiến hóa." },
-  { q: "Ở thực vật C3, sản phẩm cố định CO2 đầu tiên trong chu trình Calvin là hợp chất hữu cơ có bao nhiêu nguyên tử carbon?", opts: ["3 carbon (APG)", "4 carbon (OAA)", "2 carbon", "5 carbon (RiBP)"], ans: 0, exp: "Trong chu trình Calvin, CO2 kết hợp với ribulôzơ-1,5-bisphôtphat (5C) tạo hợp chất 6C kém bền lập tức tách thành 2 phân tử APG (3C)." }
+  { q: "Ở thực vật C3, sản phẩm cố định CO2 đầu tiên trong chu trình Calvin là hợp chất hữu cơ có bao nhiêu nguyên tử carbon?", opts: ["3 carbon (APG)", "4 carbon (OAA)", "2 carbon", "5 carbon (RiBP)"], ans: 0, exp: "Trong chu trình Calvin, CO2 kết hợp với ribulôzơ-1,5-bisphôtphat (5C) tạo hợp chất 6C kém bền lập tức tách thành 2 phân tử APG (3C)." },
+  { q: "Quá trình quang phân li nước ở pha sáng quang hợp diễn ra tại vị trí nào của lục lạp?", opts: ["Xoang tilacôit (màng tilacôit)", "Chất nền lục lạp (strôma)", "Màng ngoài lục lạp", "Khoang gian màng"], ans: 0, exp: "Quang phân li nước giải phóng O2, proton H+ và electron bù cho diệp lục diễn ra trên màng tilacôit hướng vào xoang tilacôit." },
+  { q: "Loại RNA nào đóng vai trò là người phiên dịch, mang bộ ba đối mã (anticodon) khớp bổ sung với codon trên mRNA trong dịch mã?", opts: ["tRNA (RNA vận chuyển)", "mRNA (RNA thông tin)", "rRNA (RNA ribôxôm)", "snRNA"], ans: 0, exp: "tRNA mang axit amin tương ứng đến ribôxôm và khớp anticodon với codon của mRNA theo nguyên tắc bổ sung." }
 ];
 
-async function prefetchNextQuestions(targetStage) {
+function pomCountUnseenAvailable() {
+  const bank = [...questionQueue, ...pomLoadBank(), ...SEED_QUESTIONS];
+  const uniqueFingerprints = new Set();
+  for (const item of bank) {
+    if (!item || !item.q) continue;
+    if (!pomIsAlreadySeen(item.q)) {
+      uniqueFingerprints.add(pomFingerprint(item.q));
+    }
+  }
+  return uniqueFingerprints.size;
+}
+
+async function prefetchNextQuestions(targetStage, batchSize = 15) {
   if (isPrefetching) return;
   isPrefetching = true;
   try {
-    const seenSample = Array.from(pomGetSeenSet()).slice(-20).join(' | ');
-    const prompt = `Bạn là chuyên gia khảo thí Sinh học THPT Việt Nam (GDPT 2018). Hãy tạo 10 câu hỏi trắc nghiệm mới 100% không trùng lặp cho chuyên đề: "${targetStage.topic}".
-Tuyệt đối không trùng ý với các câu đã gặp: ${seenSample || 'Chưa có'}.
-Trả về DUY NHẤT một chuỗi JSON hợp lệ không bọc markdown, theo format:
-[
-  {"q": "nội dung câu hỏi", "opts": ["đáp án đúng", "đáp án sai 1", "đáp án sai 2", "đáp án sai 3"], "ans": 0, "exp": "giải thích ngắn gọn"}
-]`;
-    const res = await callGeminiAPI([{ text: prompt }], false, 1400, true);
-    const clean = res.replace(/```json/g, '').replace(/```/g, '').trim();
+    const avoidList = Array.from(pomGetSeenSet()).slice(-40).join(' | ');
+    const prompt = `Bạn là chuyên gia ra đề Sinh học THPT chương trình GDPT 2018 cho game Path of Medicine (đợt tạo câu hỏi lần thứ ${gameCycleCount}, cấp độ hiện tại ${gameLevel}).
+Hãy tạo ${batchSize} câu hỏi trắc nghiệm hoàn toàn mới, đa dạng, không trùng lặp, thuộc hoặc mở rộng chuyên đề: "${targetStage.topic}".
+Yêu cầu:
+- Mỗi câu có 4 phương án lựa chọn rõ ràng, 1 đáp án đúng (chỉ số ans từ 0 đến 3) và lời giải thích ngắn gọn (exp).
+- Tuyệt đối không tạo câu hỏi trùng ý hoặc trùng mở đầu với các câu đã gặp: ${avoidList || 'Chưa có'}.
+Trả về DUY NHẤT mảng JSON hợp lệ theo cấu trúc:
+[{"q":"nội dung câu hỏi","opts":["đáp án đúng","đáp án 2","đáp án 3","đáp án 4"],"ans":0,"exp":"giải thích"}]`;
+
+    const res = await callGeminiAPI([{ text: prompt }], false, 2400, true);
+    const clean = res.replace(/```json/gi, '').replace(/```/g, '').trim();
     const parsed = JSON.parse(clean);
-    if (Array.isArray(parsed) && parsed.length > 0) {
-      const seen = pomGetSeenSet();
-      const existingNorms = new Set(sessionGameQuestions.map(item => pomNormalizeText(item && item.q)));
-      const freshItems = parsed.filter(item => {
-        const k = pomNormalizeText(item && item.q);
-        return k && Array.isArray(item.opts) && item.opts.length === 4 && !seen.has(k) && !existingNorms.has(k);
+    if (!Array.isArray(parsed) || parsed.length === 0) return;
+
+    const existingQueueNorms = new Set(questionQueue.map(x => pomNormalizeText(x && x.q)));
+    const accepted = [];
+
+    for (const q of parsed) {
+      if (!q || !q.q || !Array.isArray(q.opts) || q.opts.length !== 4) continue;
+      const norm = pomNormalizeText(q.q);
+      if (!norm || existingQueueNorms.has(norm) || pomIsAlreadySeen(q.q)) continue;
+      existingQueueNorms.add(norm);
+      accepted.push({
+        q: String(q.q).trim(),
+        opts: q.opts.map(o => String(o).trim()),
+        ans: typeof q.ans === 'number' && q.ans >= 0 && q.ans < 4 ? q.ans : 0,
+        exp: String(q.exp || 'Xem lại kiến thức Sinh học THPT để củng cố thêm.').trim()
       });
-      if (freshItems.length > 0) {
-        sessionGameQuestions.push(...freshItems);
-      }
     }
-  } catch(e) {
+
+    if (accepted.length > 0) {
+      questionQueue.push(...accepted);
+      pomSaveToBank(accepted);
+    }
+  } catch (e) {
     console.warn("Lỗi nạp đệm câu hỏi:", e.message);
   } finally {
     isPrefetching = false;
   }
 }
 
-function pomPickUnseenQuestion(currentIndex) {
-  const seen = pomGetSeenSet();
-  const pool = [
-    ...(Array.isArray(sessionGameQuestions) ? sessionGameQuestions.slice(currentIndex) : []),
-    ...(Array.isArray(sessionGameQuestions) ? sessionGameQuestions.slice(0, currentIndex) : []),
-    ...(Array.isArray(SEED_QUESTIONS) ? SEED_QUESTIONS : [])
-  ].filter(q => q && q.q && Array.isArray(q.opts) && q.opts.length > 0);
-
-  for (const q of pool) {
-    if (!seen.has(pomNormalizeText(q.q))) {
-      return q;
+async function pomPickGuaranteedFreshQuestion(stage) {
+  // 1. Tìm trong hàng đợi hiện tại câu chưa xuất hiện
+  for (let i = 0; i < questionQueue.length; i++) {
+    const item = questionQueue[i];
+    if (item && item.q && !pomIsAlreadySeen(item.q)) {
+      questionQueue.splice(i, 1);
+      return item;
     }
   }
 
-  for (const q of pool) {
-    if (!POM_SESSION_SEEN.has(pomNormalizeText(q.q))) {
-      return q;
+  // 2. Tìm trong ngân hàng lưu trên máy câu chưa xuất hiện
+  const savedBank = pomLoadBank();
+  for (const item of savedBank) {
+    if (item && item.q && !pomIsAlreadySeen(item.q)) {
+      return item;
     }
   }
 
-  POM_SESSION_SEEN.clear();
-  try {
-    localStorage.removeItem(POM_SEEN_STORAGE_KEY);
-  } catch (e) {}
+  // 3. Tìm trong câu hỏi mẫu câu chưa xuất hiện
+  for (const item of SEED_QUESTIONS) {
+    if (item && item.q && !pomIsAlreadySeen(item.q)) {
+      return item;
+    }
+  }
 
-  return pool[Math.floor(Math.random() * pool.length)] || null;
+  // 4. Nếu tất cả kho hiện tại đều đã dùng hết, gọi ngay AI sinh lô câu hỏi mới trước khi hiển thị
+  await prefetchNextQuestions(stage, 12);
+  for (let i = 0; i < questionQueue.length; i++) {
+    const item = questionQueue[i];
+    if (item && item.q && !pomIsAlreadySeen(item.q)) {
+      questionQueue.splice(i, 1);
+      return item;
+    }
+  }
+
+  // 5. Trường hợp ngoại tuyến hoàn toàn khi đã đi hết toàn bộ kho: mở vòng mới sạch lịch sử và chọn ngẫu nhiên
+  pomResetSeenForFreshCycle();
+  const fallbackPool = [...pomLoadBank(), ...SEED_QUESTIONS];
+  if (fallbackPool.length > 0) {
+    return fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+  }
+  return null;
 }
 
 async function nextQuestion() {
@@ -1293,6 +1385,7 @@ async function nextQuestion() {
     }
   }
 
+  // Đủ 200 câu thì hiển thị bảng vinh danh để người dùng kích hoạt tiếp bộ câu hỏi mới hoàn toàn
   if (gameLevel > 200) {
     showCelebrationModal();
     return;
@@ -1305,26 +1398,23 @@ async function nextQuestion() {
   const stage = getCurrentStageInfo(gameLevel);
   updateHud();
 
-  const currentIndex = gameLevel - 1;
-  const seen = pomGetSeenSet();
-  let currentQ = Array.isArray(sessionGameQuestions) ? sessionGameQuestions[currentIndex] : null;
+  let currentQ = await pomPickGuaranteedFreshQuestion(stage);
 
-  if (!currentQ || !currentQ.q || !Array.isArray(currentQ.opts) || seen.has(pomNormalizeText(currentQ.q))) {
-    currentQ = pomPickUnseenQuestion(currentIndex);
+  // Nạp ngầm các câu mới ở phía sau khi số câu chưa làm còn ít hơn 10
+  if (pomCountUnseenAvailable() < 10) {
+    Promise.resolve(prefetchNextQuestions(stage, 15)).catch(() => {});
   }
 
-  // Nạp ngầm phía sau, không await để chuyển câu tức thì
-  if (Array.isArray(sessionGameQuestions) && sessionGameQuestions.length <= currentIndex + 4) {
-    try {
-      Promise.resolve(prefetchNextQuestions(stage)).catch(() => {});
-    } catch (e) {}
+  if (!currentQ || !Array.isArray(currentQ.opts) || currentQ.opts.length === 0) {
+    return;
   }
-
-  if (!currentQ) return;
 
   pomMarkSeen(currentQ.q);
 
-  const shuffledOpts = currentQ.opts.map((text, idx) => ({ text, isCorrect: (idx === currentQ.ans) }));
+  const shuffledOpts = currentQ.opts.map((text, idx) => ({
+    text,
+    isCorrect: idx === currentQ.ans
+  }));
   for (let i = shuffledOpts.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [shuffledOpts[i], shuffledOpts[j]] = [shuffledOpts[j], shuffledOpts[i]];
@@ -1389,7 +1479,7 @@ function answerQuestion(selectedBtn, isCorrect, qObj) {
 
   const actionBtn = document.getElementById('gameActionBtn');
   actionBtn.classList.remove('hidden');
-  actionBtn.textContent = (gameLevel > 200) ? '🏆 HOÀN THÀNH 200 LEVEL' : 'Ca Tiếp Theo ➔';
+  actionBtn.textContent = (gameLevel > 200) ? '🏆 HOÀN THÀNH 200 CÂU - TẠO TIẾP CÂU MỚI' : 'Ca Tiếp Theo ➔';
 }
 
 function timeoutQuestion(qObj) {
@@ -1443,17 +1533,25 @@ function showCelebrationModal() {
   document.getElementById('celebrationModal').classList.add('open');
 }
 
-function startNewGamePlus() {
+async function startNewGamePlus() {
   document.getElementById('celebrationModal').classList.remove('open');
-  showToast('Đang khởi tạo chu kỳ 200 câu hỏi hoàn toàn mới bằng Gemini Flash-Lite!');
-  gameLevel = 1; gameHearts = 3; remain5050 = 2; remainAdrenaline = 2;
-  sessionGameQuestions = [];
-  prefetchNextQuestions(STAGE_CONFIG[0]);
-  updateHud(); saveUserDataToCloud(); nextQuestion();
+  gameCycleCount++;
+  try { localStorage.setItem(POM_CYCLE_KEY, String(gameCycleCount)); } catch (e) {}
+  showToast(`Đang tạo bộ câu hỏi mới hoàn toàn cho đợt #${gameCycleCount}...`);
+  gameLevel = 1;
+  gameHearts = 3;
+  remain5050 = 2;
+  remainAdrenaline = 2;
+  questionQueue = [];
+  pomResetSeenForFreshCycle();
+  updateHud();
+  saveUserDataToCloud();
+  await prefetchNextQuestions(STAGE_CONFIG[0], 15);
+  await nextQuestion();
 }
 
 /* =========================================================
-8. ĐỒ HỌA PIXEL ART HD CHUẨN ẢNH MẪU
+8. ĐỒ HỌA PIXEL ART HD
 ========================================================= */
 const pCanvas = document.getElementById('pixelStageCanvas');
 const pCtx = pCanvas.getContext('2d');
@@ -1879,14 +1977,14 @@ async function generateNewExam() {
     <div class="glass" style="padding: 3rem 1.5rem; text-align: center;">
       <div style="font-size: 2.8rem; margin-bottom: 0.8rem;">🧬</div>
       <h3 class="text-emerald" style="margin-bottom: 0.5rem;">Đang khởi tạo bộ đề THPT Quốc Gia mới hoàn toàn (28 câu phân hóa)...</h3>
-      <p style="color: #94a3b8; font-size: 0.92rem;">Thiết kế bối cảnh thí nghiệm, phả hệ và bài toán mới chuẩn cấu trúc GDPT 2018 (không trùng lặp đề cũ). Vui lòng chờ 15–40 giây...</p>
+      <p style="color: #94a3b8; font-size: 0.92rem;">Thiết kế bối cảnh thí nghiệm, phả hệ và bài toán mới chuẩn cấu trúc GDPT 2018. Vui lòng chờ 15–40 giây...</p>
     </div>
   `;
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
   const prompt = `Bạn là chuyên gia ra đề thi Tốt nghiệp THPT môn Sinh học của Bộ Giáo dục & Đào tạo Việt Nam (Chương trình GDPT 2018, cấu trúc 28 câu).
-Hãy biên soạn MỘT ĐỀ THI MỚI HOÀN TOÀN (mã đề ${currentExamSeed}), tuyệt đối KHÔNG chép lại câu hỏi có sẵn trong đề minh họa hay đề cũ, sáng tạo bối cảnh thực nghiệm, số liệu và tình huống mới có độ khó tương đương và thách đố như đề thi thật:
-- mcq: Đúng 18 câu trắc nghiệm nhiều phương án lựa chọn (id từ 1 đến 18, mỗi câu có q, opts mảng 4 đáp án, ans chỉ số đáp án đúng phân bố đều ngẫu nhiên giữa 0, 1, 2, 3 (không dồn vào 0), sol lời giải chi tiết).
+Hãy biên soạn MỘT ĐỀ THI MỚI HOÀN TOÀN (mã đề ${currentExamSeed}):
+- mcq: Đúng 18 câu trắc nghiệm nhiều phương án lựa chọn (id từ 1 đến 18, mỗi câu có q, opts mảng 4 đáp án, ans chỉ số đáp án đúng phân bố đều ngẫu nhiên giữa 0, 1, 2, 3, sol lời giải chi tiết).
 - tf: Đúng 4 câu trắc nghiệm Đúng/Sai (id từ 1 đến 4, mỗi câu gồm lead đoạn dẫn tình huống thí nghiệm/phả hệ/sinh thái dài phân hóa cao và items mảng đúng 4 ý a, b, c, d, mỗi ý có text, correct boolean true/false, sol giải thích).
 - short: Đúng 6 câu trắc nghiệm trả lời ngắn dạng điền số tính toán (id từ 1 đến 6, mỗi câu có q, ans là số thực chính xác, sol cách giải ngắn gọn).
 Trả về JSON thuần hợp lệ đúng schema.`;
@@ -1901,7 +1999,7 @@ Trả về JSON thuần hợp lệ đúng schema.`;
       activeExamShort = parsed.short;
       renderExam();
       resetThptTimer();
-      showToast(`Đã tạo đề mới hoàn toàn (${activeExamMCQ.length + activeExamTF.length + activeExamShort.length} câu)! Bấm "Bắt đầu làm bài" khi sẵn sàng.`);
+      showToast(`Đã tạo đề mới hoàn toàn (${activeExamMCQ.length + activeExamTF.length + activeExamShort.length} câu)!`);
     } else {
       throw new Error("Dữ liệu AI chưa đủ cấu trúc 28 câu");
     }
@@ -2684,7 +2782,7 @@ function saveApiKey() {
     localStorage.setItem('bioquest_gemini_key', val);
     showToast('Đã lưu Gemini API Key thành công!');
     closeApiKeyModal();
-    prefetchNextQuestions(STAGE_CONFIG[0]);
+    prefetchNextQuestions(STAGE_CONFIG[0], 15);
   }
 }
 
@@ -3196,6 +3294,9 @@ window.addEventListener('DOMContentLoaded', () => {
     if (conf) { conf.style.display = 'none'; conf.style.pointerEvents = 'none'; }
     document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
 
+    const savedCycle = parseInt(localStorage.getItem(POM_CYCLE_KEY) || '1', 10);
+    if (!isNaN(savedCycle) && savedCycle >= 1) gameCycleCount = savedCycle;
+
     if (typeof loadLocalProgress === 'function') loadLocalProgress();
     if (typeof drawPixelArtScene === 'function') drawPixelArtScene();
     if (Array.isArray(OFFICIAL_28_MCQ) && activeExamMCQ.length === 0) {
@@ -3208,7 +3309,7 @@ window.addEventListener('DOMContentLoaded', () => {
     if (typeof renderFlashcards === 'function') renderFlashcards();
     if (typeof updateHud === 'function') updateHud();
     if (typeof prefetchNextQuestions === 'function' && typeof STAGE_CONFIG !== 'undefined') {
-      prefetchNextQuestions(STAGE_CONFIG[0]);
+      prefetchNextQuestions(getCurrentStageInfo(gameLevel), 15);
     }
   } catch (err) {
     console.error("Lỗi khởi tạo:", err);
