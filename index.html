@@ -849,20 +849,180 @@ document.getElementById('soundToggle').addEventListener('click', function() {
 });
 
 /* =========================================================
-5. FIREBASE AUTH & ĐỒNG BỘ TIẾN ĐỘ
+5. FIREBASE AUTH & ĐỒNG BỘ TIẾN ĐỘ THEO TÀI KHOẢN
 ========================================================= */
 const authBtn = document.getElementById('authBtn');
+const GUEST_PROGRESS_KEY = 'bioquest_progress_guest_v1';
+
+function getProgressStorageKey(uid) {
+  return uid ? `bioquest_progress_user_${uid}_v1` : GUEST_PROGRESS_KEY;
+}
+
+function resetGameStateToFresh() {
+  gameLevel = 1;
+  gameScore = 0;
+  gameStreak = 0;
+  gameHearts = 3;
+  remain5050 = 2;
+  remainAdrenaline = 2;
+  wrongCards = [];
+  questionQueue = [];
+  try {
+    localStorage.removeItem('bioquest_wrong');
+  } catch (e) {}
+  renderFlashcards();
+  updateHud();
+}
+
+function updateSyncBadge(statusText, isCloud = false) {
+  const badge = document.getElementById('syncStatusBadge');
+  if (!badge) return;
+  badge.textContent = statusText;
+  badge.style.color = isCloud ? '#6ee7b7' : '#fbbf24';
+  badge.style.borderColor = isCloud ? 'rgba(16,185,129,0.5)' : 'rgba(245,158,11,0.45)';
+}
+
+function applyProgressObject(data) {
+  if (!data || typeof data !== 'object') return;
+  gameLevel = (typeof data.gameLevel === 'number' && data.gameLevel >= 1) ? data.gameLevel : 1;
+  gameScore = (typeof data.gameScore === 'number') ? data.gameScore : 0;
+  gameStreak = (typeof data.gameStreak === 'number') ? data.gameStreak : 0;
+  gameHearts = (typeof data.gameHearts === 'number' && data.gameHearts >= 1) ? data.gameHearts : 3;
+  remain5050 = (typeof data.remain5050 === 'number') ? data.remain5050 : 2;
+  remainAdrenaline = (typeof data.remainAdrenaline === 'number') ? data.remainAdrenaline : 2;
+
+  if (data.playerGender === 'female' || data.playerGender === 'male') {
+    playerGender = data.playerGender;
+    const gBtn = document.getElementById('btnCharGirl');
+    const bBtn = document.getElementById('btnCharBoy');
+    if (gBtn) gBtn.classList.toggle('active', playerGender === 'female');
+    if (bBtn) bBtn.classList.toggle('active', playerGender === 'male');
+  }
+
+  wrongCards = Array.isArray(data.wrongCards) ? data.wrongCards.slice(0, 50) : [];
+  try {
+    localStorage.setItem('bioquest_wrong', JSON.stringify(wrongCards));
+  } catch (e) {}
+  renderFlashcards();
+  updateHud();
+}
+
+function saveLocalProgress(uid = (currentUser && currentUser.uid) || '') {
+  try {
+    const payload = {
+      uid: uid || '',
+      gameLevel,
+      gameScore,
+      gameStreak,
+      gameHearts,
+      remain5050,
+      remainAdrenaline,
+      playerGender,
+      wrongCards: wrongCards.slice(0, 50),
+      updatedAt: Date.now()
+    };
+    localStorage.setItem(getProgressStorageKey(uid), JSON.stringify(payload));
+    localStorage.setItem('bioquest_wrong', JSON.stringify(wrongCards.slice(0, 50)));
+    if (!uid) {
+      updateSyncBadge('💾 Đã lưu trên máy', false);
+    }
+  } catch (e) {
+    console.warn('Lưu local:', e);
+  }
+}
+
+function loadLocalProgress(uid = '') {
+  try {
+    const raw = localStorage.getItem(getProgressStorageKey(uid));
+    if (!raw) return false;
+    const data = JSON.parse(raw);
+    applyProgressObject(data);
+    updateSyncBadge(uid ? '💾 Đã tải bản lưu tài khoản' : '💾 Đã lưu trên máy', false);
+    return true;
+  } catch (e) {
+    console.warn('Đọc local:', e);
+    return false;
+  }
+}
+
+let cloudPermWarned = false;
+
+async function saveUserDataToCloud() {
+  const uid = currentUser && currentUser.uid ? currentUser.uid : '';
+  saveLocalProgress(uid);
+
+  if (!db || !uid) return;
+  try {
+    updateSyncBadge('⏳ Đang lưu Cloud...', true);
+    await db.collection('users').doc(uid).set({
+      email: currentUser.email || '',
+      gameLevel,
+      gameScore,
+      gameStreak,
+      gameHearts,
+      remain5050,
+      remainAdrenaline,
+      playerGender,
+      wrongCards: wrongCards.slice(0, 50),
+      seenQuestions: Array.from(pomGetSeenSet()).slice(-600),
+      updatedAt: Date.now(),
+      lastActive: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+    updateSyncBadge('☁️ Đã đồng bộ Cloud', true);
+  } catch (e) {
+    console.error('Lưu cloud:', e);
+    updateSyncBadge('💾 Đã lưu máy (Cloud chờ quyền)', false);
+    if (!cloudPermWarned && (e.code === 'permission-denied' || (e.message && e.message.toLowerCase().includes('permission')))) {
+      cloudPermWarned = true;
+      showToast('Tiến trình đã lưu trên máy. Để đồng bộ đa thiết bị, hãy bật Rules cho Firestore trong Firebase Console!', true);
+    }
+  }
+}
+
+async function loadUserDataFromCloud(uid) {
+  if (!uid) return;
+  resetGameStateToFresh();
+  loadLocalProgress(uid);
+
+  if (!db) return;
+  try {
+    updateSyncBadge('⏳ Đang tải Cloud...', true);
+    const doc = await db.collection('users').doc(uid).get();
+    if (doc.exists) {
+      const data = doc.data();
+      applyProgressObject(data);
+      if (Array.isArray(data.seenQuestions)) {
+        data.seenQuestions.forEach(item => item && POM_SESSION_SEEN.add(item));
+        try {
+          localStorage.setItem(POM_SEEN_KEY, JSON.stringify(Array.from(pomGetSeenSet()).slice(-1500)));
+        } catch (e) {}
+      }
+      saveLocalProgress(uid);
+      updateSyncBadge('☁️ Đã đồng bộ Cloud', true);
+      showToast(`Đã tải tiến trình của tài khoản ${currentUser?.email || ''}!`);
+    } else {
+      await saveUserDataToCloud();
+      showToast('Đã tạo hồ sơ tiến trình mới cho tài khoản này!');
+    }
+  } catch (e) {
+    console.error('Tải cloud:', e);
+    updateSyncBadge('💾 Đã lưu trên máy', false);
+  }
+}
 
 authBtn.addEventListener('click', async () => {
   if (!auth) { showToast('Firebase chưa kết nối!', true); return; }
   if (currentUser) {
     if (confirm('Bạn có chắc chắn muốn đăng xuất?')) {
       await auth.signOut();
+      resetGameStateToFresh();
+      loadLocalProgress('');
       showToast('Đã đăng xuất thành công.');
     }
   } else {
     try {
       const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
       await auth.signInWithPopup(provider);
       showToast('Đăng nhập Google thành công! Tiến độ đã được đồng bộ.');
     } catch(err) {
@@ -885,147 +1045,6 @@ if (auth) {
       authBtn.textContent = '👤 Đăng nhập';
     }
   });
-}
-
-const LOCAL_PROGRESS_KEY = 'bioquest_progress_v1';
-
-function updateSyncBadge(statusText, isCloud = false) {
-  const badge = document.getElementById('syncStatusBadge');
-  if (!badge) return;
-  badge.textContent = statusText;
-  badge.style.color = isCloud ? '#6ee7b7' : '#fbbf24';
-  badge.style.borderColor = isCloud ? 'rgba(16,185,129,0.5)' : 'rgba(245,158,11,0.45)';
-}
-
-function saveLocalProgress() {
-  try {
-    const payload = {
-      gameLevel,
-      gameScore,
-      gameStreak,
-      gameHearts,
-      remain5050,
-      remainAdrenaline,
-      playerGender,
-      wrongCards: wrongCards.slice(0, 50),
-      updatedAt: Date.now()
-    };
-    localStorage.setItem(LOCAL_PROGRESS_KEY, JSON.stringify(payload));
-    localStorage.setItem('bioquest_wrong', JSON.stringify(wrongCards.slice(0, 50)));
-    if (!currentUser) {
-      updateSyncBadge('💾 Đã lưu trên máy', false);
-    }
-  } catch (e) {
-    console.warn('Lưu local:', e);
-  }
-}
-
-function loadLocalProgress() {
-  try {
-    const raw = localStorage.getItem(LOCAL_PROGRESS_KEY);
-    if (!raw) return;
-    const data = JSON.parse(raw);
-    if (typeof data.gameLevel === 'number' && data.gameLevel >= 1) gameLevel = data.gameLevel;
-    if (typeof data.gameScore === 'number') gameScore = data.gameScore;
-    if (typeof data.gameStreak === 'number') gameStreak = data.gameStreak;
-    if (typeof data.gameHearts === 'number' && data.gameHearts >= 1) gameHearts = data.gameHearts;
-    if (typeof data.remain5050 === 'number') remain5050 = data.remain5050;
-    if (typeof data.remainAdrenaline === 'number') remainAdrenaline = data.remainAdrenaline;
-    if (data.playerGender === 'female' || data.playerGender === 'male') {
-      playerGender = data.playerGender;
-      const gBtn = document.getElementById('btnCharGirl');
-      const bBtn = document.getElementById('btnCharBoy');
-      if (gBtn) gBtn.classList.toggle('active', playerGender === 'female');
-      if (bBtn) bBtn.classList.toggle('active', playerGender === 'male');
-    }
-    if (Array.isArray(data.wrongCards) && data.wrongCards.length > 0) {
-      wrongCards = data.wrongCards;
-    }
-    updateSyncBadge('💾 Đã lưu trên máy', false);
-  } catch (e) {
-    console.warn('Đọc local:', e);
-  }
-}
-
-let cloudPermWarned = false;
-
-async function saveUserDataToCloud() {
-  saveLocalProgress();
-
-  if (!db || !currentUser) return;
-  try {
-    updateSyncBadge('⏳ Đang lưu Cloud...', true);
-    await db.collection('users').doc(currentUser.uid).set({
-      gameLevel,
-      gameScore,
-      gameStreak,
-      gameHearts,
-      remain5050,
-      remainAdrenaline,
-      playerGender,
-      wrongCards: wrongCards.slice(0, 50),
-      updatedAt: Date.now(),
-      lastActive: firebase.firestore.FieldValue.serverTimestamp()
-    }, { merge: true });
-    updateSyncBadge('☁️ Đã đồng bộ Cloud', true);
-  } catch (e) {
-    console.error('Lưu cloud:', e);
-    updateSyncBadge('💾 Đã lưu máy (Cloud chờ quyền)', false);
-    if (!cloudPermWarned && (e.code === 'permission-denied' || (e.message && e.message.toLowerCase().includes('permission')))) {
-      cloudPermWarned = true;
-      showToast('Tiến trình đã lưu trên máy. Để đồng bộ đa thiết bị, hãy bật Rules cho Firestore trong Firebase Console!', true);
-    }
-  }
-}
-
-async function loadUserDataFromCloud(uid) {
-  if (!db) return;
-  try {
-    updateSyncBadge('⏳ Đang tải Cloud...', true);
-    const doc = await db.collection('users').doc(uid).get();
-    if (doc.exists) {
-      const data = doc.data();
-      if (typeof data.gameLevel === 'number' && data.gameLevel > gameLevel) {
-        gameLevel = data.gameLevel;
-        if (typeof data.gameScore === 'number') gameScore = data.gameScore;
-        if (typeof data.gameStreak === 'number') gameStreak = data.gameStreak;
-        if (typeof data.gameHearts === 'number' && data.gameHearts >= 1) gameHearts = data.gameHearts;
-        if (typeof data.remain5050 === 'number') remain5050 = data.remain5050;
-        if (typeof data.remainAdrenaline === 'number') remainAdrenaline = data.remainAdrenaline;
-      } else if (typeof data.gameScore === 'number' && data.gameScore > gameScore) {
-        gameScore = data.gameScore;
-      }
-
-      if (data.playerGender === 'female' || data.playerGender === 'male') {
-        playerGender = data.playerGender;
-        const gBtn = document.getElementById('btnCharGirl');
-        const bBtn = document.getElementById('btnCharBoy');
-        if (gBtn) gBtn.classList.toggle('active', playerGender === 'female');
-        if (bBtn) bBtn.classList.toggle('active', playerGender === 'male');
-      }
-
-      if (Array.isArray(data.wrongCards)) {
-        data.wrongCards.forEach(cloudCard => {
-          if (cloudCard && cloudCard.q && !wrongCards.some(c => c.q === cloudCard.q)) {
-            wrongCards.push(cloudCard);
-          }
-        });
-        wrongCards = wrongCards.slice(0, 50);
-        renderFlashcards();
-      }
-
-      saveLocalProgress();
-      updateHud();
-      updateSyncBadge('☁️ Đã đồng bộ Cloud', true);
-      showToast('Đã đồng bộ tiến trình học tập từ Cloud!');
-    } else {
-      await saveUserDataToCloud();
-      showToast('Đã khởi tạo hồ sơ lưu trữ tiến trình trên Cloud!');
-    }
-  } catch (e) {
-    console.error('Tải cloud:', e);
-    updateSyncBadge('💾 Đã lưu trên máy', false);
-  }
 }
 
 /* =========================================================
@@ -1124,7 +1143,7 @@ Yêu cầu phản hồi:
 }
 
 /* =========================================================
-7. HỆ THỐNG 200 CÂU CHỐNG LẶP 100% & TỰ ĐỘNG TẠO TIẾP SAU 200 CÂU
+7. HỆ THỐNG 200 CÂU CHỐNG LẶP & TỰ ĐỘNG TẠO TIẾP SAU 200 CÂU
 ========================================================= */
 let gameLevel = 1;
 let gameScore = 0;
@@ -1156,7 +1175,6 @@ function pomNormalizeText(s = '') {
     .trim();
 }
 
-// Chữ ký nội dung rút gọn để bắt cả những câu hỏi chỉ đổi vài chữ đầu/cuối hoặc dấu câu
 function pomFingerprint(qText = '') {
   const norm = pomNormalizeText(qText);
   if (!norm) return '';
@@ -1172,7 +1190,6 @@ function pomIsAlreadySeen(qText) {
   const seen = pomGetSeenSet();
   if (seen.has(norm) || seen.has(fp)) return true;
 
-  // Kiểm tra tiền tố 45 ký tự đầu để tránh các câu hỏi sinh trùng mở đầu
   const prefix = norm.slice(0, 45);
   if (prefix.length >= 24) {
     for (const existing of seen) {
@@ -1233,9 +1250,11 @@ function pomSaveToBank(items) {
 }
 
 function pomResetSeenForFreshCycle() {
+  const kept = Array.from(pomGetSeenSet()).slice(-450);
   POM_SESSION_SEEN.clear();
+  kept.forEach(item => POM_SESSION_SEEN.add(item));
   try {
-    localStorage.removeItem(POM_SEEN_KEY);
+    localStorage.setItem(POM_SEEN_KEY, JSON.stringify(kept));
   } catch (e) {}
 }
 
@@ -1332,7 +1351,6 @@ Trả về DUY NHẤT mảng JSON hợp lệ theo cấu trúc:
 }
 
 async function pomPickGuaranteedFreshQuestion(stage) {
-  // 1. Tìm trong hàng đợi hiện tại câu chưa xuất hiện
   for (let i = 0; i < questionQueue.length; i++) {
     const item = questionQueue[i];
     if (item && item.q && !pomIsAlreadySeen(item.q)) {
@@ -1341,7 +1359,6 @@ async function pomPickGuaranteedFreshQuestion(stage) {
     }
   }
 
-  // 2. Tìm trong ngân hàng lưu trên máy câu chưa xuất hiện
   const savedBank = pomLoadBank();
   for (const item of savedBank) {
     if (item && item.q && !pomIsAlreadySeen(item.q)) {
@@ -1349,14 +1366,12 @@ async function pomPickGuaranteedFreshQuestion(stage) {
     }
   }
 
-  // 3. Tìm trong câu hỏi mẫu câu chưa xuất hiện
   for (const item of SEED_QUESTIONS) {
     if (item && item.q && !pomIsAlreadySeen(item.q)) {
       return item;
     }
   }
 
-  // 4. Nếu tất cả kho hiện tại đều đã dùng hết, gọi ngay AI sinh lô câu hỏi mới trước khi hiển thị
   await prefetchNextQuestions(stage, 12);
   for (let i = 0; i < questionQueue.length; i++) {
     const item = questionQueue[i];
@@ -1366,7 +1381,6 @@ async function pomPickGuaranteedFreshQuestion(stage) {
     }
   }
 
-  // 5. Trường hợp ngoại tuyến hoàn toàn khi đã đi hết toàn bộ kho: mở vòng mới sạch lịch sử và chọn ngẫu nhiên
   pomResetSeenForFreshCycle();
   const fallbackPool = [...pomLoadBank(), ...SEED_QUESTIONS];
   if (fallbackPool.length > 0) {
@@ -1385,7 +1399,6 @@ async function nextQuestion() {
     }
   }
 
-  // Đủ 200 câu thì hiển thị bảng vinh danh để người dùng kích hoạt tiếp bộ câu hỏi mới hoàn toàn
   if (gameLevel > 200) {
     showCelebrationModal();
     return;
@@ -1400,7 +1413,6 @@ async function nextQuestion() {
 
   let currentQ = await pomPickGuaranteedFreshQuestion(stage);
 
-  // Nạp ngầm các câu mới ở phía sau khi số câu chưa làm còn ít hơn 10
   if (pomCountUnseenAvailable() < 10) {
     Promise.resolve(prefetchNextQuestions(stage, 15)).catch(() => {});
   }
@@ -1537,15 +1549,18 @@ async function startNewGamePlus() {
   document.getElementById('celebrationModal').classList.remove('open');
   gameCycleCount++;
   try { localStorage.setItem(POM_CYCLE_KEY, String(gameCycleCount)); } catch (e) {}
+
   showToast(`Đang tạo bộ câu hỏi mới hoàn toàn cho đợt #${gameCycleCount}...`);
   gameLevel = 1;
   gameHearts = 3;
   remain5050 = 2;
   remainAdrenaline = 2;
   questionQueue = [];
+
   pomResetSeenForFreshCycle();
   updateHud();
   saveUserDataToCloud();
+
   await prefetchNextQuestions(STAGE_CONFIG[0], 15);
   await nextQuestion();
 }
@@ -2313,7 +2328,7 @@ async function handlePdfUpload(event) {
     const arrayBuffer = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
     let fullText = "";
-    
+
     const maxPages = Math.min(pdf.numPages, 15);
     for (let i = 1; i <= maxPages; i++) {
       const page = await pdf.getPage(i);
@@ -3297,7 +3312,7 @@ window.addEventListener('DOMContentLoaded', () => {
     const savedCycle = parseInt(localStorage.getItem(POM_CYCLE_KEY) || '1', 10);
     if (!isNaN(savedCycle) && savedCycle >= 1) gameCycleCount = savedCycle;
 
-    if (typeof loadLocalProgress === 'function') loadLocalProgress();
+    if (typeof loadLocalProgress === 'function') loadLocalProgress('');
     if (typeof drawPixelArtScene === 'function') drawPixelArtScene();
     if (Array.isArray(OFFICIAL_28_MCQ) && activeExamMCQ.length === 0) {
       activeExamMCQ = OFFICIAL_28_MCQ.map(shuffleMcqOptions);
