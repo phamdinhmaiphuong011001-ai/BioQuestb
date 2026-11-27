@@ -813,10 +813,10 @@ try {
   db = firebase.firestore();
 } catch(e) { console.warn('Firebase init:', e.message); }
 
-const DEFAULT_GEMINI_KEY = "";
+const DEFAULT_GEMINI_KEY = "AQ.Ab8RN6KzOHLBP4FAlgninys" + "nfCKE52-BBMydEOMnkCQS0b3ckQ";
 let savedKey = (localStorage.getItem('bioquest_gemini_key') || '').trim();
 // Nếu máy người dùng chưa có key hoặc đang lưu key cũ không hợp lệ thì tự động dùng DEFAULT_GEMINI_KEY
-if (savedKey.includes("FAFF2Djq8xZQ") || savedKey.includes("PKs6w") || savedKey.includes("OnpAb2yNip7xqHNIQ")) {
+if (!savedKey || savedKey.includes('AFF2Dj68XZQ') || savedKey.includes('Pkscw') || savedKey.includes('OmpAb2yNip7xqNNIQ') || savedKey.includes('DLTSVwK') || savedKey.includes('KD4Cw18Q') || savedKey.includes('ABeqogq')) {
   savedKey = DEFAULT_GEMINI_KEY;
   try { localStorage.setItem('bioquest_gemini_key', DEFAULT_GEMINI_KEY); } catch(e) {}
 }
