@@ -965,7 +965,7 @@ async function saveUserDataToCloud() {
       remainAdrenaline,
       playerGender,
       wrongCards: wrongCards.slice(0, 50),
-      seenQuestions: Array.from(pomGetSeenSet()).slice(-800),
+      seenQuestions: Array.from(pomGetSeenSet()).slice(-1000),
       updatedAt: Date.now(),
       lastActive: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
@@ -995,7 +995,7 @@ async function loadUserDataFromCloud(uid) {
       if (Array.isArray(data.seenQuestions)) {
         data.seenQuestions.forEach(item => item && POM_SESSION_SEEN.add(item));
         try {
-          localStorage.setItem(POM_SEEN_KEY, JSON.stringify(Array.from(pomGetSeenSet()).slice(-2500)));
+          localStorage.setItem(POM_SEEN_KEY, JSON.stringify(Array.from(pomGetSeenSet()).slice(-4000)));
         } catch (e) {}
       }
       saveLocalProgress(uid);
@@ -1063,7 +1063,7 @@ async function callGeminiAPI(contents, isChat = false, maxTokens = 800, isJson =
 
   const genConfig = {
     maxOutputTokens: isChat ? 1500 : maxTokens,
-    temperature: 0.35
+    temperature: 0.45
   };
 
   if (isJson) {
@@ -1144,7 +1144,7 @@ Yêu cầu phản hồi:
 }
 
 /* =========================================================
-7. HỆ THỐNG 200 CÂU CHỐNG LẶP & TỰ ĐỘNG TẠO TIẾP SAU 200 CÂU
+7. HỆ THỐNG CHỐNG TRÙNG NGHIÊM NGẶT & TẠO TIẾP SAU 200 CÂU
 ========================================================= */
 let gameLevel = 1;
 let gameScore = 0;
@@ -1161,10 +1161,17 @@ let gameCycleCount = 1;
 let questionQueue = [];
 let isPrefetching = false;
 
-const POM_SEEN_KEY = 'bioquest_pom_seen_fingerprints_v8';
-const POM_BANK_KEY = 'bioquest_pom_question_bank_v8';
-const POM_CYCLE_KEY = 'bioquest_pom_cycle_v8';
+const POM_SEEN_KEY = 'bioquest_pom_seen_strict_v9';
+const POM_BANK_KEY = 'bioquest_pom_bank_strict_v9';
+const POM_CYCLE_KEY = 'bioquest_pom_cycle_v9';
 const POM_SESSION_SEEN = new Set();
+
+const STOPWORDS = new Set([
+  'cua', 'la', 'trong', 'khi', 'thi', 'mot', 'cac', 'nhung', 'va', 'voi',
+  'cho', 'tren', 'duoi', 'sau', 'truoc', 'do', 'nay', 'nao', 'bi', 'duoc',
+  'co', 'khong', 'den', 'tu', 'o', 'de', 'ma', 'hay', 'hoi', 'bao', 'nhieu',
+  'loai', 'cau', 'hoi', 'dap', 'an', 'dung', 'sai', 'sinh', 'hoc', 'gen', 'gene'
+]);
 
 function pomNormalizeText(s = '') {
   return String(s)
@@ -1176,36 +1183,28 @@ function pomNormalizeText(s = '') {
     .trim();
 }
 
+function pomGetTokenSet(qText = '') {
+  const words = pomNormalizeText(qText)
+    .split(' ')
+    .filter(w => w.length >= 2 && !STOPWORDS.has(w));
+  return new Set(words);
+}
+
 function pomFingerprint(qText = '') {
   const norm = pomNormalizeText(qText);
   if (!norm) return '';
-  const tokens = norm.split(' ').filter(w => w.length > 1);
-  const core = tokens.slice(0, 14).join(' ');
-  return `${norm}|${core}`;
+  const tokens = Array.from(pomGetTokenSet(qText)).sort();
+  return `${norm}##${tokens.slice(0, 14).join(' ')}`;
 }
 
-function pomKeywordSignature(qText = '') {
-  const words = pomNormalizeText(qText)
-    .split(' ')
-    .filter(w => w.length > 3);
-  return Array.from(new Set(words)).sort().slice(0, 12).join(' ');
-}
-
-function pomIsAlreadySeen(qText) {
-  const norm = pomNormalizeText(qText);
-  if (!norm) return false;
-  const fp = pomFingerprint(qText);
-  const kw = pomKeywordSignature(qText);
-  const seen = pomGetSeenSet();
-  if (seen.has(norm) || seen.has(fp) || (kw && seen.has(kw))) return true;
-
-  const prefix = norm.slice(0, 50);
-  if (prefix.length >= 24) {
-    for (const existing of seen) {
-      if (existing.startsWith(prefix)) return true;
-    }
+function pomJaccardSimilarity(setA, setB) {
+  if (!setA.size || !setB.size) return 0;
+  let inter = 0;
+  for (const w of setA) {
+    if (setB.has(w)) inter++;
   }
-  return false;
+  const union = setA.size + setB.size - inter;
+  return union ? inter / union : 0;
 }
 
 function pomGetSeenSet() {
@@ -1217,16 +1216,39 @@ function pomGetSeenSet() {
   return set;
 }
 
+function pomIsAlreadySeen(qText) {
+  const norm = pomNormalizeText(qText);
+  if (!norm) return false;
+  const fp = pomFingerprint(qText);
+  const seen = pomGetSeenSet();
+  if (seen.has(norm) || seen.has(fp)) return true;
+
+  const prefix = norm.slice(0, 65);
+  const candTokens = pomGetTokenSet(qText);
+
+  for (const existing of seen) {
+    if (prefix.length >= 24 && existing.startsWith(prefix)) return true;
+    const basePart = existing.split('##')[0] || existing;
+    if (basePart && prefix.length >= 24 && basePart.startsWith(prefix)) return true;
+
+    const existingTokens = pomGetTokenSet(basePart);
+    if (candTokens.size >= 4 && existingTokens.size >= 4) {
+      if (pomJaccardSimilarity(candTokens, existingTokens) >= 0.62) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 function pomMarkSeen(qText) {
   const norm = pomNormalizeText(qText);
   const fp = pomFingerprint(qText);
-  const kw = pomKeywordSignature(qText);
   if (!norm) return;
   POM_SESSION_SEEN.add(norm);
   if (fp) POM_SESSION_SEEN.add(fp);
-  if (kw) POM_SESSION_SEEN.add(kw);
 
-  const merged = Array.from(pomGetSeenSet()).slice(-2500);
+  const merged = Array.from(pomGetSeenSet()).slice(-4000);
   try {
     localStorage.setItem(POM_SEEN_KEY, JSON.stringify(merged));
   } catch (e) {}
@@ -1256,12 +1278,12 @@ function pomSaveToBank(items) {
   }
 
   try {
-    localStorage.setItem(POM_BANK_KEY, JSON.stringify(deduped.slice(-1000)));
+    localStorage.setItem(POM_BANK_KEY, JSON.stringify(deduped.slice(-1200)));
   } catch (e) {}
 }
 
 function pomResetSeenForFreshCycle() {
-  const kept = Array.from(pomGetSeenSet()).slice(-600);
+  const kept = Array.from(pomGetSeenSet()).slice(-1500);
   POM_SESSION_SEEN.clear();
   kept.forEach(item => POM_SESSION_SEEN.add(item));
   try {
@@ -1320,12 +1342,18 @@ async function prefetchNextQuestions(targetStage, batchSize = 15) {
   if (isPrefetching) return;
   isPrefetching = true;
   try {
-    const avoidList = Array.from(pomGetSeenSet()).slice(-80).join(' | ');
+    const avoidList = Array.from(pomGetSeenSet())
+      .map(x => x.split('##')[0])
+      .filter(Boolean)
+      .slice(-150)
+      .join(' | ');
+
     const prompt = `Bạn là chuyên gia ra đề Sinh học THPT chương trình GDPT 2018 cho game Path of Medicine (đợt tạo câu hỏi lần thứ ${gameCycleCount}, cấp độ hiện tại ${gameLevel}).
-Hãy tạo ${batchSize} câu hỏi trắc nghiệm hoàn toàn mới, đa dạng, không trùng lặp, thuộc hoặc mở rộng chuyên đề: "${targetStage.topic}".
-Yêu cầu:
+Hãy tạo ${batchSize} câu hỏi trắc nghiệm hoàn toàn mới, đa dạng, không trùng lặp ý tưởng hay cách hỏi, thuộc hoặc mở rộng chuyên đề: "${targetStage.topic}".
+Yêu cầu bắt buộc:
 - Mỗi câu có 4 phương án lựa chọn rõ ràng, 1 đáp án đúng (chỉ số ans từ 0 đến 3) và lời giải thích ngắn gọn (exp).
-- Tuyệt đối không tạo câu hỏi trùng ý hoặc trùng mở đầu với các câu đã gặp: ${avoidList || 'Chưa có'}.
+- Không lặp lại hoặc viết lại tương tự bất kỳ câu nào trong danh sách đã xuất hiện dưới đây:
+${avoidList || 'Chưa có'}
 Trả về DUY NHẤT mảng JSON hợp lệ theo cấu trúc:
 [{"q":"nội dung câu hỏi","opts":["đáp án đúng","đáp án 2","đáp án 3","đáp án 4"],"ans":0,"exp":"giải thích"}]`;
 
@@ -1335,13 +1363,26 @@ Trả về DUY NHẤT mảng JSON hợp lệ theo cấu trúc:
     if (!Array.isArray(parsed) || parsed.length === 0) return;
 
     const existingQueueNorms = new Set(questionQueue.map(x => pomNormalizeText(x && x.q)));
+    const existingQueueTokenSets = questionQueue.map(x => pomGetTokenSet(x && x.q));
     const accepted = [];
 
     for (const q of parsed) {
       if (!q || !q.q || !Array.isArray(q.opts) || q.opts.length !== 4) continue;
       const norm = pomNormalizeText(q.q);
       if (!norm || existingQueueNorms.has(norm) || pomIsAlreadySeen(q.q)) continue;
+
+      const candTokens = pomGetTokenSet(q.q);
+      let tooSimilarInBatch = false;
+      for (const prevTokens of existingQueueTokenSets) {
+        if (candTokens.size >= 4 && prevTokens.size >= 4 && pomJaccardSimilarity(candTokens, prevTokens) >= 0.62) {
+          tooSimilarInBatch = true;
+          break;
+        }
+      }
+      if (tooSimilarInBatch) continue;
+
       existingQueueNorms.add(norm);
+      existingQueueTokenSets.push(candTokens);
       accepted.push({
         q: String(q.q).trim(),
         opts: q.opts.map(o => String(o).trim()),
@@ -1383,7 +1424,7 @@ async function pomPickGuaranteedFreshQuestion(stage) {
     }
   }
 
-  await prefetchNextQuestions(stage, 12);
+  await prefetchNextQuestions(stage, 15);
   for (let i = 0; i < questionQueue.length; i++) {
     const item = questionQueue[i];
     if (item && item.q && !pomIsAlreadySeen(item.q)) {
@@ -1392,11 +1433,6 @@ async function pomPickGuaranteedFreshQuestion(stage) {
     }
   }
 
-  pomResetSeenForFreshCycle();
-  const fallbackPool = [...pomLoadBank(), ...SEED_QUESTIONS];
-  if (fallbackPool.length > 0) {
-    return fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
-  }
   return null;
 }
 
@@ -1424,11 +1460,15 @@ async function nextQuestion() {
 
   let currentQ = await pomPickGuaranteedFreshQuestion(stage);
 
-  if (pomCountUnseenAvailable() < 10) {
+  if (pomCountUnseenAvailable() < 12) {
     Promise.resolve(prefetchNextQuestions(stage, 15)).catch(() => {});
   }
 
   if (!currentQ || !Array.isArray(currentQ.opts) || currentQ.opts.length === 0) {
+    document.getElementById('gameQuestion').textContent = `Câu ${gameLevel}: Đang sinh câu hỏi mới chưa trùng lặp, vui lòng bấm "Ca Tiếp Theo" sau vài giây.`;
+    const btn = document.getElementById('gameActionBtn');
+    btn.classList.remove('hidden');
+    btn.textContent = 'Ca Tiếp Theo ➔';
     return;
   }
 
