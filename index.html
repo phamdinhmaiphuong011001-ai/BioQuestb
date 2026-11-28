@@ -382,7 +382,7 @@ body {
 }
 .banner h1 {
   background: linear-gradient(135deg, #ffffff 15%, #6ee7b7 55%, #38bdf8 95%);
-  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  -webkit-background-clip:text; -webkit-text-fill-color: transparent;
   filter: drop-shadow(0 4px 18px rgba(16, 185, 129, 0.28));
   letter-spacing: -0.5px;
 }
@@ -1144,7 +1144,7 @@ Yêu cầu phản hồi:
 }
 
 /* =========================================================
-7. HỆ THỐNG CHỐNG TRÙNG NGHIÊM NGẶT & TẠO TIẾP SAU 200 CÂU
+7. HỆ THỐNG CHỐNG TRÙNG NGHIÊM NGẶT, DẤU TIẾNG VIỆT & TẠO TIẾP SAU 200 CÂU
 ========================================================= */
 let gameLevel = 1;
 let gameScore = 0;
@@ -1161,9 +1161,9 @@ let gameCycleCount = 1;
 let questionQueue = [];
 let isPrefetching = false;
 
-const POM_SEEN_KEY = 'bioquest_pom_seen_strict_v9';
-const POM_BANK_KEY = 'bioquest_pom_bank_strict_v9';
-const POM_CYCLE_KEY = 'bioquest_pom_cycle_v9';
+const POM_SEEN_KEY = 'bioquest_pom_seen_strict_v10';
+const POM_BANK_KEY = 'bioquest_pom_bank_strict_v10';
+const POM_CYCLE_KEY = 'bioquest_pom_cycle_v10';
 const POM_SESSION_SEEN = new Set();
 
 const STOPWORDS = new Set([
@@ -1172,6 +1172,10 @@ const STOPWORDS = new Set([
   'co', 'khong', 'den', 'tu', 'o', 'de', 'ma', 'hay', 'hoi', 'bao', 'nhieu',
   'loai', 'cau', 'hoi', 'dap', 'an', 'dung', 'sai', 'sinh', 'hoc', 'gen', 'gene'
 ]);
+
+function pomHasVietnameseDiacritics(str = '') {
+  return /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(String(str));
+}
 
 function pomNormalizeText(s = '') {
   return String(s)
@@ -1257,7 +1261,7 @@ function pomMarkSeen(qText) {
 function pomLoadBank() {
   try {
     const raw = JSON.parse(localStorage.getItem(POM_BANK_KEY) || '[]');
-    return Array.isArray(raw) ? raw : [];
+    return Array.isArray(raw) ? raw.filter(item => item && pomHasVietnameseDiacritics(item.q)) : [];
   } catch (e) {
     return [];
   }
@@ -1271,6 +1275,7 @@ function pomSaveToBank(items) {
 
   for (const item of [...current, ...items]) {
     if (!item || !item.q || !Array.isArray(item.opts) || item.opts.length < 2) continue;
+    if (!pomHasVietnameseDiacritics(item.q)) continue;
     const norm = pomNormalizeText(item.q);
     if (!norm || seenNorms.has(norm)) continue;
     seenNorms.add(norm);
@@ -1342,20 +1347,20 @@ async function prefetchNextQuestions(targetStage, batchSize = 15) {
   if (isPrefetching) return;
   isPrefetching = true;
   try {
-    const avoidList = Array.from(pomGetSeenSet())
-      .map(x => x.split('##')[0])
+    const recentDiacriticQs = pomLoadBank()
+      .slice(-30)
+      .map(item => item && item.q)
       .filter(Boolean)
-      .slice(-150)
       .join(' | ');
 
     const prompt = `Bạn là chuyên gia ra đề Sinh học THPT chương trình GDPT 2018 cho game Path of Medicine (đợt tạo câu hỏi lần thứ ${gameCycleCount}, cấp độ hiện tại ${gameLevel}).
 Hãy tạo ${batchSize} câu hỏi trắc nghiệm hoàn toàn mới, đa dạng, không trùng lặp ý tưởng hay cách hỏi, thuộc hoặc mở rộng chuyên đề: "${targetStage.topic}".
 Yêu cầu bắt buộc:
+- Toàn bộ nội dung câu hỏi (q), 4 đáp án (opts) và lời giải thích (exp) PHẢI viết bằng tiếng Việt chuẩn, có đầy đủ dấu thanh tiếng Việt (tuyệt đối không viết tiếng Việt không dấu).
 - Mỗi câu có 4 phương án lựa chọn rõ ràng, 1 đáp án đúng (chỉ số ans từ 0 đến 3) và lời giải thích ngắn gọn (exp).
-- Không lặp lại hoặc viết lại tương tự bất kỳ câu nào trong danh sách đã xuất hiện dưới đây:
-${avoidList || 'Chưa có'}
+- Không lặp lại hoặc viết lại tương tự các câu đã có: ${recentDiacriticQs || 'Chưa có'}.
 Trả về DUY NHẤT mảng JSON hợp lệ theo cấu trúc:
-[{"q":"nội dung câu hỏi","opts":["đáp án đúng","đáp án 2","đáp án 3","đáp án 4"],"ans":0,"exp":"giải thích"}]`;
+[{"q":"nội dung câu hỏi có dấu đầy đủ","opts":["đáp án đúng","đáp án 2","đáp án 3","đáp án 4"],"ans":0,"exp":"giải thích có dấu đầy đủ"}]`;
 
     const res = await callGeminiAPI([{ text: prompt }], false, 2400, true);
     const clean = res.replace(/```json/gi, '').replace(/```/g, '').trim();
@@ -1368,6 +1373,8 @@ Trả về DUY NHẤT mảng JSON hợp lệ theo cấu trúc:
 
     for (const q of parsed) {
       if (!q || !q.q || !Array.isArray(q.opts) || q.opts.length !== 4) continue;
+      if (!pomHasVietnameseDiacritics(q.q)) continue;
+
       const norm = pomNormalizeText(q.q);
       if (!norm || existingQueueNorms.has(norm) || pomIsAlreadySeen(q.q)) continue;
 
