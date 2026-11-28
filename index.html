@@ -685,7 +685,7 @@ body {
       <button onclick="toggleChat()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;">×</button>
     </div>
     <div class="chat-messages" id="chatMessages">
-      <div class="msg bot">Chào bạn! Tôi là Dr. Coda 🐦. Bạn có thể nhắn câu hỏi, <strong>tải ảnh đề bài lên (🖼️)</strong>, <strong>chụp màn hình (📸)</strong> hoặc dán trực tiếp ảnh (<strong>Ctrl + V</strong>) để tôi giải chi tiết từng bước nhé!</div>
+      <div class="msg bot">Chào bạn! Tôi là Dr. Coda 🐦. Bạn có thể nhắn câu hỏi, <strong>chọn ảnh từ thư viện (🖼️)</strong>, <strong>chụp ảnh bằng camera (📷)</strong> hoặc dán trực tiếp ảnh (<strong>Ctrl + V</strong>) để tôi giải chi tiết từng bước nhé!</div>
     </div>
     <div class="chat-preview-bar" id="chatPreviewBar">
       <div style="display:flex; align-items:center; gap:0.5rem;">
@@ -696,8 +696,9 @@ body {
     </div>
     <div class="chat-input-wrap">
       <input type="file" id="chatImageInput" accept="image/*" style="display:none;" onchange="handleChatImageUpload(event)">
-      <button class="chat-tool-btn" onclick="document.getElementById('chatImageInput').click()" title="Tải ảnh bài tập lên">🖼️</button>
-      <button class="chat-tool-btn" onclick="captureScreenForChat()" title="Chụp màn hình đề bài">📸</button>
+      <input type="file" id="chatCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleChatImageUpload(event)">
+      <button type="button" class="chat-tool-btn" onclick="document.getElementById('chatImageInput').click()" title="Chọn ảnh từ thư viện hoặc máy">🖼️</button>
+      <button type="button" class="chat-tool-btn" onclick="captureScreenForChat()" title="Chụp ảnh camera (điện thoại) hoặc chụp màn hình">📷</button>
       <input class="chat-input" id="chatInput" placeholder="Nhập câu hỏi hoặc dán ảnh (Ctrl+V)..." onkeydown="if(event.key==='Enter')sendChat()">
       <button class="chat-send" onclick="sendChat()">Gửi</button>
     </div>
@@ -964,7 +965,7 @@ async function saveUserDataToCloud() {
       remainAdrenaline,
       playerGender,
       wrongCards: wrongCards.slice(0, 50),
-      seenQuestions: Array.from(pomGetSeenSet()).slice(-600),
+      seenQuestions: Array.from(pomGetSeenSet()).slice(-800),
       updatedAt: Date.now(),
       lastActive: firebase.firestore.FieldValue.serverTimestamp()
     }, { merge: true });
@@ -994,7 +995,7 @@ async function loadUserDataFromCloud(uid) {
       if (Array.isArray(data.seenQuestions)) {
         data.seenQuestions.forEach(item => item && POM_SESSION_SEEN.add(item));
         try {
-          localStorage.setItem(POM_SEEN_KEY, JSON.stringify(Array.from(pomGetSeenSet()).slice(-1500)));
+          localStorage.setItem(POM_SEEN_KEY, JSON.stringify(Array.from(pomGetSeenSet()).slice(-2500)));
         } catch (e) {}
       }
       saveLocalProgress(uid);
@@ -1160,9 +1161,9 @@ let gameCycleCount = 1;
 let questionQueue = [];
 let isPrefetching = false;
 
-const POM_SEEN_KEY = 'bioquest_pom_seen_fingerprints_v7';
-const POM_BANK_KEY = 'bioquest_pom_question_bank_v7';
-const POM_CYCLE_KEY = 'bioquest_pom_cycle_v7';
+const POM_SEEN_KEY = 'bioquest_pom_seen_fingerprints_v8';
+const POM_BANK_KEY = 'bioquest_pom_question_bank_v8';
+const POM_CYCLE_KEY = 'bioquest_pom_cycle_v8';
 const POM_SESSION_SEEN = new Set();
 
 function pomNormalizeText(s = '') {
@@ -1183,14 +1184,22 @@ function pomFingerprint(qText = '') {
   return `${norm}|${core}`;
 }
 
+function pomKeywordSignature(qText = '') {
+  const words = pomNormalizeText(qText)
+    .split(' ')
+    .filter(w => w.length > 3);
+  return Array.from(new Set(words)).sort().slice(0, 12).join(' ');
+}
+
 function pomIsAlreadySeen(qText) {
   const norm = pomNormalizeText(qText);
   if (!norm) return false;
   const fp = pomFingerprint(qText);
+  const kw = pomKeywordSignature(qText);
   const seen = pomGetSeenSet();
-  if (seen.has(norm) || seen.has(fp)) return true;
+  if (seen.has(norm) || seen.has(fp) || (kw && seen.has(kw))) return true;
 
-  const prefix = norm.slice(0, 45);
+  const prefix = norm.slice(0, 50);
   if (prefix.length >= 24) {
     for (const existing of seen) {
       if (existing.startsWith(prefix)) return true;
@@ -1211,11 +1220,13 @@ function pomGetSeenSet() {
 function pomMarkSeen(qText) {
   const norm = pomNormalizeText(qText);
   const fp = pomFingerprint(qText);
+  const kw = pomKeywordSignature(qText);
   if (!norm) return;
   POM_SESSION_SEEN.add(norm);
   if (fp) POM_SESSION_SEEN.add(fp);
+  if (kw) POM_SESSION_SEEN.add(kw);
 
-  const merged = Array.from(pomGetSeenSet()).slice(-1500);
+  const merged = Array.from(pomGetSeenSet()).slice(-2500);
   try {
     localStorage.setItem(POM_SEEN_KEY, JSON.stringify(merged));
   } catch (e) {}
@@ -1245,12 +1256,12 @@ function pomSaveToBank(items) {
   }
 
   try {
-    localStorage.setItem(POM_BANK_KEY, JSON.stringify(deduped.slice(-800)));
+    localStorage.setItem(POM_BANK_KEY, JSON.stringify(deduped.slice(-1000)));
   } catch (e) {}
 }
 
 function pomResetSeenForFreshCycle() {
-  const kept = Array.from(pomGetSeenSet()).slice(-450);
+  const kept = Array.from(pomGetSeenSet()).slice(-600);
   POM_SESSION_SEEN.clear();
   kept.forEach(item => POM_SESSION_SEEN.add(item));
   try {
@@ -1309,7 +1320,7 @@ async function prefetchNextQuestions(targetStage, batchSize = 15) {
   if (isPrefetching) return;
   isPrefetching = true;
   try {
-    const avoidList = Array.from(pomGetSeenSet()).slice(-40).join(' | ');
+    const avoidList = Array.from(pomGetSeenSet()).slice(-80).join(' | ');
     const prompt = `Bạn là chuyên gia ra đề Sinh học THPT chương trình GDPT 2018 cho game Path of Medicine (đợt tạo câu hỏi lần thứ ${gameCycleCount}, cấp độ hiện tại ${gameLevel}).
 Hãy tạo ${batchSize} câu hỏi trắc nghiệm hoàn toàn mới, đa dạng, không trùng lặp, thuộc hoặc mở rộng chuyên đề: "${targetStage.topic}".
 Yêu cầu:
@@ -2596,7 +2607,7 @@ function submitMatrixExam() {
 }
 
 /* =========================================================
-11. CHATBOT DR. CODA
+11. CHATBOT DR. CODA (HỖ TRỢ THƯ VIỆN, CAMERA ĐIỆN THOẠI & DÁN ẢNH)
 ========================================================= */
 let chatHistory = [];
 let pendingChatImageBase64 = null;
@@ -2646,6 +2657,8 @@ function clearChatImage() {
   document.getElementById('chatPreviewThumb').src = '';
   const fileInp = document.getElementById('chatImageInput');
   if (fileInp) fileInp.value = '';
+  const camInp = document.getElementById('chatCameraInput');
+  if (camInp) camInp.value = '';
 }
 
 function handleChatImageUpload(event) {
@@ -2660,9 +2673,13 @@ function handleChatImageUpload(event) {
 }
 
 async function captureScreenForChat() {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-    showToast('Trình duyệt không hỗ trợ chụp màn hình trực tiếp. Bạn có thể chụp bằng phím PrintScreen rồi dán (Ctrl+V) vào khung chat!', true);
-    return;
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+  if (isMobile || !navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+    const camInput = document.getElementById('chatCameraInput');
+    if (camInput) {
+      camInput.click();
+      return;
+    }
   }
   try {
     const stream = await navigator.mediaDevices.getDisplayMedia({ video: { cursor: 'never' }, audio: false });
@@ -2685,7 +2702,12 @@ async function captureScreenForChat() {
     showToast('Đã chụp màn hình! Nhập thêm yêu cầu hoặc bấm Gửi.');
   } catch (err) {
     if (err.name !== 'NotAllowedError') {
-      showToast('Không thể chụp màn hình: ' + err.message, true);
+      const camInput = document.getElementById('chatCameraInput');
+      if (camInput) {
+        camInput.click();
+      } else {
+        showToast('Không thể chụp màn hình: ' + err.message, true);
+      }
     }
   }
 }
