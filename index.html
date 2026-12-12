@@ -7,6 +7,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- Firebase SDK Compat -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+
   <style>
     :root {
       --bg-main: #f0f7ff;
@@ -64,15 +70,11 @@
       z-index: 40;
     }
 
-    .sidebar.collapsed {
-      width: 78px;
-    }
+    .sidebar.collapsed { width: 78px; }
     .sidebar.collapsed .nav-text,
     .sidebar.collapsed .nav-group-label,
     .sidebar.collapsed .brand-sub,
-    .sidebar.collapsed .user-meta {
-      display: none;
-    }
+    .sidebar.collapsed .user-meta { display: none; }
 
     .brand-row {
       display: flex;
@@ -197,10 +199,10 @@
     }
 
     .topbar {
-      background: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0.9);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border);
-      padding: 0.75rem 1.4rem;
+      padding: 0.72rem 1.4rem;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
@@ -215,16 +217,16 @@
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 0.55rem;
+      gap: 0.5rem;
     }
 
     .pill {
       display: inline-flex;
       align-items: center;
       gap: 0.35rem;
-      padding: 0.35rem 0.75rem;
+      padding: 0.34rem 0.72rem;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       font-weight: 600;
       background: var(--bg-soft);
       color: var(--primary-dark);
@@ -235,10 +237,10 @@
       border: 1px solid var(--border-strong);
       background: #ffffff;
       color: var(--text-main);
-      padding: 0.52rem 0.95rem;
+      padding: 0.5rem 0.92rem;
       border-radius: 10px;
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
@@ -253,12 +255,10 @@
       border-color: transparent;
     }
     .btn-primary:hover { filter: brightness(1.06); background: linear-gradient(135deg, #0369a1, #1d4ed8); }
-    .btn-success { background: var(--success); color: #fff; border-color: transparent; }
-    .btn-danger { background: var(--danger); color: #fff; border-color: transparent; }
-    .btn-sm { padding: 0.35rem 0.68rem; font-size: 0.8rem; }
+    .btn-sm { padding: 0.34rem 0.66rem; font-size: 0.8rem; }
 
     .content-area {
-      padding: 1.4rem;
+      padding: 1.35rem;
       max-width: 1240px;
       width: 100%;
       margin: 0 auto;
@@ -278,7 +278,7 @@
     }
 
     .card-title {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 700;
       color: var(--primary-dark);
       margin-bottom: 0.65rem;
@@ -286,6 +286,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
+      flex-wrap: wrap;
     }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
@@ -301,10 +302,9 @@
     .stat-label { font-size: 0.8rem; color: var(--text-sub); }
     .stat-value { font-size: 1.45rem; font-weight: 800; color: var(--primary-dark); margin-top: 0.2rem; }
 
-    /* INPUTS */
     input[type="text"], input[type="number"], input[type="password"], select, textarea {
       width: 100%;
-      padding: 0.58rem 0.78rem;
+      padding: 0.56rem 0.76rem;
       border-radius: 10px;
       border: 1px solid var(--border-strong);
       background: #ffffff;
@@ -336,7 +336,6 @@
       border-radius: 999px;
       height: 16px;
       overflow: hidden;
-      position: relative;
     }
     .tug-bar-fill {
       height: 100%;
@@ -561,7 +560,8 @@
         <div class="avatar-circle" id="avatarInitial">B</div>
         <div class="user-meta">
           <div style="font-weight:700; font-size:0.86rem;" id="sidebarUserName">Học viên Y sinh</div>
-          <div style="font-size:0.75rem; color:var(--primary-dark);" id="sidebarRank">Thực tập sinh Lab</div>
+          <div style="font-size:0.74rem; color:var(--primary-dark);" id="sidebarRank">Thực tập sinh Lab</div>
+          <div style="font-size:0.7rem; color:var(--text-muted);" id="cloudSyncStatus">Lưu trên máy</div>
         </div>
       </div>
     </div>
@@ -579,6 +579,7 @@
 
       <div class="topbar-right">
         <button class="btn btn-sm" id="langModeBtn" onclick="cycleLanguageMode()">🌐 Chế độ: VI + EN Sub</button>
+        <button class="btn btn-sm" id="authBtn" onclick="handleAuthButton()">👤 Đăng nhập</button>
         <button class="btn btn-sm btn-primary" onclick="switchTab('game', document.querySelector('[data-tab=game]'))">▶ Vào ca trực</button>
       </div>
     </header>
@@ -621,7 +622,7 @@
           <div class="card">
             <div class="card-title">📌 Lộ trình cá nhân hóa đề xuất hôm nay</div>
             <p style="font-size:0.9rem; color:var(--text-sub); margin-bottom:0.75rem;" id="homeAdviceText">
-              Hoàn thành 5 ca trực đầu tiên trong Path of Medicine để hệ thống lập bản đồ chuyên đề mạnh – yếu của bạn.
+              Hoàn thành các ca trực đầu tiên trong Path of Medicine để hệ thống lập bản đồ chuyên đề mạnh – yếu của bạn.
             </p>
             <button class="btn btn-sm btn-primary" onclick="startWeaknessDrill()">⚡ Luyện ngay chuyên đề yếu nhất</button>
           </div>
@@ -632,7 +633,7 @@
               Nhập mã bộ đề từ giáo viên hoặc mã thách đấu từ bạn bè để thi cùng một bộ câu hỏi chuẩn:
             </p>
             <div style="display:flex; gap:0.5rem;">
-              <input type="text" id="joinChallengeInput" placeholder="Dán mã phòng / mã đề (VD: BIO-...)..." />
+              <input type="text" id="joinChallengeInput" placeholder="Dán mã BIOJSON:... hoặc mảng JSON..." />
               <button class="btn btn-primary" onclick="joinByChallengeCode()">Vào thi</button>
             </div>
           </div>
@@ -653,7 +654,6 @@
 
           <canvas id="pixelCanvas" width="760" height="190"></canvas>
 
-          <!-- TUG OF WAR BAR -->
           <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:700; margin-top:0.65rem;">
             <span style="color:var(--success);">🛡️ Độ ổn định bệnh nhân: <span id="stabilityVal">65</span>%</span>
             <span style="color:var(--danger);">☣️ Áp lực biến chứng: <span id="complicationVal">35</span>%</span>
@@ -662,7 +662,6 @@
             <div class="tug-bar-fill" id="tugBarFill" style="width:65%;"></div>
           </div>
 
-          <!-- ITEMS & CHALLENGE -->
           <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem; margin-top:0.65rem;">
             <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
               <button class="btn btn-sm" onclick="useItem5050()">🔬 Kính hiển vi 50:50 (15🪙)</button>
@@ -675,7 +674,6 @@
             </div>
           </div>
 
-          <!-- QUESTION DISPLAY -->
           <div class="question-box">
             <img id="gameQuestionImg" alt="Hình minh họa câu hỏi" style="display:none; max-width:100%; max-height:185px; border-radius:10px; margin:0 auto 0.75rem; border:1px solid var(--border-strong);" />
             <div id="gameQuestionText" style="font-size:1.03rem; font-weight:700;">Đang tải câu hỏi...</div>
@@ -906,9 +904,9 @@
             <div style="background:#f8fbff; border:1px solid var(--border); border-radius:12px; padding:1rem; font-size:0.88rem; color:var(--text-sub);">
               <strong>Mẹo sử dụng BioQuest hiệu quả:</strong>
               <ul style="padding-left:1.15rem; margin-top:0.45rem; display:flex; flex-direction:column; gap:0.35rem;">
+                <li>Có thể đăng nhập Google qua Firebase để đồng bộ điểm số, điểm cần khắc phục và câu hỏi tùy chỉnh trên Firestore, hoặc dùng trực tiếp trên máy.</li>
                 <li>Không cần API Key vẫn chơi đầy đủ <strong>Path of Medicine</strong>, tạo đề và mô phỏng Lab nhờ ngân hàng câu hỏi tích hợp sẵn.</li>
-                <li>Khi nhập Gemini API Key, game sẽ tự động sinh thêm câu hỏi mới sát với chuyên đề bạn hay sai và tự động tạo phụ đề tiếng Anh.</li>
-                <li>Dữ liệu tiến độ, điểm yếu và ngân hàng câu hỏi tự động lưu trên trình duyệt của bạn.</li>
+                <li>Khi nhập Gemini API Key, game sẽ tự động hỗ trợ dịch phụ đề tiếng Anh và giải đáp sâu hơn với Dr. Sparrow.</li>
               </ul>
             </div>
           </div>
@@ -940,6 +938,30 @@
 <div id="toast" class="toast"></div>
 
 <script>
+/* =========================================================
+   FIREBASE CONFIG & AUTH / FIRESTORE SYNC
+========================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyDlT5iWvKa6YR5dqQb8EOwfJOKgIVCm9ow",
+  authDomain: "bioquest-483d1.firebaseapp.com",
+  projectId: "bioquest-483d1",
+  storageBucket: "bioquest-483d1.firebasestorage.app",
+  messagingSenderId: "392156835436",
+  appId: "1:392156835436:web:892b0cac5478f419717249"
+};
+
+let auth = null;
+let db = null;
+let currentUser = null;
+
+try {
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.firestore();
+} catch (e) {
+  console.warn('Firebase init:', e.message);
+}
+
 /* =========================================================
    STATE & STORAGE KEYS
 ========================================================= */
@@ -1062,7 +1084,7 @@ let examQuestions = [];
 let teacherPacket = [];
 
 /* =========================================================
-   INIT & PERSISTENCE
+   INIT, LOCAL STORAGE & CLOUD SYNC
 ========================================================= */
 function loadAllData() {
   try {
@@ -1091,6 +1113,114 @@ function saveAllData() {
     localStorage.setItem(STORAGE_KEYS.WEAKNESS, JSON.stringify(weaknessProfile));
   } catch (e) {}
   refreshDashboardUI();
+  syncToFirestore();
+}
+
+async function syncToFirestore() {
+  if (!db || !currentUser || !currentUser.uid) return;
+  try {
+    document.getElementById('cloudSyncStatus').textContent = 'Đang đồng bộ Cloud...';
+    await db.collection('users').doc(currentUser.uid).set({
+      userName: appState.userName,
+      level: appState.level,
+      score: appState.score,
+      streak: appState.streak,
+      bestStreak: appState.bestStreak,
+      coins: appState.coins,
+      answeredTotal: appState.answeredTotal,
+      correctTotal: appState.correctTotal,
+      stability: appState.stability,
+      weakFocus: appState.weakFocus,
+      wrongHistory: appState.wrongHistory.slice(0, 25),
+      weaknessProfile,
+      customQuestions: questionBank.slice(0, 80),
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+    document.getElementById('cloudSyncStatus').textContent = '☁️ Đã đồng bộ Cloud';
+  } catch (e) {
+    document.getElementById('cloudSyncStatus').textContent = '💾 Lưu trên máy';
+  }
+}
+
+async function loadFromFirestore(uid) {
+  if (!db || !uid) return;
+  try {
+    const doc = await db.collection('users').doc(uid).get();
+    if (!doc.exists) {
+      await syncToFirestore();
+      return;
+    }
+    const d = doc.data();
+    appState = {
+      ...appState,
+      userName: d.userName || currentUser.displayName || appState.userName,
+      level: typeof d.level === 'number' ? d.level : appState.level,
+      score: typeof d.score === 'number' ? d.score : appState.score,
+      streak: typeof d.streak === 'number' ? d.streak : appState.streak,
+      bestStreak: typeof d.bestStreak === 'number' ? d.bestStreak : appState.bestStreak,
+      coins: typeof d.coins === 'number' ? d.coins : appState.coins,
+      answeredTotal: typeof d.answeredTotal === 'number' ? d.answeredTotal : appState.answeredTotal,
+      correctTotal: typeof d.correctTotal === 'number' ? d.correctTotal : appState.correctTotal,
+      stability: typeof d.stability === 'number' ? d.stability : appState.stability,
+      weakFocus: typeof d.weakFocus === 'boolean' ? d.weakFocus : appState.weakFocus,
+      wrongHistory: Array.isArray(d.wrongHistory) ? d.wrongHistory : appState.wrongHistory
+    };
+    if (d.weaknessProfile && typeof d.weaknessProfile === 'object') {
+      weaknessProfile = d.weaknessProfile;
+    }
+    if (Array.isArray(d.customQuestions) && d.customQuestions.length) {
+      const existingSet = new Set(questionBank.map(q => q.q));
+      d.customQuestions.forEach(q => {
+        if (q && q.q && !existingSet.has(q.q)) questionBank.unshift(q);
+      });
+    }
+    localStorage.setItem(STORAGE_KEYS.STATE, JSON.stringify(appState));
+    localStorage.setItem(STORAGE_KEYS.BANK, JSON.stringify(questionBank));
+    localStorage.setItem(STORAGE_KEYS.WEAKNESS, JSON.stringify(weaknessProfile));
+    document.getElementById('cloudSyncStatus').textContent = '☁️ Đã đồng bộ Cloud';
+    refreshDashboardUI();
+    renderWeaknessUI();
+    showToast('Đã đồng bộ tiến độ từ tài khoản Firebase!');
+  } catch (e) {
+    console.warn('Firestore load:', e.message);
+  }
+}
+
+async function handleAuthButton() {
+  if (!auth) {
+    showToast('Firebase chưa được khởi tạo trong trình duyệt.');
+    return;
+  }
+  if (currentUser) {
+    await auth.signOut();
+    showToast('Đã đăng xuất tài khoản.');
+    return;
+  }
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    await auth.signInWithPopup(provider);
+  } catch (err) {
+    showToast('Đăng nhập Google: ' + (err.message || 'Vui lòng kiểm tra domain Firebase Auth'));
+  }
+}
+
+if (auth) {
+  auth.onAuthStateChanged(async (user) => {
+    currentUser = user;
+    const btn = document.getElementById('authBtn');
+    if (user) {
+      btn.textContent = '🚪 Đăng xuất (' + (user.displayName ? user.displayName.split(' ')[0] : 'Tài khoản') + ')';
+      if (!appState.userName || appState.userName === 'Học viên Y sinh') {
+        appState.userName = user.displayName || 'Học viên Y sinh';
+      }
+      await loadFromFirestore(user.uid);
+    } else {
+      btn.textContent = '👤 Đăng nhập';
+      document.getElementById('cloudSyncStatus').textContent = 'Lưu trên máy';
+      refreshDashboardUI();
+    }
+  });
 }
 
 function showToast(msg) {
@@ -1309,35 +1439,31 @@ function drawHospitalCanvas(status = 'idle') {
   const w = canvas.width;
   const h = canvas.height;
 
-  // Light blue clinical backdrop
   const grad = ctx.createLinearGradient(0, 0, 0, h);
   grad.addColorStop(0, '#e0f2fe');
   grad.addColorStop(1, '#bae6fd');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Floor
   ctx.fillStyle = '#f8fafc';
   ctx.fillRect(0, 145, w, 45);
   ctx.fillStyle = '#93c5fd';
   ctx.fillRect(0, 143, w, 3);
 
-  // Pixel Doctor Character
   const docX = 120;
   const docY = status === 'correct' ? 88 : 95;
-  ctx.fillStyle = '#ffffff'; // lab coat
+  ctx.fillStyle = '#ffffff';
   ctx.fillRect(docX, docY + 18, 28, 30);
   ctx.strokeStyle = '#0284c7';
   ctx.strokeRect(docX, docY + 18, 28, 30);
-  ctx.fillStyle = '#fde68a'; // head
+  ctx.fillStyle = '#fde68a';
   ctx.fillRect(docX + 4, docY, 20, 18);
-  ctx.fillStyle = '#0f172a'; // hair & eyes
+  ctx.fillStyle = '#0f172a';
   ctx.fillRect(docX + 4, docY, 20, 5);
   ctx.fillRect(docX + 16, docY + 8, 3, 3);
-  ctx.fillStyle = '#0284c7'; // medical bag
+  ctx.fillStyle = '#0284c7';
   ctx.fillRect(docX + 28, docY + 30, 12, 10);
 
-  // ECG Monitor Wave in middle
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(240, 28, 270, 95);
   ctx.strokeStyle = '#38bdf8';
@@ -1362,7 +1488,6 @@ function drawHospitalCanvas(status = 'idle') {
   ctx.font = 'bold 12px "JetBrains Mono", monospace';
   ctx.fillText(`CASE #${appState.level} • STABILITY ${appState.stability}%`, 254, 46);
 
-  // Patient / Boss Icon on Right
   const isBoss = appState.level % 10 === 0;
   const targetX = 600;
   ctx.fillStyle = isBoss ? '#fef3c7' : '#ffffff';
@@ -1608,13 +1733,12 @@ function toggleWeakFocusMode() {
 
 function createFriendChallenge() {
   const sample = [...questionBank].sort(() => Math.random() - 0.5).slice(0, 5);
-  const code = 'BIO-' + btoa(unescape(encodeURIComponent(JSON.stringify(sample)))).slice(0, 48);
-  prompt('Sao chép mã thách đấu 5 câu này gửi cho bạn bè (hoặc lưu toàn bộ bộ câu hỏi ở Không gian Giáo viên):', JSON.stringify(sample));
+  prompt('Sao chép mã thách đấu 5 câu này gửi cho bạn bè:', JSON.stringify(sample));
 }
 
 function joinByChallengeCode() {
   const raw = document.getElementById('joinChallengeInput').value.trim();
-  if (!raw) return showToast('Vui lòng dán mã đề hoặc JSON bộ câu hỏi.');
+  if (!raw) return showToast('Vui lòng dán mã bộ đề hoặc JSON bộ câu hỏi.');
   try {
     const cleaned = raw.startsWith('BIOJSON:') ? decodeURIComponent(escape(atob(raw.replace('BIOJSON:', '')))) : raw;
     const parsed = JSON.parse(cleaned);
