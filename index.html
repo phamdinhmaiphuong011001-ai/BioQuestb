@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BioQuest 2026 - Đột Phá Sinh Học THPT</title>
+<title>BioQuest 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
 
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
@@ -26,7 +26,6 @@
   --cyan: #0284c7;
   --amber: #d97706;
   --rose: #e11d48;
-  --purple: #7c3aed;
 
   --bg-page: #f4f7fb;
   --bg-pattern: radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.11) 0%, transparent 42%),
@@ -53,7 +52,6 @@ body.dark-mode {
   --cyan: #38bdf8;
   --amber: #fbbf24;
   --rose: #fb7185;
-  --purple: #a855f7;
 
   --bg-page: #070d19;
   --bg-pattern: radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.18) 0%, transparent 48%),
@@ -85,7 +83,6 @@ body {
 }
 
 h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
-.num-font { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
 
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: var(--surface-alt); }
@@ -96,36 +93,22 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
   z-index: 100000; display: flex; flex-direction: column; gap: 0.5rem; pointer-events: none;
 }
 .toast-msg {
-  pointer-events: auto; min-width: 300px; max-width: 92vw;
+  pointer-events: auto; min-width: 280px; max-width: 92vw;
   background: var(--surface); border: 1.5px solid var(--emerald);
   box-shadow: var(--shadow-float);
-  color: var(--text-main); padding: 0.72rem 1.3rem; border-radius: 999px;
-  font-size: 0.9rem; font-weight: 600; display: flex; align-items: center; gap: 0.6rem;
-  animation: toastSlide 0.3s ease;
+  color: var(--text-main); padding: 0.68rem 1.25rem; border-radius: 999px;
+  font-size: 0.88rem; font-weight: 600; display: flex; align-items: center; gap: 0.55rem;
 }
 .toast-msg.error { border-color: var(--rose); }
-@keyframes toastSlide {
-  from { opacity: 0; transform: translateY(-16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
 
 .app-shell { display: flex; min-height: 100vh; }
 
 .sidebar {
-  width: var(--sidebar-w);
-  flex-shrink: 0;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
-  box-shadow: var(--shadow-card);
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 1rem 0.75rem;
-  z-index: 1000;
-  transition: width 0.25s ease, transform 0.25s ease;
+  width: var(--sidebar-w); flex-shrink: 0;
+  background: var(--surface); border-right: 1px solid var(--border);
+  box-shadow: var(--shadow-card); position: sticky; top: 0; height: 100vh;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 1rem 0.75rem; z-index: 1000; transition: width 0.25s ease, transform 0.25s ease;
 }
 .sidebar.collapsed { width: var(--sidebar-collapsed-w); }
 
@@ -353,11 +336,6 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
   background: var(--surface-alt); border: 1px solid var(--border);
   color: var(--text-main); font-size: 0.95rem; font-family: inherit;
 }
-.essay-textarea {
-  width: 100%; min-height: 110px; padding: 0.85rem; border-radius: 10px;
-  background: var(--surface-alt); border: 1px solid var(--border);
-  color: var(--text-main); font-size: 0.92rem; font-family: inherit; resize: vertical; line-height: 1.5;
-}
 .submit-exam-btn {
   display: block; width: 100%; max-width: 420px; margin: 1.8rem auto 1rem; padding: 0.9rem;
   font-size: 1rem; font-weight: 800; background: linear-gradient(135deg, #059669, #0d9488);
@@ -366,11 +344,6 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
 .exam-solution-box {
   margin-top: 0.75rem; padding: 0.8rem 1rem; border-radius: 8px;
   background: rgba(16, 185, 129, 0.12); border-left: 4px solid var(--emerald);
-  font-size: 0.88rem; line-height: 1.55; display: none;
-}
-.essay-hint-box {
-  margin-top: 0.75rem; padding: 0.9rem 1.1rem; border-radius: 8px;
-  background: rgba(2, 132, 199, 0.12); border-left: 4px solid var(--cyan);
   font-size: 0.88rem; line-height: 1.55; display: none;
 }
 
@@ -400,10 +373,6 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
   color: var(--text-main); padding: 0.55rem 0.8rem; border-radius: 10px;
   font-family: inherit; font-weight: 600; font-size: 0.92rem;
 }
-.punnett { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.9rem; }
-.punnett th, .punnett td { border: 1px solid var(--border); padding: 0.65rem; text-align: center; background: var(--surface-alt); }
-.punnett th { background: rgba(16, 185, 129, 0.16); color: var(--accent-text); font-weight: 700; }
-.lab-visual-canvas { width: 100%; height: 200px; border-radius: 12px; border: 1px solid var(--border); background: #090d16; display: block; margin-top: 1rem; }
 
 .search-box {
   width: 100%; padding: 0.72rem 1.1rem; border-radius: 999px;
@@ -482,7 +451,6 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
 .modal-overlay.open { display: flex; }
 .cert-card { max-width: 520px; width: 100%; text-align: center; padding: 2rem 1.5rem; border: 2px solid var(--amber); }
 
-#confettiCanvas { position: fixed; inset: 0; pointer-events: none !important; z-index: 9999; display: none; }
 .text-emerald { color: var(--accent-text); }
 .text-amber { color: var(--amber); }
 .text-rose { color: var(--rose); }
@@ -493,12 +461,11 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
 <body>
 
 <div id="toastContainer"></div>
-<canvas id="confettiCanvas"></canvas>
 
 <header class="mobile-topbar">
-  <div class="logo">🧬 BioQuest <span class="badge">GDPT 2018</span></div>
+  <div class="logo">🧬 BioQuest <span class="badge">2026</span></div>
   <div style="display:flex; gap:0.4rem;">
-    <button class="collapse-btn" onclick="toggleLanguage()" title="VI / EN">🌐</button>
+    <button class="collapse-btn" onclick="toggleLanguage()" title="Language">🌐</button>
     <button class="collapse-btn" onclick="toggleDarkMode()" title="Theme">🌓</button>
     <button class="collapse-btn" onclick="toggleMobileSidebar()" title="Menu">☰</button>
   </div>
@@ -513,7 +480,7 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
           <span class="brand-text">BioQuest</span>
           <span class="badge brand-text">2026</span>
         </div>
-        <button class="collapse-btn" id="sidebarCollapseBtn" onclick="toggleSidebarCollapse()" title="Thu gọn / Mở rộng thanh bên">⟨</button>
+        <button class="collapse-btn" id="sidebarCollapseBtn" onclick="toggleSidebarCollapse()" title="Collapse">⟨</button>
       </div>
 
       <nav class="nav-list">
@@ -545,22 +512,20 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
     </div>
 
     <div class="sidebar-bottom">
-      <div class="owner-badge-box" id="ownerAccessBadge">
-        🔒 Thư viện đề: Chế độ Chủ sở hữu
-      </div>
-      <button class="sidebar-util-btn" id="langToggleBtn" onclick="toggleLanguage()" title="Switch VI / EN">
+      <div class="owner-badge-box" id="ownerAccessBadge">🔒 Thư viện đề: Chủ sở hữu</div>
+      <button class="sidebar-util-btn" id="langToggleBtn" onclick="toggleLanguage()">
         <span>🌐</span>
         <span class="sidebar-footer-label" id="langLabel">Ngôn ngữ: VI</span>
       </button>
-      <button class="sidebar-util-btn" id="themeToggleBtn" onclick="toggleDarkMode()" title="Light / Dark">
+      <button class="sidebar-util-btn" id="themeToggleBtn" onclick="toggleDarkMode()">
         <span id="themeIcon">🌙</span>
         <span class="sidebar-footer-label" id="themeLabel">Chế độ Tối</span>
       </button>
-      <button class="sidebar-util-btn" id="soundToggle" title="SFX Audio">
+      <button class="sidebar-util-btn" id="soundToggle">
         <span>🔊</span>
-        <span class="sidebar-footer-label" data-i18n="btn_sound">Âm thanh SFX</span>
+        <span class="sidebar-footer-label" data-i18n="btn_sound">Âm thanh</span>
       </button>
-      <button class="sidebar-util-btn" id="apiKeyBtn" title="API Key">
+      <button class="sidebar-util-btn" id="apiKeyBtn">
         <span>🔑</span>
         <span class="sidebar-footer-label" data-i18n="btn_apikey">Gemini API Key</span>
       </button>
@@ -574,16 +539,16 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
   <div class="main-wrap">
     <main class="main">
 
-      <!-- ==================== TAB HOME ==================== -->
+      <!-- HOME -->
       <section id="home" class="tab-content active">
         <div class="bento-grid">
           <div class="glass bento-hero">
             <h1 data-i18n="hero_title">🧬 BioQuest 2026</h1>
-            <p data-i18n="hero_desc">Nền tảng học tập Sinh học THPT (GDPT 2018) hỗ trợ chuyển đổi hoàn toàn Tiếng Việt / Tiếng Anh (kể cả câu hỏi và đáp án), kết hợp game pixel RPG 200 Level, ngân hàng đề thi 28 câu (50 phút), Thư Viện Đề riêng tư dùng chung cho Game & Tạo Đề, Lab Di Truyền ảo và Dr. Coda.</p>
+            <p data-i18n="hero_desc">Nền tảng học tập Sinh học THPT (GDPT 2018) hỗ trợ chuyển đổi toàn bộ giao diện và câu hỏi sang Tiếng Việt hoặc Tiếng Anh, tích hợp game 200 Level, đề thi 28 câu (50 phút), Thư Viện Đề riêng để xáo câu kết hợp tạo câu hỏi mới, Lab Di Truyền và Dr. Coda.</p>
             <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
               <button class="btn-primary" onclick="switchTab('game')" data-i18n="cta_game">🎮 Vào Path of Medicine</button>
               <button class="btn-secondary" onclick="switchTab('library')" data-i18n="cta_library">📚 Mở Thư Viện Đề</button>
-              <button class="btn-secondary" onclick="switchTab('exam'); switchExamSub('thpt')" data-i18n="cta_exam">📝 Luyện Đề 28 Câu (50p)</button>
+              <button class="btn-secondary" onclick="switchTab('exam'); switchExamSub('thpt')" data-i18n="cta_exam">📝 Luyện Đề 28 Câu</button>
             </div>
           </div>
 
@@ -610,17 +575,17 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
           <div class="glass bento-card" onclick="switchTab('library')">
             <div class="icon">📚</div>
             <h3 data-i18n="card_lib_t">Thư Viện Đề Riêng</h3>
-            <p data-i18n="card_lib_d">Kho câu hỏi & PDF SGK riêng tư để Game và phần Tạo Đề xáo trộn, kết hợp sinh câu mới.</p>
+            <p data-i18n="card_lib_d">Lưu PDF SGK và kho câu hỏi riêng để Game và Tạo Đề xáo trộn, kết hợp sinh câu hỏi mới.</p>
           </div>
           <div class="glass bento-card" onclick="switchTab('exam')">
             <div class="icon">📝</div>
             <h3 data-i18n="card_exam_t">Đề Thi & Ma Trận</h3>
-            <p data-i18n="card_exam_d">Đề chuẩn 28 câu (50 phút) và tạo đề theo ma trận / thư viện đề / SGK PDF (45 phút).</p>
+            <p data-i18n="card_exam_d">Đề chuẩn 28 câu (50 phút) và tạo đề theo ma trận / thư viện đề / SGK (45 phút).</p>
           </div>
         </div>
       </section>
 
-      <!-- ==================== TAB GAME ==================== -->
+      <!-- GAME -->
       <section id="game" class="tab-content">
         <div class="glass" style="max-width:580px; margin:0 auto 0.85rem; padding:0.65rem 1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
           <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
@@ -628,7 +593,7 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
             <button class="exam-subbtn active" id="btnCharGirl" onclick="setGender('female')">👧 <span data-i18n="char_female">Nữ Bác Sĩ</span></button>
             <button class="exam-subbtn" id="btnCharBoy" onclick="setGender('male')">👦 <span data-i18n="char_male">Nam Bác Sĩ</span></button>
           </div>
-          <span id="syncStatusBadge" style="font-size:0.78rem; color:var(--amber); font-weight:700; padding:0.28rem 0.7rem; border-radius:999px; background:var(--surface-alt); border:1px solid var(--border);">💾 Đã lưu trên máy</span>
+          <span id="syncStatusBadge" style="font-size:0.78rem; color:var(--amber); font-weight:700; padding:0.28rem 0.7rem; border-radius:999px; background:var(--surface-alt); border:1px solid var(--border);" data-i18n="saved_local">💾 Đã lưu trên máy</span>
         </div>
 
         <div class="game-viewport">
@@ -653,17 +618,17 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
           <canvas id="pixelStageCanvas" width="540" height="380"></canvas>
 
           <div class="game-quiz-panel">
-            <div class="quiz-q-text" id="gameQuestion">Nhấn "Bắt đầu ca trực" để khám phá Path of Medicine!</div>
+            <div class="quiz-q-text" id="gameQuestion" data-i18n="game_start_prompt">Nhấn "Bắt đầu ca trực" để khám phá Path of Medicine!</div>
             <div class="pixel-options" id="gameOptions"></div>
             <div class="quiz-solution" id="gameExplain"></div>
             <div style="text-align:center; margin-top:0.85rem;">
-              <button class="btn-primary" id="gameActionBtn" onclick="nextQuestion()">Bắt đầu ca trực</button>
+              <button class="btn-primary" id="gameActionBtn" onclick="nextQuestion()" data-i18n="btn_start_game">Bắt đầu ca trực</button>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- ==================== TAB EXAM ==================== -->
+      <!-- EXAM -->
       <section id="exam" class="tab-content">
         <div class="exam-subtabs">
           <button class="exam-subbtn active" id="subBtnThpt" onclick="switchExamSub('thpt')" data-i18n="sub_thpt">Đề Chuẩn THPT Quốc Gia (28 câu - 50 phút)</button>
@@ -674,14 +639,14 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
           <div class="glass" style="padding:1rem 1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.2rem;">
             <div>
               <span style="font-weight:800; font-size:1.12rem; color:var(--amber);" id="examCodeTag">MÃ ĐỀ: 0430</span>
-              <div style="font-size:0.88rem; color:var(--text-muted); margin-top:0.2rem;" data-i18n="exam_desc">Chuẩn ma trận GDPT 2018: 18 Trắc nghiệm + 4 Đúng/Sai (16 ý) + 6 Điền số ngắn</div>
+              <div style="font-size:0.88rem; color:var(--text-muted); margin-top:0.2rem;" data-i18n="exam_desc">18 Trắc nghiệm + 4 Đúng/Sai + 6 Điền số ngắn</div>
             </div>
             <div style="display:flex; align-items:center; gap:0.7rem; flex-wrap:wrap;">
               <div class="exam-timer-box">
                 <span>⏱️</span> <span id="thptTimerDisplay">50:00</span>
               </div>
-              <button class="btn-primary" id="btnStartThptTimer" onclick="toggleThptTimer()">▶️ Bắt đầu làm bài</button>
-              <button class="btn-secondary" id="btnThptReload" onclick="generateNewExam()">🔄 Đổi đề mới (AI)</button>
+              <button class="btn-primary" id="btnStartThptTimer" onclick="toggleThptTimer()" data-i18n="btn_start_timer">▶️ Bắt đầu làm bài</button>
+              <button class="btn-secondary" id="btnThptReload" onclick="generateNewExam()" data-i18n="btn_new_exam">🔄 Đổi đề mới</button>
             </div>
           </div>
           <div id="examContainer"></div>
@@ -692,13 +657,13 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.2rem;">
               <div>
                 <h3 class="text-emerald" style="margin-bottom:0.3rem;" data-i18n="matrix_title">📝 Tạo Đề Theo Ma Trận, Thư Viện Đề & SGK</h3>
-                <p style="color:var(--text-muted); font-size:0.88rem;" data-i18n="matrix_sub">Thời gian: 45 phút • Tự động lấy & xáo trộn câu hỏi từ Thư Viện Đề kết hợp tạo câu hỏi mới</p>
+                <p style="color:var(--text-muted); font-size:0.88rem;" data-i18n="matrix_sub">45 phút • Xáo câu từ Thư Viện Đề kết hợp nạp đệm tạo câu hỏi mới</p>
               </div>
               <div style="display:flex; align-items:center; gap:0.7rem; flex-wrap:wrap;">
                 <div class="exam-timer-box matrix-timer" id="matrixTimerBox" style="display:none;">
                   <span>⏱️</span> <span id="matrixTimerDisplay">45:00</span>
                 </div>
-                <button class="btn-primary" id="btnStartMatrixTimer" style="display:none;" onclick="toggleMatrixTimer()">▶️ Bắt đầu làm bài</button>
+                <button class="btn-primary" id="btnStartMatrixTimer" style="display:none;" onclick="toggleMatrixTimer()" data-i18n="btn_start_timer">▶️ Bắt đầu làm bài</button>
               </div>
             </div>
 
@@ -706,33 +671,33 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
               <div style="border:2px dashed var(--border); border-radius:14px; padding:1.2rem 1rem; text-align:center; background:var(--surface-alt); cursor:pointer;" onclick="if(event.target.tagName !== 'BUTTON') document.getElementById('matrixFileInput').click()">
                 <input type="file" id="matrixFileInput" accept="image/*" multiple style="display:none;" onchange="handleMatrixUpload(event)">
                 <div style="font-size:1.8rem; margin-bottom:0.3rem;">📷</div>
-                <strong class="text-emerald" style="font-size:0.95rem;">Tải ảnh Ma trận / Đặc tả</strong>
-                <div style="font-size:0.8rem; color:var(--text-soft); margin-top:0.25rem;">Chọn nhiều ảnh cùng lúc hoặc thêm từng ảnh</div>
+                <strong class="text-emerald" style="font-size:0.95rem;" data-i18n="upload_matrix_img">Tải ảnh Ma trận / Đặc tả</strong>
+                <div style="font-size:0.8rem; color:var(--text-soft); margin-top:0.25rem;" data-i18n="upload_matrix_hint">Chọn nhiều ảnh cùng lúc</div>
                 <div id="matrixImageCountTag" style="display:none; margin-top:0.45rem; font-size:0.8rem; color:var(--amber); font-weight:700;"></div>
                 <div id="matrixPreviewGallery" class="matrix-gallery"></div>
-                <button type="button" id="btnClearMatrixImages" class="btn-secondary" style="display:none; margin-top:0.65rem; padding:0.3rem 0.85rem; font-size:0.78rem;" onclick="clearAllMatrixImages(event)">🗑️ Xóa tất cả ảnh</button>
+                <button type="button" id="btnClearMatrixImages" class="btn-secondary" style="display:none; margin-top:0.65rem; padding:0.3rem 0.85rem; font-size:0.78rem;" onclick="clearAllMatrixImages(event)" data-i18n="btn_clear_imgs">🗑️ Xóa ảnh</button>
               </div>
 
               <div class="private-lib-box" style="margin-top:0; display:flex; flex-direction:column; justify-content:space-between;">
                 <div>
-                  <strong class="text-cyan">📚 Nguồn từ Thư Viện Đề Riêng</strong>
-                  <p id="matrixLibSummary" style="font-size:0.82rem; color:var(--text-muted); margin-top:0.35rem; line-height:1.45;">Đang kiểm tra dữ liệu trong Thư Viện Đề...</p>
+                  <strong class="text-cyan" data-i18n="lib_source_title">📚 Nguồn từ Thư Viện Đề</strong>
+                  <p id="matrixLibSummary" style="font-size:0.82rem; color:var(--text-muted); margin-top:0.35rem; line-height:1.45;"></p>
                 </div>
                 <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.75rem;">
                   <label style="font-size:0.82rem; display:flex; align-items:center; gap:0.35rem; cursor:pointer;">
-                    <input type="checkbox" id="useLibraryInMatrix" checked> Xáo câu từ Thư Viện Đề
+                    <input type="checkbox" id="useLibraryInMatrix" checked> <span data-i18n="chk_shuffle_lib">Xáo câu từ Thư Viện Đề</span>
                   </label>
-                  <button type="button" class="btn-secondary" style="padding:0.28rem 0.75rem; font-size:0.78rem;" onclick="switchTab('library')">Quản lý Thư viện ➔</button>
+                  <button type="button" class="btn-secondary" style="padding:0.28rem 0.75rem; font-size:0.78rem;" onclick="switchTab('library')" data-i18n="btn_open_lib">Mở Thư viện ➔</button>
                 </div>
               </div>
             </div>
 
             <div style="margin-bottom:1.2rem;">
-              <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:0.4rem; font-weight:600;">Mô tả cấu trúc ma trận / chuyên đề / yêu cầu tự luận:</label>
-              <textarea id="matrixTextPrompt" rows="3" class="search-box" style="border-radius:12px;" placeholder="Ví dụ: Đề kiểm tra Sinh 12 gồm 8 câu trắc nghiệm + 2 câu đúng sai + 2 câu ngắn + 1 câu tự luận, xáo trộn câu có sẵn và bổ sung câu mới..."></textarea>
+              <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:0.4rem; font-weight:600;" data-i18n="matrix_prompt_label">Mô tả cấu trúc ma trận / chuyên đề:</label>
+              <textarea id="matrixTextPrompt" rows="3" class="search-box" style="border-radius:12px;" data-i18n-ph="matrix_prompt_ph" placeholder="Ví dụ: Đề kiểm tra Sinh 12 gồm các câu xáo từ thư viện và bổ sung câu hỏi mới..."></textarea>
             </div>
 
-            <button class="btn-primary" id="btnGenMatrix" style="width:100%; padding:0.85rem; font-size:0.98rem;" onclick="generateExamFromMatrix()">🚀 Xáo Câu Thư Viện + Nạp Đệm Tạo Câu Mới & Soạn Đề</button>
+            <button class="btn-primary" id="btnGenMatrix" style="width:100%; padding:0.85rem; font-size:0.98rem;" onclick="generateExamFromMatrix()" data-i18n="btn_gen_matrix">🚀 Xáo Câu Thư Viện + Nạp Đệm Tạo Câu Mới & Soạn Đề</button>
 
             <div id="matrixResultWrap" style="display:none; margin-top:1.5rem;">
               <div id="matrixExamContent" class="glass" style="padding:1.4rem; line-height:1.6;"></div>
@@ -741,17 +706,17 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
         </div>
       </section>
 
-      <!-- ==================== TAB THƯ VIỆN ĐỀ RIÊNG ==================== -->
+      <!-- LIBRARY -->
       <section id="library" class="tab-content">
         <div class="glass" style="padding:1.5rem; margin-bottom:1.2rem;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.1rem;">
             <div>
-              <h2 class="text-emerald" style="margin-bottom:0.25rem;" data-i18n="lib_page_title">📚 Thư Viện Đề Riêng (Câu Hỏi & Tài Liệu PDF)</h2>
-              <p style="color:var(--text-muted); font-size:0.88rem;" data-i18n="lib_page_sub">Kho dữ liệu riêng của bạn để Path of Medicine và mục Tạo Đề xáo câu, kết hợp nạp đệm tạo câu hỏi mới.</p>
+              <h2 class="text-emerald" style="margin-bottom:0.25rem;" data-i18n="lib_page_title">📚 Thư Viện Đề Riêng</h2>
+              <p style="color:var(--text-muted); font-size:0.88rem;" data-i18n="lib_page_sub">Kho dữ liệu riêng để Game và Tạo Đề xáo câu, kết hợp nạp đệm tạo câu hỏi mới.</p>
             </div>
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-              <button class="btn-secondary" onclick="document.getElementById('pdfFileInput').click()">📄 Tải PDF SGK</button>
-              <button class="btn-primary" id="btnExpandLibraryAi" onclick="expandQuestionLibraryWithAI()">✨ Nạp Đệm Tạo Thêm Câu Mới</button>
+              <button class="btn-secondary" onclick="document.getElementById('pdfFileInput').click()" data-i18n="btn_upload_pdf">📄 Tải PDF SGK</button>
+              <button class="btn-primary" id="btnExpandLibraryAi" onclick="expandQuestionLibraryWithAI()" data-i18n="btn_expand_lib">✨ Nạp Đệm Tạo Câu Mới</button>
             </div>
           </div>
           <input type="file" id="pdfFileInput" accept="application/pdf" style="display:none;" onchange="handlePdfUpload(event)">
@@ -759,29 +724,29 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
 
           <div class="private-lib-box" style="margin-top:0; margin-bottom:1.25rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-              <strong class="text-cyan">🔐 Tài Liệu PDF Cá Nhân</strong>
+              <strong class="text-cyan" data-i18n="pdf_shelf_title">🔐 Tài Liệu PDF Cá Nhân</strong>
               <span id="privateLibOwnerTag" style="font-size:0.78rem; color:var(--text-muted); font-weight:600;"></span>
             </div>
             <div id="privateLibraryList" style="margin-top:0.4rem;"></div>
           </div>
 
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
-            <h3 class="text-amber" style="font-size:1.05rem;">🗃️ Ngân Hàng Câu Hỏi Trong Thư Viện (<span id="libQuestionCount">0</span> câu)</h3>
-            <button class="btn-secondary" style="padding:0.35rem 0.85rem; font-size:0.8rem;" onclick="shuffleAndPushLibraryToGame()">🔀 Đẩy 15 Câu Xáo Trộn Vào Hàng Đợi Game</button>
+            <h3 class="text-amber" style="font-size:1.05rem;"><span data-i18n="q_bank_title">🗃️ Kho Câu Hỏi</span> (<span id="libQuestionCount">0</span>)</h3>
+            <button class="btn-secondary" style="padding:0.35rem 0.85rem; font-size:0.8rem;" onclick="shuffleAndPushLibraryToGame()" data-i18n="btn_push_game">🔀 Xáo & Đẩy Vào Hàng Đợi Game</button>
           </div>
 
           <div class="glass" style="padding:1rem; margin-bottom:1rem; background:var(--surface-alt);">
-            <div style="font-size:0.85rem; font-weight:700; margin-bottom:0.5rem;" class="text-emerald">➕ Thêm nhanh câu hỏi vào Thư viện đề</div>
-            <input type="text" id="newLibQ" class="search-box" style="border-radius:10px; margin-bottom:0.5rem;" placeholder="Nội dung câu hỏi...">
+            <div style="font-size:0.85rem; font-weight:700; margin-bottom:0.5rem;" class="text-emerald" data-i18n="add_q_title">➕ Thêm câu hỏi vào Thư viện đề</div>
+            <input type="text" id="newLibQ" class="search-box" style="border-radius:10px; margin-bottom:0.5rem;" data-i18n-ph="ph_q" placeholder="Nội dung câu hỏi...">
             <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:0.5rem; margin-bottom:0.5rem;">
-              <input type="text" id="newLibOpt0" class="search-box" style="border-radius:10px; margin-bottom:0;" placeholder="Đáp án đúng (A)">
-              <input type="text" id="newLibOpt1" class="search-box" style="border-radius:10px; margin-bottom:0;" placeholder="Phương án B">
-              <input type="text" id="newLibOpt2" class="search-box" style="border-radius:10px; margin-bottom:0;" placeholder="Phương án C">
-              <input type="text" id="newLibOpt3" class="search-box" style="border-radius:10px; margin-bottom:0;" placeholder="Phương án D">
+              <input type="text" id="newLibOpt0" class="search-box" style="border-radius:10px; margin-bottom:0;" data-i18n-ph="ph_opt0" placeholder="Đáp án đúng (A)">
+              <input type="text" id="newLibOpt1" class="search-box" style="border-radius:10px; margin-bottom:0;" data-i18n-ph="ph_opt1" placeholder="Phương án B">
+              <input type="text" id="newLibOpt2" class="search-box" style="border-radius:10px; margin-bottom:0;" data-i18n-ph="ph_opt2" placeholder="Phương án C">
+              <input type="text" id="newLibOpt3" class="search-box" style="border-radius:10px; margin-bottom:0;" data-i18n-ph="ph_opt3" placeholder="Phương án D">
             </div>
             <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-              <input type="text" id="newLibExp" class="search-box" style="border-radius:10px; margin-bottom:0; flex:1;" placeholder="Giải thích ngắn gọn...">
-              <button type="button" class="btn-primary" onclick="addCustomQuestionToLibrary()">Lưu vào Thư viện</button>
+              <input type="text" id="newLibExp" class="search-box" style="border-radius:10px; margin-bottom:0; flex:1;" data-i18n-ph="ph_exp" placeholder="Giải thích...">
+              <button type="button" class="btn-primary" onclick="addCustomQuestionToLibrary()" data-i18n="btn_save_q">Lưu câu hỏi</button>
             </div>
           </div>
 
@@ -789,104 +754,95 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
         </div>
       </section>
 
-      <!-- ==================== TAB LAB DI TRUYỀN ==================== -->
+      <!-- LAB -->
       <section id="lab" class="tab-content">
-        <h2 class="text-emerald" style="margin-bottom:0.9rem;" data-i18n="lab_title">🔬 Phòng Thí Nghiệm Di Truyền Ảo</h2>
+        <h2 class="text-emerald" style="margin-bottom:0.9rem;" data-i18n="lab_title">🔬 Phòng Thí Nghiệm Di Truyền</h2>
         <div class="lab-modes">
-          <button class="mode-btn active" data-mode="abo">Nhóm Máu ABO (Iᴬ, Iᴮ, Iᴼ)</button>
-          <button class="mode-btn" data-mode="mendel">Menđen Đậu Hà Lan</button>
-          <button class="mode-btn" data-mode="morgan">Moocgan Ruồi Giấm</button>
-          <button class="mode-btn" data-mode="incomplete">Trội Không Hoàn Toàn</button>
+          <button class="mode-btn active" data-mode="abo" data-i18n="mode_abo">Nhóm Máu ABO</button>
+          <button class="mode-btn" data-mode="mendel" data-i18n="mode_mendel">Lai Một Tính Trạng</button>
         </div>
         <div class="glass" style="padding:1.25rem;">
           <div id="labDesc" style="color:var(--text-muted); font-size:0.92rem; margin-bottom:1rem; line-height:1.55;"></div>
           <div class="lab-controls" id="labControls"></div>
           <button class="btn-primary" onclick="runCross()" data-i18n="btn_cross">⚡ Tiến Hành Phép Lai</button>
-          <canvas id="labVisualCanvas" class="lab-visual-canvas" width="600" height="200"></canvas>
           <div id="labResult" style="margin-top:1.2rem;"></div>
         </div>
       </section>
 
-      <!-- ==================== TAB WIKI ==================== -->
+      <!-- WIKI -->
       <section id="wiki" class="tab-content">
-        <h2 class="text-emerald" style="margin-bottom:0.9rem;" data-i18n="wiki_title">📖 Bio-Wiki & Thẻ Ôn Tập Câu Sai</h2>
-        <input type="text" class="search-box" id="wikiSearch" placeholder="Tìm thuật ngữ / Search terms: DNA, RNA, Codon, Đột biến, Exon, Phả hệ, Nhóm máu..." oninput="searchWiki()">
+        <h2 class="text-emerald" style="margin-bottom:0.9rem;" data-i18n="wiki_title">📖 Wiki & Thẻ Sai</h2>
+        <input type="text" class="search-box" id="wikiSearch" data-i18n-ph="ph_wiki" placeholder="Tìm thuật ngữ: DNA, RNA, Codon..." oninput="searchWiki()">
         <div id="wikiResults"></div>
-        <h3 class="text-amber" style="margin: 1.5rem 0 0.8rem;" data-i18n="flash_title">🃏 Flashcard Ôn Tập Thông Minh (Tự lưu câu làm sai)</h3>
+        <h3 class="text-amber" style="margin: 1.5rem 0 0.8rem;" data-i18n="flash_title">🃏 Flashcard Câu Sai</h3>
         <div class="flash-grid" id="flashGrid"></div>
-        <p id="flashEmpty" style="color:var(--text-soft); font-size:0.88rem; margin-top:0.8rem;">Chưa có câu sai nào. Khi trả lời chưa đúng trong game, câu hỏi sẽ tự lưu vào đây.</p>
+        <p id="flashEmpty" style="color:var(--text-soft); font-size:0.88rem; margin-top:0.8rem;" data-i18n="flash_empty">Chưa có câu sai nào.</p>
       </section>
 
     </main>
   </div>
 </div>
 
-<!-- CHATBOT DR. CODA -->
+<!-- CHATBOT -->
 <div class="chatbot">
   <div class="chat-window glass" id="chatWindow">
     <div class="chat-header">
-      <span>🐦 Dr. Coda • Bio Advisor</span>
+      <span>🐦 Dr. Coda</span>
       <button onclick="toggleChat()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;">×</button>
     </div>
     <div class="chat-messages" id="chatMessages">
-      <div class="msg bot">Chào bạn! Tôi là Dr. Coda 🐦. Hãy đặt câu hỏi Sinh học hoặc gửi/dán ảnh bài tập (<strong>Ctrl + V</strong>) nhé.</div>
+      <div class="msg bot" id="chatWelcomeMsg">Chào bạn! Tôi là Dr. Coda 🐦. Hãy đặt câu hỏi hoặc dán ảnh bài tập (Ctrl + V).</div>
     </div>
     <div class="chat-preview-bar" id="chatPreviewBar">
       <div style="display:flex; align-items:center; gap:0.5rem;">
-        <img id="chatPreviewThumb" class="chat-preview-thumb" alt="Ảnh bài tập">
-        <span id="chatPreviewLabel">Ảnh bài tập đã sẵn sàng</span>
+        <img id="chatPreviewThumb" class="chat-preview-thumb" alt="Preview">
+        <span id="chatPreviewLabel">OK</span>
       </div>
-      <button class="chat-remove-img" onclick="clearChatImage()" title="Xóa ảnh">×</button>
+      <button class="chat-remove-img" onclick="clearChatImage()">×</button>
     </div>
     <div class="chat-input-wrap">
       <input type="file" id="chatImageInput" accept="image/*" style="display:none;" onchange="handleChatImageUpload(event)">
       <input type="file" id="chatCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleChatImageUpload(event)">
-      <button type="button" class="chat-tool-btn" onclick="document.getElementById('chatImageInput').click()" title="Chọn ảnh từ máy">🖼️</button>
-      <button type="button" class="chat-tool-btn" onclick="captureScreenForChat()" title="Chụp ảnh camera hoặc màn hình">📷</button>
-      <input class="chat-input" id="chatInput" placeholder="Nhập câu hỏi / Ask a question..." onkeydown="if(event.key==='Enter')sendChat()">
-      <button class="chat-send" onclick="sendChat()">Gửi</button>
+      <button type="button" class="chat-tool-btn" onclick="document.getElementById('chatImageInput').click()">🖼️</button>
+      <button type="button" class="chat-tool-btn" onclick="captureScreenForChat()">📷</button>
+      <input class="chat-input" id="chatInput" data-i18n-ph="ph_chat" placeholder="Nhập câu hỏi..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="chat-send" onclick="sendChat()" data-i18n="btn_send">Gửi</button>
     </div>
   </div>
-  <button class="chat-toggle" onclick="toggleChat()" title="Dr. Coda">🐦</button>
+  <button class="chat-toggle" onclick="toggleChat()">🐦</button>
 </div>
 
-<!-- MODAL API KEY -->
+<!-- API MODAL -->
 <div class="modal-overlay" id="apiKeyModal">
   <div class="glass" style="max-width:440px; width:100%; padding:1.5rem;">
-    <h3 class="text-emerald" style="margin-bottom:0.5rem;">🔑 Cài Đặt Gemini API Key</h3>
-    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1rem; line-height:1.5;">Khóa API kết nối mô hình Gemini để sinh câu hỏi và dịch tiếng Anh toàn bộ câu hỏi.</p>
-    <input type="text" id="apiKeyInput" class="search-box" placeholder="Dán Gemini API Key" style="margin-bottom:1rem;">
+    <h3 class="text-emerald" style="margin-bottom:0.5rem;">🔑 Gemini API Key</h3>
+    <input type="text" id="apiKeyInput" class="search-box" placeholder="Gemini API Key" style="margin-bottom:1rem;">
     <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
-      <button class="btn-secondary" onclick="closeApiKeyModal()">Đóng</button>
-      <button class="btn-primary" onclick="saveApiKey()">Lưu Khóa</button>
+      <button class="btn-secondary" onclick="closeApiKeyModal()" data-i18n="btn_close">Đóng</button>
+      <button class="btn-primary" onclick="saveApiKey()" data-i18n="btn_save">Lưu</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL HOÀN THÀNH 200 CÂU -->
+<!-- CELEBRATION MODAL -->
 <div class="modal-overlay" id="celebrationModal">
   <div class="glass cert-card">
     <div style="font-size:3rem; margin-bottom:0.5rem;">🏆</div>
-    <h3 style="color:var(--amber); margin-bottom:0.8rem;">CHỨNG CHỈ Y SINH HUYỀN THOẠI</h3>
+    <h3 style="color:var(--amber); margin-bottom:0.8rem;" data-i18n="cert_title">HOÀN THÀNH 200 CÂU</h3>
     <p style="color:var(--text-main); font-size:0.95rem; line-height:1.6; margin-bottom:1.2rem;">
-      Vinh danh: <strong class="text-emerald" id="certPlayerName">Bác Sĩ Xuất Chúng</strong><br>
-      Đã hoàn thành trọn vẹn <strong>200 câu</strong>!<br>
-      Tổng điểm: <strong class="text-amber" id="certScore">0</strong>
+      <strong class="text-amber" id="certScore">0</strong>
     </p>
-    <button class="btn-primary" onclick="startNewGamePlus()">🌟 TẠO TIẾP BỘ CÂU HỎI MỚI HOÀN TOÀN</button>
+    <button class="btn-primary" onclick="startNewGamePlus()" data-i18n="btn_new_cycle">🌟 TẠO BỘ CÂU HỎI MỚI</button>
   </div>
 </div>
 
 <script>
-/* =========================================================
-CONFIG, THEME, LANGUAGE & PRIVATE LIBRARY + QUESTION LIBRARY
-========================================================= */
-const LANG_STORAGE_KEY = 'bioquest_lang_v2';
+const LANG_STORAGE_KEY = 'bioquest_lang_single_v1';
 const THEME_STORAGE_KEY = 'bioquest_theme_mode_v1';
 const OWNER_CONFIG_KEY = 'bioquest_owner_lock_v1';
 const PRIVATE_LIB_KEY = 'bioquest_private_library_v1';
 const QUESTION_LIB_KEY = 'bioquest_question_library_v1';
-const EN_CACHE_KEY = 'bioquest_en_translation_cache_v1';
+const TRANSLATION_CACHE_KEY = 'bioquest_single_lang_cache_v1';
 
 const HARDCODED_OWNER_EMAIL = "";
 const HARDCODED_OWNER_UID = "";
@@ -905,36 +861,74 @@ const I18N = {
     nav_library: "Thư Viện Đề",
     nav_lab: "Lab Di Truyền",
     nav_wiki: "Wiki & Thẻ Sai",
-    btn_sound: "Âm thanh SFX",
+    btn_sound: "Âm thanh",
     btn_apikey: "Gemini API Key",
     hero_title: "🧬 BioQuest 2026",
-    hero_desc: "Nền tảng học tập Sinh học THPT (GDPT 2018) hỗ trợ chuyển đổi hoàn toàn Tiếng Việt / Tiếng Anh (kể cả câu hỏi và đáp án), kết hợp game pixel RPG 200 Level, ngân hàng đề thi 28 câu (50 phút), Thư Viện Đề riêng tư dùng chung cho Game & Tạo Đề, Lab Di Truyền ảo và Dr. Coda.",
+    hero_desc: "Nền tảng học tập Sinh học THPT (GDPT 2018) hỗ trợ chuyển đổi toàn bộ giao diện và câu hỏi sang Tiếng Việt hoặc Tiếng Anh, tích hợp game 200 Level, đề thi 28 câu (50 phút), Thư Viện Đề riêng để xáo câu kết hợp tạo câu hỏi mới, Lab Di Truyền và Dr. Coda.",
     cta_game: "🎮 Vào Path of Medicine",
     cta_library: "📚 Mở Thư Viện Đề",
-    cta_exam: "📝 Luyện Đề 28 Câu (50p)",
+    cta_exam: "📝 Luyện Đề 28 Câu",
     stat_level: "Cấp độ hiện tại",
     stat_score: "Điểm tích lũy",
     stat_lib_q: "Câu hỏi trong Thư viện",
     card_game_t: "Path of Medicine",
     card_game_d: "Xáo câu từ Thư Viện Đề kết hợp nạp đệm tạo câu hỏi mới; hoàn thành 200 câu mở bộ câu hỏi mới.",
     card_lib_t: "Thư Viện Đề Riêng",
-    card_lib_d: "Kho câu hỏi & PDF SGK riêng tư để Game và phần Tạo Đề xáo trộn, kết hợp sinh câu mới.",
+    card_lib_d: "Lưu PDF SGK và kho câu hỏi riêng để Game và Tạo Đề xáo trộn, kết hợp sinh câu hỏi mới.",
     card_exam_t: "Đề Thi & Ma Trận",
-    card_exam_d: "Đề chuẩn 28 câu (50 phút) và tạo đề theo ma trận / thư viện đề / SGK PDF (45 phút).",
+    card_exam_d: "Đề chuẩn 28 câu (50 phút) và tạo đề theo ma trận / thư viện đề / SGK (45 phút).",
     char_label: "Nhân vật:",
     char_female: "Nữ Bác Sĩ",
     char_male: "Nam Bác Sĩ",
+    saved_local: "💾 Đã lưu trên máy",
+    game_start_prompt: "Nhấn \"Bắt đầu ca trực\" để khám phá Path of Medicine!",
+    btn_start_game: "Bắt đầu ca trực",
     sub_thpt: "Đề Chuẩn THPT Quốc Gia (28 câu - 50 phút)",
     sub_matrix: "Tạo Đề Theo Ma Trận / Thư Viện / SGK (45 phút)",
-    exam_desc: "Chuẩn ma trận GDPT 2018: 18 Trắc nghiệm + 4 Đúng/Sai (16 ý) + 6 Điền số ngắn",
+    exam_desc: "18 Trắc nghiệm + 4 Đúng/Sai + 6 Điền số ngắn",
+    btn_start_timer: "▶️ Bắt đầu làm bài",
+    btn_new_exam: "🔄 Đổi đề mới",
     matrix_title: "📝 Tạo Đề Theo Ma Trận, Thư Viện Đề & SGK",
-    matrix_sub: "Thời gian: 45 phút • Tự động lấy & xáo trộn câu hỏi từ Thư Viện Đề kết hợp tạo câu hỏi mới",
-    lib_page_title: "📚 Thư Viện Đề Riêng (Câu Hỏi & Tài Liệu PDF)",
-    lib_page_sub: "Kho dữ liệu riêng của bạn để Path of Medicine và mục Tạo Đề xáo câu, kết hợp nạp đệm tạo câu hỏi mới.",
-    lab_title: "🔬 Phòng Thí Nghiệm Di Truyền Ảo",
+    matrix_sub: "45 phút • Xáo câu từ Thư Viện Đề kết hợp nạp đệm tạo câu hỏi mới",
+    upload_matrix_img: "Tải ảnh Ma trận / Đặc tả",
+    upload_matrix_hint: "Chọn nhiều ảnh cùng lúc",
+    btn_clear_imgs: "🗑️ Xóa ảnh",
+    lib_source_title: "📚 Nguồn từ Thư Viện Đề",
+    chk_shuffle_lib: "Xáo câu từ Thư Viện Đề",
+    btn_open_lib: "Mở Thư viện ➔",
+    matrix_prompt_label: "Mô tả cấu trúc ma trận / chuyên đề:",
+    matrix_prompt_ph: "Ví dụ: Đề kiểm tra Sinh 12 gồm các câu xáo từ thư viện và bổ sung câu hỏi mới...",
+    btn_gen_matrix: "🚀 Xáo Câu Thư Viện + Nạp Đệm Tạo Câu Mới & Soạn Đề",
+    lib_page_title: "📚 Thư Viện Đề Riêng",
+    lib_page_sub: "Kho dữ liệu riêng để Game và Tạo Đề xáo câu, kết hợp nạp đệm tạo câu hỏi mới.",
+    btn_upload_pdf: "📄 Tải PDF SGK",
+    btn_expand_lib: "✨ Nạp Đệm Tạo Câu Mới",
+    pdf_shelf_title: "🔐 Tài Liệu PDF Cá Nhân",
+    q_bank_title: "🗃️ Kho Câu Hỏi",
+    btn_push_game: "🔀 Xáo & Đẩy Vào Hàng Đợi Game",
+    add_q_title: "➕ Thêm câu hỏi vào Thư viện đề",
+    ph_q: "Nội dung câu hỏi...",
+    ph_opt0: "Đáp án đúng (A)",
+    ph_opt1: "Phương án B",
+    ph_opt2: "Phương án C",
+    ph_opt3: "Phương án D",
+    ph_exp: "Giải thích...",
+    btn_save_q: "Lưu câu hỏi",
+    lab_title: "🔬 Phòng Thí Nghiệm Di Truyền",
+    mode_abo: "Nhóm Máu ABO",
+    mode_mendel: "Lai Một Tính Trạng",
     btn_cross: "⚡ Tiến Hành Phép Lai",
-    wiki_title: "📖 Bio-Wiki & Thẻ Ôn Tập Câu Sai",
-    flash_title: "🃏 Flashcard Ôn Tập Thông Minh (Tự lưu câu làm sai)"
+    wiki_title: "📖 Wiki & Thẻ Sai",
+    ph_wiki: "Tìm thuật ngữ: DNA, RNA, Codon...",
+    flash_title: "🃏 Flashcard Câu Sai",
+    flash_empty: "Chưa có câu sai nào.",
+    ph_chat: "Nhập câu hỏi...",
+    btn_send: "Gửi",
+    btn_close: "Đóng",
+    btn_save: "Lưu",
+    cert_title: "HOÀN THÀNH 200 CÂU",
+    btn_new_cycle: "🌟 TẠO BỘ CÂU HỎI MỚI",
+    chat_welcome: "Chào bạn! Tôi là Dr. Coda 🐦. Hãy đặt câu hỏi hoặc dán ảnh bài tập (Ctrl + V)."
   },
   en: {
     nav_home: "Home",
@@ -943,36 +937,74 @@ const I18N = {
     nav_library: "Question Library",
     nav_lab: "Genetics Lab",
     nav_wiki: "Wiki & Mistakes",
-    btn_sound: "SFX Audio",
+    btn_sound: "Sound",
     btn_apikey: "Gemini API Key",
     hero_title: "🧬 BioQuest 2026",
-    hero_desc: "High School Biology learning platform (GDPT 2018) with full Vietnamese / English switching (including questions, options, and explanations), 200-level pixel RPG, 28-question exam bank (50 min), private Question & PDF Library shared by Game & Exam Builder, Genetics Lab, and Dr. Coda.",
+    hero_desc: "High School Biology learning platform switching the entire interface and all questions into English or Vietnamese, featuring a 200-level game, 28-question exam (50 min), private Question Library for shuffling + new question generation, Genetics Lab, and Dr. Coda.",
     cta_game: "🎮 Play Path of Medicine",
     cta_library: "📚 Open Question Library",
-    cta_exam: "📝 Practice 28-Q Exam (50m)",
+    cta_exam: "📝 Practice 28-Q Exam",
     stat_level: "Current Level",
     stat_score: "Total Score",
-    stat_lib_q: "Questions in Library",
+    stat_lib_q: "Library Questions",
     card_game_t: "Path of Medicine",
-    card_game_d: "Shuffles questions from Question Library + prefetches new AI questions; 200 questions unlock a new set.",
-    card_lib_t: "Private Question Library",
-    card_lib_d: "Personal bank of questions & PDFs for shuffling in Game & Exam Builder plus AI expansion.",
-    card_exam_t: "Exams & Matrix Builder",
-    card_exam_d: "28-question national exam (50m) and matrix/library/PDF exam builder (45m).",
+    card_game_d: "Shuffles Question Library + prefetches new AI questions; 200 questions unlock a new set.",
+    card_lib_t: "Question Library",
+    card_lib_d: "Save PDFs and questions for Game and Exam Builder to shuffle and generate new ones.",
+    card_exam_t: "Exams & Matrix",
+    card_exam_d: "28-question exam (50 min) and matrix / library / PDF exam builder (45 min).",
     char_label: "Character:",
     char_female: "Female Doctor",
     char_male: "Male Doctor",
+    saved_local: "💾 Saved locally",
+    game_start_prompt: "Click \"Start Shift\" to begin Path of Medicine!",
+    btn_start_game: "Start Shift",
     sub_thpt: "National Exam Format (28 Qs - 50 min)",
-    sub_matrix: "Matrix / Library / PDF Exam Builder (45 min)",
-    exam_desc: "GDPT 2018 Matrix: 18 Multiple Choice + 4 True/False (16 items) + 6 Numeric Short Answer",
-    matrix_title: "📝 Matrix, Question Library & Textbook Exam Builder",
-    matrix_sub: "Duration: 45 min • Shuffles questions from Question Library and generates fresh questions",
-    lib_page_title: "📚 Private Question & Document Library",
-    lib_page_sub: "Your private repository used by Path of Medicine and Exam Builder to shuffle questions and prefetch new ones.",
-    lab_title: "🔬 Virtual Genetics Laboratory",
-    btn_cross: "⚡ Run Genetic Cross",
-    wiki_title: "📖 Bio-Wiki & Mistake Flashcards",
-    flash_title: "🃏 Smart Review Flashcards (Auto-saved Mistakes)"
+    sub_matrix: "Matrix / Library / PDF Builder (45 min)",
+    exam_desc: "18 Multiple Choice + 4 True/False + 6 Short Answer",
+    btn_start_timer: "▶️ Start Exam",
+    btn_new_exam: "🔄 New Exam",
+    matrix_title: "📝 Matrix, Question Library & Textbook Builder",
+    matrix_sub: "45 min • Shuffle Question Library + prefetch new questions",
+    upload_matrix_img: "Upload Matrix Images",
+    upload_matrix_hint: "Select multiple images",
+    btn_clear_imgs: "🗑️ Clear Images",
+    lib_source_title: "📚 Question Library Source",
+    chk_shuffle_lib: "Shuffle Question Library",
+    btn_open_lib: "Open Library ➔",
+    matrix_prompt_label: "Describe matrix structure or topics:",
+    matrix_prompt_ph: "Example: Biology test mixing shuffled library questions and new questions...",
+    btn_gen_matrix: "🚀 Shuffle Library + Generate New Questions & Build Exam",
+    lib_page_title: "📚 Question Library",
+    lib_page_sub: "Your private bank used by Game and Exam Builder to shuffle questions and prefetch new ones.",
+    btn_upload_pdf: "📄 Upload PDF",
+    btn_expand_lib: "✨ Generate New Questions",
+    pdf_shelf_title: "🔐 Private PDF Documents",
+    q_bank_title: "🗃️ Question Bank",
+    btn_push_game: "🔀 Shuffle & Queue in Game",
+    add_q_title: "➕ Add Question to Library",
+    ph_q: "Question text...",
+    ph_opt0: "Correct option (A)",
+    ph_opt1: "Option B",
+    ph_opt2: "Option C",
+    ph_opt3: "Option D",
+    ph_exp: "Explanation...",
+    btn_save_q: "Save Question",
+    lab_title: "🔬 Genetics Laboratory",
+    mode_abo: "ABO Blood Group",
+    mode_mendel: "Monohybrid Cross",
+    btn_cross: "⚡ Run Cross",
+    wiki_title: "📖 Wiki & Mistakes",
+    ph_wiki: "Search terms: DNA, RNA, Codon...",
+    flash_title: "🃏 Mistake Flashcards",
+    flash_empty: "No mistake cards yet.",
+    ph_chat: "Ask a question...",
+    btn_send: "Send",
+    btn_close: "Close",
+    btn_save: "Save",
+    cert_title: "200 QUESTIONS COMPLETED",
+    btn_new_cycle: "🌟 GENERATE NEW QUESTION SET",
+    chat_welcome: "Hi! I'm Dr. Coda 🐦. Ask any biology question or paste an image (Ctrl + V)."
   }
 };
 
@@ -997,92 +1029,84 @@ function showToast(text, isError = false) {
   toast.appendChild(i1);
   toast.appendChild(i2);
   container.appendChild(toast);
-  setTimeout(() => {
-    toast.style.transition = 'all 0.3s ease';
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateY(-15px) scale(0.9)';
-    setTimeout(() => toast.remove(), 300);
-  }, 3200);
+  setTimeout(() => { toast.remove(); }, 3000);
 }
 
 function formatMarkdown(txt) {
   if (!txt) return "";
   let out = escapeHtml(txt);
-  out = out.replace(/^### (.*$)/gim, '<h3 style="color:var(--accent-text); margin:0.7rem 0 0.35rem; font-size:1rem;">$1</h3>');
-  out = out.replace(/^## (.*$)/gim, '<h2 style="color:var(--cyan); margin:0.85rem 0 0.45rem; font-size:1.1rem;">$1</h2>');
-  out = out.replace(/^# (.*$)/gim, '<h1 style="color:var(--amber); margin:1rem 0 0.5rem; font-size:1.2rem;">$1</h1>');
+  out = out.replace(/^### (.*$)/gim, '<h3 style="color:var(--accent-text); margin:0.65rem 0 0.3rem; font-size:1rem;">$1</h3>');
+  out = out.replace(/^## (.*$)/gim, '<h2 style="color:var(--cyan); margin:0.8rem 0 0.4rem; font-size:1.1rem;">$1</h2>');
   out = out.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
   out = out.replace(/\*(.*?)\*/g, '<em>$1</em>');
-  out = out.replace(/^- (.*$)/gim, '<li style="margin-left:1.35rem; margin-bottom:0.25rem;">$1</li>');
-  out = out.replace(/\$(.*?)\$/g, '<code style="background:rgba(16,185,129,0.14); color:var(--accent-text); padding:2px 6px; border-radius:4px; font-family:monospace; font-weight:600;">$1</code>');
+  out = out.replace(/^- (.*$)/gim, '<li style="margin-left:1.3rem; margin-bottom:0.2rem;">$1</li>');
   out = out.replace(/\n/g, '<br>');
   return out;
 }
 
 /* =========================================================
-FULL ENGLISH TRANSLATION ENGINE FOR QUESTIONS & EXAMS
+SINGLE-LANGUAGE TRANSLATION (STRICTLY EN OR VI, NEVER MIXED)
 ========================================================= */
-let enTranslationCache = {};
-try { enTranslationCache = JSON.parse(localStorage.getItem(EN_CACHE_KEY) || '{}') || {}; } catch (e) {}
+let translationCache = {};
+try { translationCache = JSON.parse(localStorage.getItem(TRANSLATION_CACHE_KEY) || '{}') || {}; } catch (e) {}
 
-function saveEnCache() {
+function saveTranslationCache() {
   try {
-    const keys = Object.keys(enTranslationCache);
-    if (keys.length > 250) {
-      keys.slice(0, keys.length - 250).forEach(k => delete enTranslationCache[k]);
-    }
-    localStorage.setItem(EN_CACHE_KEY, JSON.stringify(enTranslationCache));
+    const keys = Object.keys(translationCache);
+    if (keys.length > 300) keys.slice(0, keys.length - 300).forEach(k => delete translationCache[k]);
+    localStorage.setItem(TRANSLATION_CACHE_KEY, JSON.stringify(translationCache));
   } catch (e) {}
 }
 
-function makeMcqCacheKey(qObj) {
-  return `mcq::${qObj.q}::${(qObj.opts || []).join('|')}`;
+function looksVietnamese(text = '') {
+  return /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(String(text));
 }
 
-async function translateMcqToEnglish(qObj) {
+async function translateSingleMcq(qObj, targetLang) {
   if (!qObj || !qObj.q) return qObj;
-  const key = makeMcqCacheKey(qObj);
-  if (enTranslationCache[key]) return enTranslationCache[key];
+  const isViSource = looksVietnamese(qObj.q);
+  if (targetLang === 'en' && !isViSource) return qObj;
+  if (targetLang === 'vi' && isViSource) return qObj;
 
-  if (qObj.q_en && Array.isArray(qObj.opts_en) && qObj.opts_en.length === qObj.opts.length) {
-    const built = {
-      q: qObj.q_en,
-      opts: qObj.opts_en,
-      ans: qObj.ans,
-      exp: qObj.exp_en || qObj.exp
-    };
-    enTranslationCache[key] = built;
-    saveEnCache();
-    return built;
-  }
+  const cacheKey = `${targetLang}::${qObj.q}::${(qObj.opts || []).join('|')}`;
+  if (translationCache[cacheKey]) return translationCache[cacheKey];
 
   try {
-    const prompt = `Translate this high school biology multiple-choice question into natural, accurate English. Keep the exact same answer index (${qObj.ans}).
+    const prompt = targetLang === 'en'
+      ? `Translate this biology multiple-choice question into pure, natural English only (no Vietnamese text). Keep answer index ${qObj.ans}.
 Return ONLY JSON: {"q":"...","opts":["...","...","...","..."],"exp":"..."}
-Input: ${JSON.stringify({ q: qObj.q, opts: qObj.opts, exp: qObj.exp || '' })}`;
+Input: ${JSON.stringify({ q: qObj.q, opts: qObj.opts, exp: qObj.exp || '' })}`
+      : `Dịch câu hỏi trắc nghiệm Sinh học này sang tiếng Việt thuần túy (không chèn tiếng Anh thừa). Giữ nguyên chỉ số đáp án đúng ${qObj.ans}.
+Chỉ trả về JSON: {"q":"...","opts":["...","...","...","..."],"exp":"..."}
+Dữ liệu: ${JSON.stringify({ q: qObj.q, opts: qObj.opts, exp: qObj.exp || '' })}`;
+
     const raw = await callGeminiAPI([{ text: prompt }], false, 900, true);
     const parsed = parseRobustJson(raw);
     if (parsed && parsed.q && Array.isArray(parsed.opts) && parsed.opts.length === qObj.opts.length) {
-      const result = {
+      const converted = {
         q: String(parsed.q).trim(),
         opts: parsed.opts.map(o => String(o).trim()),
         ans: qObj.ans,
         exp: String(parsed.exp || qObj.exp || '').trim()
       };
-      enTranslationCache[key] = result;
-      saveEnCache();
-      return result;
+      translationCache[cacheKey] = converted;
+      saveTranslationCache();
+      return converted;
     }
   } catch (e) {}
   return qObj;
 }
 
-async function translateExamSetToEnglish(mcqList, tfList, shortList) {
-  if (currentLang !== 'en') return { mcqList, tfList, shortList };
+async function translateExamItems(mcqList, tfList, shortList, targetLang) {
   try {
-    const prompt = `Translate all Vietnamese biology exam items below into clear, accurate English. Preserve IDs, correct boolean flags, numeric answers, and array lengths.
-Return ONLY JSON with keys: mcq (array of {id, q, opts, ans, sol}), tf (array of {id, lead, items:[{text, correct, sol}]}), short (array of {id, q, ans, sol}).
-Data: ${JSON.stringify({ mcq: mcqList.slice(0, 18), tf: tfList, short: shortList })}`;
+    const prompt = targetLang === 'en'
+      ? `Translate all items into pure English only. Preserve IDs, correct booleans, numeric answers, and array lengths.
+Return ONLY JSON: {"mcq":[{"id":1,"q":"...","opts":["..."],"ans":0,"sol":"..."}],"tf":[{"id":1,"lead":"...","items":[{"text":"...","correct":true,"sol":"..."}]}],"short":[{"id":1,"q":"...","ans":0,"sol":"..."}]}
+Data: ${JSON.stringify({ mcq: mcqList.slice(0, 18), tf: tfList, short: shortList })}`
+      : `Dịch toàn bộ mục dưới đây sang tiếng Việt thuần túy. Giữ nguyên id, correct, đáp án số ans và độ dài mảng.
+Chỉ trả về JSON: {"mcq":[{"id":1,"q":"...","opts":["..."],"ans":0,"sol":"..."}],"tf":[{"id":1,"lead":"...","items":[{"text":"...","correct":true,"sol":"..."}]}],"short":[{"id":1,"q":"...","ans":0,"sol":"..."}]}
+Dữ liệu: ${JSON.stringify({ mcq: mcqList.slice(0, 18), tf: tfList, short: shortList })}`;
+
     const raw = await callGeminiAPI([{ text: prompt }], false, 6500, true);
     const parsed = parseRobustJson(raw);
     return {
@@ -1099,38 +1123,47 @@ async function applyLanguage(lang) {
   currentLang = lang === 'en' ? 'en' : 'vi';
   const dict = I18N[currentLang] || I18N.vi;
   document.documentElement.lang = currentLang;
+
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.getAttribute('data-i18n');
     if (dict[key]) el.textContent = dict[key];
   });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const key = el.getAttribute('data-i18n-ph');
+    if (dict[key]) el.placeholder = dict[key];
+  });
+
   const langLabel = document.getElementById('langLabel');
   if (langLabel) langLabel.textContent = currentLang === 'en' ? 'Language: EN' : 'Ngôn ngữ: VI';
+
+  const welcomeEl = document.getElementById('chatWelcomeMsg');
+  if (welcomeEl) welcomeEl.textContent = dict.chat_welcome;
+
   try { localStorage.setItem(LANG_STORAGE_KEY, currentLang); } catch (e) {}
 
   updateHud();
   updateBentoStats();
   renderPrivateLibraryUI();
   renderQuestionLibraryUI();
+  initLab(currentLabMode);
 
-  if (currentLang === 'en') {
-    if (activeExamMCQ.length) {
-      const translated = await translateExamSetToEnglish(activeExamMCQ, activeExamTF, activeExamShort);
-      activeExamMCQ = translated.mcqList;
-      activeExamTF = translated.tfList;
-      activeExamShort = translated.shortList;
-      renderExam();
-    }
-    if (lastDisplayedGameQuestion) {
-      await renderGameQuestionCard(lastDisplayedGameQuestion, true);
-    }
-  } else {
+  if (activeExamMCQ.length) {
+    const converted = await translateExamItems(activeExamMCQ, activeExamTF, activeExamShort, currentLang);
+    activeExamMCQ = converted.mcqList;
+    activeExamTF = converted.tfList;
+    activeExamShort = converted.shortList;
     renderExam();
+  }
+
+  if (lastDisplayedGameQuestion) {
+    lastDisplayedGameQuestion = await translateSingleMcq(lastDisplayedGameQuestion, currentLang);
+    await renderGameQuestionCard(lastDisplayedGameQuestion, true);
   }
 }
 
 async function toggleLanguage() {
   const next = currentLang === 'vi' ? 'en' : 'vi';
-  showToast(next === 'en' ? 'Translating interface & questions to English...' : 'Đã chuyển sang Tiếng Việt.');
+  showToast(next === 'en' ? 'Switching entire site & questions to English...' : 'Đang chuyển toàn bộ trang & câu hỏi sang Tiếng Việt...');
   await applyLanguage(next);
 }
 
@@ -1162,8 +1195,7 @@ function toggleSidebarCollapse() {
 }
 
 function toggleMobileSidebar() {
-  const sb = document.getElementById('sidebar');
-  if (sb) sb.classList.toggle('mobile-open');
+  document.getElementById('sidebar')?.classList.toggle('mobile-open');
 }
 
 /* =========================================================
@@ -1191,7 +1223,7 @@ let GEMINI_API_KEY = (localStorage.getItem('bioquest_gemini_key') || DEFAULT_GEM
 
 async function callGeminiAPI(contents, isChat = false, maxTokens = 1200, isJson = false) {
   const key = (GEMINI_API_KEY || DEFAULT_GEMINI_KEY).trim();
-  if (!key) throw new Error("Missing Gemini API Key.");
+  if (!key) throw new Error("Missing API Key");
 
   const candidateModels = ['gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
   const genConfig = { maxOutputTokens: isChat ? 1600 : maxTokens, temperature: 0.45 };
@@ -1206,8 +1238,8 @@ async function callGeminiAPI(contents, isChat = false, maxTokens = 1200, isJson 
     payload.systemInstruction = {
       parts: [{
         text: currentLang === 'en'
-          ? "You are Dr. Coda 🐦, a High School Biology advisor. Respond clearly in English with concise bullet points."
-          : "Bạn là Dr. Coda 🐦, cố vấn Sinh học THPT (GDPT 2018). Trả lời rõ ràng, ngắn gọn bằng gạch đầu dòng."
+          ? "You are Dr. Coda 🐦. Reply strictly in English only."
+          : "Bạn là Dr. Coda 🐦. Chỉ trả lời hoàn toàn bằng tiếng Việt."
       }]
     };
   }
@@ -1229,7 +1261,6 @@ async function callGeminiAPI(contents, isChat = false, maxTokens = 1200, isJson 
         const data = await res.json();
         const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
         if (text) return text;
-        throw new Error("Empty response");
       } else {
         const errJson = await res.json().catch(() => ({}));
         lastError = new Error(errJson.error?.message || `HTTP ${res.status}`);
@@ -1239,7 +1270,7 @@ async function callGeminiAPI(contents, isChat = false, maxTokens = 1200, isJson 
       lastError = err;
     }
   }
-  throw lastError || new Error("AI request failed");
+  throw lastError || new Error("AI error");
 }
 
 function parseRobustJson(rawText) {
@@ -1260,7 +1291,7 @@ function parseRobustJson(rawText) {
 }
 
 /* =========================================================
-OWNER ACCESS + PRIVATE PDF LIBRARY + QUESTION LIBRARY
+QUESTION LIBRARY & PRIVATE PDF LIBRARY
 ========================================================= */
 let privateLibraryDocs = [];
 let questionLibraryItems = [];
@@ -1268,39 +1299,27 @@ let questionLibraryItems = [];
 const DEFAULT_QUESTION_LIBRARY = [
   {
     q: "Ở thực vật trên cạn, nước và ion khoáng đi vào mạch gỗ qua tế bào nội bì được kiểm soát nhờ cấu trúc nào?",
-    q_en: "In terrestrial plants, water and mineral ions entering the xylem through endodermal cells are regulated by which structure?",
     opts: ["Đai Caspary thấm suberin", "Không bào trung tâm", "Thành sơ cấp của tế bào biểu bì", "Lỗ khí ở mặt dưới lá"],
-    opts_en: ["Suberin-impregnated Casparian strip", "Central vacuole", "Primary epidermal cell wall", "Lower leaf stomata"],
     ans: 0,
-    exp: "Đai Caspary ngăn cản dòng gian bào, buộc nước và khoáng đi qua tế bào chất để chọn lọc.",
-    exp_en: "The Casparian strip blocks the apoplastic pathway, forcing water and solutes through the symplast for selective uptake."
+    exp: "Đai Caspary ngăn cản dòng gian bào, buộc nước và khoáng đi qua tế bào chất để chọn lọc."
   },
   {
     q: "Phân tử DNA vùng nhân của vi khuẩn có tỉ lệ (A + T)/(G + C) = 1/4. Tỉ lệ nucleotide loại A là bao nhiêu?",
-    q_en: "A bacterial nucleoid DNA has an (A + T)/(G + C) ratio of 1/4. What percentage of nucleotides is A?",
     opts: ["10%", "20%", "25%", "40%"],
-    opts_en: ["10%", "20%", "25%", "40%"],
     ans: 0,
-    exp: "A = T, G = C. G = 4A; A + G = 50% => 5A = 50% => A = 10%.",
-    exp_en: "A = T and G = C. G = 4A; since A + G = 50%, 5A = 50%, so A = 10%."
+    exp: "A = T, G = C. G = 4A; A + G = 50% => 5A = 50% => A = 10%."
   },
   {
     q: "Bào quan nào là nơi diễn ra chu trình Krebs và chuỗi chuyền electron hô hấp tạo phần lớn ATP ở tế bào nhân thực?",
-    q_en: "Which organelle hosts the Krebs cycle and electron transport chain generating most ATP in eukaryotic cells?",
     opts: ["Ti thể", "Lục lạp", "Ribôxôm", "Bộ máy Gôngi"],
-    opts_en: ["Mitochondrion", "Chloroplast", "Ribosome", "Golgi apparatus"],
     ans: 0,
-    exp: "Ti thể thực hiện hô hấp hiếu khí, tạo phần lớn ATP cho tế bào.",
-    exp_en: "Mitochondria carry out aerobic respiration and produce most cellular ATP."
+    exp: "Ti thể thực hiện hô hấp hiếu khí, tạo phần lớn ATP cho tế bào."
   },
   {
     q: "Trong quá trình phiên mã ở sinh vật nhân sơ, enzyme RNA polymerase đọc mạch khuôn theo chiều nào?",
-    q_en: "During transcription in prokaryotes, RNA polymerase reads the template strand in which direction?",
     opts: ["3' → 5'", "5' → 3'", "Ngẫu nhiên hai chiều", "Chỉ từ đầu 5' đến giữa gen"],
-    opts_en: ["3' → 5'", "5' → 3'", "Randomly in both directions", "Only from 5' to gene center"],
     ans: 0,
-    exp: "RNA polymerase trượt trên mạch khuôn 3' → 5' và tổng hợp mRNA mới theo chiều 5' → 3'.",
-    exp_en: "RNA polymerase reads the 3' → 5' template strand and synthesizes mRNA in the 5' → 3' direction."
+    exp: "RNA polymerase trượt trên mạch khuôn 3' → 5' và tổng hợp mRNA mới theo chiều 5' → 3'."
   }
 ];
 
@@ -1370,12 +1389,9 @@ function addQuestionsToLibrary(newQs) {
     existingSet.add(norm);
     questionLibraryItems.unshift({
       q: item.q.trim(),
-      q_en: item.q_en ? item.q_en.trim() : '',
       opts: item.opts.map(o => String(o).trim()),
-      opts_en: Array.isArray(item.opts_en) ? item.opts_en.map(o => String(o).trim()) : undefined,
       ans: typeof item.ans === 'number' ? item.ans : 0,
-      exp: String(item.exp || '').trim(),
-      exp_en: item.exp_en ? String(item.exp_en).trim() : ''
+      exp: String(item.exp || '').trim()
     });
     added++;
   }
@@ -1388,7 +1404,7 @@ function addQuestionsToLibrary(newQs) {
 
 function addCustomQuestionToLibrary() {
   if (!isCurrentUserAuthorizedOwner()) {
-    showToast('Chỉ chủ sở hữu mới được chỉnh sửa Thư Viện Đề!', true);
+    showToast(currentLang === 'en' ? 'Owner access required.' : 'Chỉ chủ sở hữu mới được chỉnh sửa.', true);
     return;
   }
   const q = document.getElementById('newLibQ').value.trim();
@@ -1398,29 +1414,22 @@ function addCustomQuestionToLibrary() {
   const o3 = document.getElementById('newLibOpt3').value.trim();
   const exp = document.getElementById('newLibExp').value.trim();
   if (!q || !o0 || !o1) {
-    showToast('Vui lòng nhập câu hỏi và ít nhất 2 phương án!', true);
+    showToast(currentLang === 'en' ? 'Enter question and options.' : 'Vui lòng nhập câu hỏi và đáp án.', true);
     return;
   }
-  const opts = [o0, o1, o2 || 'Phương án C', o3 || 'Phương án D'];
-  addQuestionsToLibrary([{ q, opts, ans: 0, exp: exp || 'Câu hỏi do chủ sở hữu thêm vào thư viện.' }]);
-  document.getElementById('newLibQ').value = '';
-  document.getElementById('newLibOpt0').value = '';
-  document.getElementById('newLibOpt1').value = '';
-  document.getElementById('newLibOpt2').value = '';
-  document.getElementById('newLibOpt3').value = '';
-  document.getElementById('newLibExp').value = '';
-  showToast('Đã lưu câu hỏi mới vào Thư Viện Đề!');
+  addQuestionsToLibrary([{ q, opts: [o0, o1, o2 || 'C', o3 || 'D'], ans: 0, exp }]);
+  ['newLibQ', 'newLibOpt0', 'newLibOpt1', 'newLibOpt2', 'newLibOpt3', 'newLibExp'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  showToast(currentLang === 'en' ? 'Saved to library.' : 'Đã lưu vào thư viện.');
 }
 
 function deleteQuestionFromLibrary(idx) {
-  if (!isCurrentUserAuthorizedOwner()) {
-    showToast('Chỉ chủ sở hữu mới được xóa câu hỏi!', true);
-    return;
-  }
+  if (!isCurrentUserAuthorizedOwner()) return;
   questionLibraryItems.splice(idx, 1);
   saveQuestionLibrary();
   renderQuestionLibraryUI();
-  showToast('Đã xóa câu hỏi khỏi thư viện.');
 }
 
 function shuffleArray(arr) {
@@ -1433,35 +1442,30 @@ function shuffleArray(arr) {
 }
 
 function shuffleAndPushLibraryToGame() {
-  if (!questionLibraryItems.length) {
-    showToast('Thư viện đề đang trống!', true);
-    return;
-  }
+  if (!questionLibraryItems.length) return;
   const picked = shuffleArray(questionLibraryItems).slice(0, 15);
   questionQueue.unshift(...picked);
-  showToast(`Đã xáo và nạp ${picked.length} câu từ Thư Viện Đề vào Path of Medicine!`);
+  showToast(currentLang === 'en' ? `Queued ${picked.length} shuffled library questions.` : `Đã đẩy ${picked.length} câu xáo trộn vào game.`);
   switchTab('game');
 }
 
 async function expandQuestionLibraryWithAI() {
-  if (!isCurrentUserAuthorizedOwner()) {
-    showToast('Chỉ chủ sở hữu mới được cập nhật Thư Viện Đề!', true);
-    return;
-  }
+  if (!isCurrentUserAuthorizedOwner()) return;
   const btn = document.getElementById('btnExpandLibraryAi');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang sinh thêm câu hỏi...'; }
+  if (btn) btn.disabled = true;
   try {
     const stage = getCurrentStageInfo(gameLevel);
-    const prompt = `Tạo 6 câu hỏi Sinh học THPT (GDPT 2018) kèm bản dịch tiếng Anh chuẩn xác cho chuyên đề "${stage.topic}".
-Trả về JSON mảng 6 object: [{"q":"...","q_en":"...","opts":["...","...","...","..."],"opts_en":["...","...","...","..."],"ans":0,"exp":"...","exp_en":"..."}]`;
-    const raw = await callGeminiAPI([{ text: prompt }], false, 2400, true);
+    const langReq = currentLang === 'en' ? 'in English only' : 'bằng tiếng Việt chuẩn';
+    const prompt = `Tạo 6 câu hỏi trắc nghiệm Sinh học THPT ${langReq} về "${stage.topic}".
+Trả về JSON mảng 6 object: [{"q":"...","opts":["...","...","...","..."],"ans":0,"exp":"..."}]`;
+    const raw = await callGeminiAPI([{ text: prompt }], false, 2200, true);
     const parsed = parseRobustJson(raw);
     const added = addQuestionsToLibrary(Array.isArray(parsed) ? parsed : []);
-    showToast(`Đã nạp thêm ${added} câu hỏi mới vào Thư Viện Đề!`);
+    showToast(currentLang === 'en' ? `Added ${added} new questions.` : `Đã nạp thêm ${added} câu hỏi mới.`);
   } catch (err) {
-    showToast('Không thể tạo câu hỏi mới lúc này: ' + err.message, true);
+    showToast(err.message, true);
   } finally {
-    if (btn) { btn.disabled = false; btn.textContent = '✨ Nạp Đệm Tạo Thêm Câu Mới'; }
+    if (btn) btn.disabled = false;
   }
 }
 
@@ -1482,8 +1486,8 @@ function renderPrivateLibraryUI() {
   if (ownerTag) ownerTag.textContent = currentLang === 'en' ? `Owner: ${ownerLabel}` : `Chủ sở hữu: ${ownerLabel}`;
   if (summaryEl) {
     summaryEl.textContent = currentLang === 'en'
-      ? `${questionLibraryItems.length} questions & ${privateLibraryDocs.length} PDF files available to shuffle and combine with new AI questions.`
-      : `Có ${questionLibraryItems.length} câu hỏi & ${privateLibraryDocs.length} file PDF sẵn sàng để xáo câu kết hợp tạo câu mới.`;
+      ? `${questionLibraryItems.length} questions & ${privateLibraryDocs.length} PDFs ready to shuffle and combine with new AI questions.`
+      : `${questionLibraryItems.length} câu hỏi & ${privateLibraryDocs.length} file PDF sẵn sàng để xáo câu kết hợp tạo câu mới.`;
   }
 
   if (!listEl) return;
@@ -1512,8 +1516,7 @@ function usePrivateLibraryDoc(idx) {
   if (!doc) return;
   uploadedPdfText = doc.text || '';
   const tag = document.getElementById('pdfStatusTag');
-  if (tag) { tag.style.display = 'block'; tag.textContent = `✓ Đang dùng PDF: ${doc.title}`; }
-  showToast(`Đã chọn tài liệu: ${doc.title}`);
+  if (tag) { tag.style.display = 'block'; tag.textContent = `✓ ${doc.title}`; }
 }
 
 function deletePrivateLibraryDoc(idx) {
@@ -1530,28 +1533,26 @@ function renderQuestionLibraryUI() {
   if (!listEl) return;
 
   if (!isCurrentUserAuthorizedOwner()) {
-    listEl.innerHTML = `<div style="color:var(--rose); font-size:0.88rem; font-weight:600;">🔒 Thư viện câu hỏi riêng chỉ mở cho chủ sở hữu.</div>`;
+    listEl.innerHTML = `<div style="color:var(--rose); font-size:0.88rem; font-weight:600;">🔒 ${currentLang === 'en' ? 'Owner only.' : 'Chỉ dành cho chủ sở hữu.'}</div>`;
     return;
   }
 
   listEl.innerHTML = questionLibraryItems.map((item, idx) => {
-    const qText = currentLang === 'en' && item.q_en ? item.q_en : item.q;
-    const opts = currentLang === 'en' && Array.isArray(item.opts_en) ? item.opts_en : item.opts;
-    const ansText = opts[item.ans] || opts[0];
+    const ansText = (item.opts && item.opts[item.ans]) || '';
     return `
       <div class="lib-item-row" style="align-items:flex-start;">
         <div style="flex:1;">
-          <div style="font-weight:700; font-size:0.9rem;">#${idx + 1}. ${escapeHtml(qText)}</div>
+          <div style="font-weight:700; font-size:0.9rem;">#${idx + 1}. ${escapeHtml(item.q)}</div>
           <div style="font-size:0.8rem; color:var(--accent-text); margin-top:0.25rem;">✓ ${escapeHtml(ansText)}</div>
         </div>
-        <button type="button" class="btn-secondary" style="padding:0.25rem 0.6rem; font-size:0.76rem; color:var(--rose);" onclick="deleteQuestionFromLibrary(${idx})">Xóa</button>
+        <button type="button" class="btn-secondary" style="padding:0.25rem 0.6rem; font-size:0.76rem; color:var(--rose);" onclick="deleteQuestionFromLibrary(${idx})">${currentLang === 'en' ? 'Delete' : 'Xóa'}</button>
       </div>
     `;
   }).join('');
 }
 
 /* =========================================================
-GAME (SHUFFLES LIBRARY + PREFETCHES NEW AI QUESTIONS + EN MODE)
+GAME (SHUFFLES LIBRARY + PREFETCHES NEW AI QUESTIONS)
 ========================================================= */
 let gameLevel = 1;
 let gameScore = 0;
@@ -1598,7 +1599,7 @@ function updateBentoStats() {
 
 function saveLocalProgress() {
   try {
-    localStorage.setItem('bioquest_progress_v2', JSON.stringify({
+    localStorage.setItem('bioquest_progress_v3', JSON.stringify({
       gameLevel, gameScore, gameStreak, gameHearts, remain5050, remainAdrenaline, playerGender, gameCycleCount
     }));
   } catch (e) {}
@@ -1607,7 +1608,7 @@ function saveLocalProgress() {
 
 function loadLocalProgress() {
   try {
-    const raw = JSON.parse(localStorage.getItem('bioquest_progress_v2') || 'null');
+    const raw = JSON.parse(localStorage.getItem('bioquest_progress_v3') || 'null');
     if (!raw) return;
     gameLevel = raw.gameLevel >= 1 ? raw.gameLevel : 1;
     gameScore = raw.gameScore || 0;
@@ -1624,16 +1625,16 @@ async function prefetchNewQuestionsToBufferAndLibrary(stage, count = 6) {
   if (isPrefetching) return;
   isPrefetching = true;
   try {
-    const prompt = `Tạo ${count} câu hỏi trắc nghiệm Sinh học THPT (GDPT 2018) mới về "${stage.topic}", kèm bản dịch tiếng Anh chuẩn xác.
-Trả về JSON mảng ${count} object: [{"q":"...","q_en":"...","opts":["...","...","...","..."],"opts_en":["...","...","...","..."],"ans":0,"exp":"...","exp_en":"..."}]`;
-    const raw = await callGeminiAPI([{ text: prompt }], false, 2400, true);
+    const langReq = currentLang === 'en' ? 'in English only' : 'bằng tiếng Việt chuẩn';
+    const prompt = `Tạo ${count} câu hỏi trắc nghiệm Sinh học THPT ${langReq} về "${stage.topic}".
+Trả về JSON mảng ${count} object: [{"q":"...","opts":["...","...","...","..."],"ans":0,"exp":"..."}]`;
+    const raw = await callGeminiAPI([{ text: prompt }], false, 2200, true);
     const parsed = parseRobustJson(raw);
     if (Array.isArray(parsed) && parsed.length) {
       questionQueue.push(...parsed);
       addQuestionsToLibrary(parsed);
     }
   } catch (e) {
-    // Fallback: reshuffle existing library questions if AI is offline
     if (questionLibraryItems.length) {
       questionQueue.push(...shuffleArray(questionLibraryItems));
     }
@@ -1649,24 +1650,19 @@ async function pickNextGameQuestion(stage) {
   if (questionQueue.length <= 3) {
     prefetchNewQuestionsToBufferAndLibrary(stage, 6);
   }
-  if (questionQueue.length > 0) {
-    return questionQueue.shift();
-  }
-  return DEFAULT_QUESTION_LIBRARY[gameLevel % DEFAULT_QUESTION_LIBRARY.length];
+  const rawQ = questionQueue.length > 0
+    ? questionQueue.shift()
+    : DEFAULT_QUESTION_LIBRARY[gameLevel % DEFAULT_QUESTION_LIBRARY.length];
+  return translateSingleMcq(rawQ, currentLang);
 }
 
 async function renderGameQuestionCard(qObj, keepTimer = false) {
-  let displayQ = qObj;
-  if (currentLang === 'en') {
-    displayQ = await translateMcqToEnglish(qObj);
-  }
-
-  document.getElementById('gameQuestion').textContent = `${currentLang === 'en' ? 'Q' : 'Câu'} ${gameLevel}: ${displayQ.q}`;
+  document.getElementById('gameQuestion').textContent = `${currentLang === 'en' ? 'Q' : 'Câu'} ${gameLevel}: ${qObj.q}`;
   const optBox = document.getElementById('gameOptions');
   optBox.innerHTML = '';
 
   const shuffledOpts = shuffleArray(
-    (displayQ.opts || []).map((text, idx) => ({ text, isCorrect: idx === displayQ.ans }))
+    (qObj.opts || []).map((text, idx) => ({ text, isCorrect: idx === qObj.ans }))
   );
 
   shuffledOpts.forEach((o, i) => {
@@ -1683,7 +1679,7 @@ async function renderGameQuestionCard(qObj, keepTimer = false) {
 
     btn.appendChild(keySpan);
     btn.appendChild(txtSpan);
-    btn.onclick = () => answerQuestion(btn, o.isCorrect, displayQ);
+    btn.onclick = () => answerQuestion(btn, o.isCorrect, qObj);
     optBox.appendChild(btn);
   });
 
@@ -1698,7 +1694,7 @@ async function renderGameQuestionCard(qObj, keepTimer = false) {
       timerEl.textContent = currentRemainingTime + 's';
       if (currentRemainingTime <= 0) {
         clearInterval(gameTimerInterval);
-        timeoutQuestion(displayQ);
+        timeoutQuestion(qObj);
       }
     }, 1000);
   }
@@ -1706,7 +1702,7 @@ async function renderGameQuestionCard(qObj, keepTimer = false) {
 
 async function nextQuestion() {
   if (gameHearts <= 0) {
-    if (confirm(currentLang === 'en' ? 'Out of hearts! Revive now?' : 'Hết tim! Bạn có muốn hồi sinh ngay không?')) {
+    if (confirm(currentLang === 'en' ? 'Out of hearts! Revive?' : 'Hết tim! Hồi sinh ngay?')) {
       gameHearts = 3;
       updateHud();
     } else return;
@@ -1742,17 +1738,16 @@ function answerQuestion(selectedBtn, isCorrect, qObj) {
     const gain = 10 + Math.floor(currentRemainingTime / 2);
     gameScore += gain;
     gameStreak++;
-    expEl.innerHTML = `<strong class="text-emerald">✓ ${currentLang === 'en' ? 'CORRECT!' : 'CHÍNH XÁC!'}</strong><br>${escapeHtml(qObj.exp || '')}`;
-    showToast(`${currentLang === 'en' ? 'Correct!' : 'Chính xác!'} +${gain}`);
+    expEl.innerHTML = `<strong class="text-emerald">✓ ${currentLang === 'en' ? 'CORRECT' : 'CHÍNH XÁC'}</strong><br>${escapeHtml(qObj.exp || '')}`;
+    showToast(`+${gain}`);
   } else {
     selectedBtn.classList.add('wrong');
     playSound('wrong');
     gameStreak = 0;
     gameHearts--;
     const correctText = (qObj.opts && qObj.opts[qObj.ans]) || '';
-    expEl.innerHTML = `<strong class="text-rose">✗ ${currentLang === 'en' ? 'INCORRECT!' : 'CHƯA ĐÚNG!'}</strong><br>${escapeHtml(qObj.exp || '')}`;
+    expEl.innerHTML = `<strong class="text-rose">✗ ${currentLang === 'en' ? 'INCORRECT' : 'CHƯA ĐÚNG'}</strong><br>${escapeHtml(qObj.exp || '')}`;
     recordWrongCard(qObj.q, correctText, qObj.exp || '');
-    showToast(currentLang === 'en' ? 'Saved to Mistake Flashcards.' : 'Đã lưu vào Thẻ sai.', true);
   }
 
   gameLevel++;
@@ -1762,7 +1757,7 @@ function answerQuestion(selectedBtn, isCorrect, qObj) {
   const btn = document.getElementById('gameActionBtn');
   btn.classList.remove('hidden');
   btn.textContent = gameLevel > 200
-    ? '🏆 200 CÂU HOÀN TẤT - MỞ BỘ MỚI'
+    ? (currentLang === 'en' ? '🏆 200 DONE - NEW SET' : '🏆 200 CÂU - MỞ BỘ MỚI')
     : (currentLang === 'en' ? 'Next Question ➔' : 'Câu Tiếp Theo ➔');
 }
 
@@ -1776,7 +1771,7 @@ function timeoutQuestion(qObj) {
   saveLocalProgress();
   const expEl = document.getElementById('gameExplain');
   expEl.style.display = 'block';
-  expEl.innerHTML = `<strong class="text-rose">⏰ ${currentLang === 'en' ? 'TIME UP!' : 'HẾT GIỜ!'}</strong><br>${escapeHtml(qObj.exp || '')}`;
+  expEl.innerHTML = `<strong class="text-rose">⏰ ${currentLang === 'en' ? 'TIME UP' : 'HẾT GIỜ'}</strong><br>${escapeHtml(qObj.exp || '')}`;
   const btn = document.getElementById('gameActionBtn');
   btn.classList.remove('hidden');
   btn.textContent = currentLang === 'en' ? 'Next Question ➔' : 'Câu Tiếp Theo ➔';
@@ -1801,7 +1796,7 @@ function useAdrenaline() {
 }
 
 function showCelebrationModal() {
-  document.getElementById('certScore').textContent = gameScore;
+  document.getElementById('certScore').textContent = String(gameScore);
   document.getElementById('celebrationModal').classList.add('open');
 }
 
@@ -1818,7 +1813,7 @@ async function startNewGamePlus() {
 }
 
 /* =========================================================
-PIXEL CANVAS & AUDIO
+CANVAS & SOUND
 ========================================================= */
 let audioCtx = null, soundEnabled = true;
 function playSound(type) {
@@ -1876,7 +1871,7 @@ function updateHud() {
 }
 
 /* =========================================================
-EXAMS (28-Q NATIONAL + MATRIX SHUFFLING LIBRARY + NEW AI Qs)
+EXAMS (28-Q & MATRIX + LIBRARY SHUFFLE + NEW AI Qs)
 ========================================================= */
 let currentExamSeed = 430;
 let activeExamMCQ = [];
@@ -1917,7 +1912,7 @@ function resetThptTimer() {
   thptTimerSeconds = 50 * 60;
   updateThptTimerDisplay();
   const btn = document.getElementById('btnStartThptTimer');
-  if (btn) btn.textContent = '▶️ Bắt đầu làm bài';
+  if (btn) btn.textContent = I18N[currentLang].btn_start_timer;
 }
 
 function toggleThptTimer() {
@@ -1926,10 +1921,10 @@ function toggleThptTimer() {
   if (isThptRunning) {
     clearInterval(thptTimerInterval);
     isThptRunning = false;
-    if (btn) btn.textContent = '▶️ Tiếp tục làm bài';
+    if (btn) btn.textContent = currentLang === 'en' ? '▶️ Resume' : '▶️ Tiếp tục';
   } else {
     isThptRunning = true;
-    if (btn) btn.textContent = '⏸️ Tạm dừng';
+    if (btn) btn.textContent = currentLang === 'en' ? '⏸️ Pause' : '⏸️ Tạm dừng';
     thptTimerInterval = setInterval(() => {
       thptTimerSeconds--;
       updateThptTimerDisplay();
@@ -1947,16 +1942,11 @@ function updateThptTimerDisplay() {
 
 async function generateNewExam() {
   currentExamSeed = Math.floor(Math.random() * 899) + 100;
-  let mcq = shuffleArray([...OFFICIAL_28_MCQ, ...questionLibraryItems.map((item, idx) => ({
-    id: 100 + idx,
-    q: currentLang === 'en' && item.q_en ? item.q_en : item.q,
-    opts: currentLang === 'en' && item.opts_en ? item.opts_en : item.opts,
-    ans: item.ans,
-    sol: currentLang === 'en' && item.exp_en ? item.exp_en : item.exp
-  }))]);
+  let mcq = shuffleArray([...OFFICIAL_28_MCQ, ...questionLibraryItems.map((item, idx) => ({ ...item, id: 100 + idx }))]);
+  const langReq = currentLang === 'en' ? 'in English only' : 'bằng tiếng Việt chuẩn';
 
   try {
-    const prompt = `Tạo đề thi Sinh học THPT gồm: mcq (6 câu mới {id,q,opts[4],ans,sol}), tf (2 câu {id,lead,items[{text,correct,sol}]}), short (2 câu {id,q,ans,sol}). Ngôn ngữ: ${currentLang === 'en' ? 'English' : 'Vietnamese'}. Trả về JSON.`;
+    const prompt = `Tạo đề thi Sinh học THPT ${langReq} gồm: mcq (6 câu {id,q,opts[4],ans,sol}), tf (2 câu {id,lead,items[{text,correct,sol}]}), short (2 câu {id,q,ans,sol}). Trả về JSON.`;
     const raw = await callGeminiAPI([{ text: prompt }], false, 3000, true);
     const parsed = parseRobustJson(raw);
     if (Array.isArray(parsed.mcq) && parsed.mcq.length) mcq = [...parsed.mcq, ...mcq];
@@ -1969,9 +1959,15 @@ async function generateNewExam() {
     activeExamShort = OFFICIAL_28_SHORT;
   }
 
+  if (currentLang === 'en') {
+    const conv = await translateExamItems(activeExamMCQ, activeExamTF, activeExamShort, 'en');
+    activeExamMCQ = conv.mcqList;
+    activeExamTF = conv.tfList;
+    activeExamShort = conv.shortList;
+  }
+
   renderExam();
   resetThptTimer();
-  showToast('Đã tạo đề mới!');
 }
 
 function renderExam() {
@@ -1980,10 +1976,10 @@ function renderExam() {
     activeExamTF = [...OFFICIAL_28_TF];
     activeExamShort = [...OFFICIAL_28_SHORT];
   }
-  document.getElementById('examCodeTag').textContent = `MÃ ĐỀ: 0${currentExamSeed}`;
+  document.getElementById('examCodeTag').textContent = `${currentLang === 'en' ? 'EXAM CODE' : 'MÃ ĐỀ'}: 0${currentExamSeed}`;
   const wrap = document.getElementById('examContainer');
 
-  let html = `<h3 class="text-emerald" style="margin:1rem 0 0.6rem; font-size:1.05rem;">${currentLang === 'en' ? 'PART I. Multiple Choice' : 'PHẦN I. Trắc nghiệm nhiều lựa chọn'}</h3>`;
+  let html = `<h3 class="text-emerald" style="margin:1rem 0 0.6rem; font-size:1.05rem;">${currentLang === 'en' ? 'PART I. Multiple Choice' : 'PHẦN I. Trắc nghiệm'}</h3>`;
   activeExamMCQ.forEach((q, i) => {
     const shuffled = shuffleArray((q.opts || []).map((t, idx) => ({ t, isCorrect: idx === q.ans })));
     const newAns = shuffled.findIndex(x => x.isCorrect);
@@ -2063,7 +2059,6 @@ function submitExam() {
   showToast(`🎯 ${score10} / 10.00 (${correctCount}/${totalItems})`);
 }
 
-/* Matrix Exam: combines shuffled questions from Question Library + generates new AI questions */
 let matrixBase64Images = [];
 let matrixTimerSeconds = 45 * 60;
 let matrixTimerInterval = null;
@@ -2080,11 +2075,11 @@ function renderMatrixGallery() {
     if (clearBtn) clearBtn.style.display = 'none';
     return;
   }
-  if (countTag) { countTag.style.display = 'block'; countTag.textContent = `✓ ${matrixBase64Images.length} ảnh`; }
+  if (countTag) { countTag.style.display = 'block'; countTag.textContent = `${matrixBase64Images.length}`; }
   if (clearBtn) clearBtn.style.display = 'inline-block';
   gallery.innerHTML = matrixBase64Images.map((item, idx) => `
     <div class="matrix-thumb-item">
-      <img src="${item.dataUrl}" alt="Matrix ${idx + 1}">
+      <img src="${item.dataUrl}" alt="Matrix">
       <span class="matrix-thumb-badge">#${idx + 1}</span>
       <button type="button" class="matrix-thumb-remove" onclick="removeMatrixImage(event, ${idx})">×</button>
     </div>
@@ -2120,11 +2115,7 @@ async function handleMatrixUpload(event) {
 
 async function handlePdfUpload(event) {
   const file = event.target.files[0];
-  if (!file) return;
-  if (!isCurrentUserAuthorizedOwner()) {
-    showToast('Chỉ chủ sở hữu mới được tải PDF vào thư viện riêng!', true);
-    return;
-  }
+  if (!file || !isCurrentUserAuthorizedOwner()) return;
   try {
     const buf = await file.arrayBuffer();
     const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
@@ -2139,9 +2130,9 @@ async function handlePdfUpload(event) {
     privateLibraryDocs.unshift({ title: file.name, pagesCount: maxP, text: uploadedPdfText });
     savePrivateLibrary();
     renderPrivateLibraryUI();
-    showToast(`Đã lưu ${file.name} vào Thư Viện Đề!`);
+    showToast(`✓ ${file.name}`);
   } catch (err) {
-    showToast('Lỗi đọc PDF: ' + err.message, true);
+    showToast(err.message, true);
   } finally {
     event.target.value = '';
   }
@@ -2152,10 +2143,10 @@ function toggleMatrixTimer() {
   if (isMatrixRunning) {
     clearInterval(matrixTimerInterval);
     isMatrixRunning = false;
-    if (btn) btn.textContent = '▶️ Tiếp tục';
+    if (btn) btn.textContent = currentLang === 'en' ? '▶️ Resume' : '▶️ Tiếp tục';
   } else {
     isMatrixRunning = true;
-    if (btn) btn.textContent = '⏸️ Tạm dừng';
+    if (btn) btn.textContent = currentLang === 'en' ? '⏸️ Pause' : '⏸️ Tạm dừng';
     matrixTimerInterval = setInterval(() => {
       matrixTimerSeconds--;
       const m = Math.floor(matrixTimerSeconds / 60);
@@ -2168,28 +2159,24 @@ function toggleMatrixTimer() {
 }
 
 async function generateExamFromMatrix() {
-  if (!isCurrentUserAuthorizedOwner()) {
-    showToast('Chỉ chủ sở hữu mới được tạo đề từ Thư Viện Đề riêng!', true);
-    return;
-  }
+  if (!isCurrentUserAuthorizedOwner()) return;
   const promptText = document.getElementById('matrixTextPrompt').value.trim();
   const useLib = document.getElementById('useLibraryInMatrix')?.checked !== false;
   const shuffledFromLib = useLib ? shuffleArray(questionLibraryItems).slice(0, 5) : [];
 
   const btn = document.getElementById('btnGenMatrix');
   btn.disabled = true;
-  btn.textContent = '⏳ Đang xáo câu thư viện & tạo câu hỏi mới...';
 
   const wrap = document.getElementById('matrixResultWrap');
   const box = document.getElementById('matrixExamContent');
   wrap.style.display = 'block';
-  box.innerHTML = '<p class="text-emerald">Đang biên soạn đề...</p>';
+  box.innerHTML = `<p class="text-emerald">${currentLang === 'en' ? 'Generating...' : 'Đang biên soạn...'}</p>`;
 
   let aiQuestions = [];
+  const langReq = currentLang === 'en' ? 'in English only' : 'bằng tiếng Việt chuẩn';
   try {
     const parts = [{
-      text: `Biên soạn 5 câu hỏi Sinh học THPT mới theo yêu cầu: "${promptText || 'Đề ôn tập Sinh học THPT'}" ${uploadedPdfText ? 'và tài liệu: ' + uploadedPdfText.slice(0, 2000) : ''}.
-Ngôn ngữ: ${currentLang === 'en' ? 'English' : 'Vietnamese'}.
+      text: `Biên soạn 5 câu hỏi Sinh học THPT ${langReq} theo yêu cầu: "${promptText || 'Biology'}" ${uploadedPdfText ? 'và tài liệu: ' + uploadedPdfText.slice(0, 2000) : ''}.
 Trả về JSON mảng 5 object: [{"q":"...","opts":["...","...","...","..."],"ans":0,"exp":"..."}]`
     }];
     matrixBase64Images.forEach(img => parts.push({ inline_data: { mime_type: 'image/jpeg', data: img.base64 } }));
@@ -2201,17 +2188,15 @@ Trả về JSON mảng 5 object: [{"q":"...","opts":["...","...","...","..."],"a
     }
   } catch (e) {}
 
+  const translatedLib = await Promise.all(shuffledFromLib.map(q => translateSingleMcq(q, currentLang)));
   const combined = shuffleArray([
-    ...shuffledFromLib.map(item => ({
-      q: currentLang === 'en' && item.q_en ? item.q_en : item.q,
-      opts: currentLang === 'en' && item.opts_en ? item.opts_en : item.opts,
-      ans: item.ans,
-      exp: currentLang === 'en' && item.exp_en ? item.exp_en : item.exp,
-      sourceTag: currentLang === 'en' ? 'Library (Shuffled)' : 'Thư viện (Xáo trộn)'
+    ...translatedLib.map(item => ({
+      ...item,
+      sourceTag: currentLang === 'en' ? 'Library' : 'Thư viện'
     })),
     ...aiQuestions.map(item => ({
       ...item,
-      sourceTag: currentLang === 'en' ? 'New AI Question' : 'Câu mới (Nạp đệm)'
+      sourceTag: currentLang === 'en' ? 'New' : 'Câu mới'
     }))
   ]);
 
@@ -2219,7 +2204,7 @@ Trả về JSON mảng 5 object: [{"q":"...","opts":["...","...","...","..."],"a
   document.getElementById('btnStartMatrixTimer').style.display = 'inline-block';
 
   box.innerHTML = `
-    <h3 class="text-amber" style="margin-bottom:1rem;">📑 ${currentLang === 'en' ? 'Generated Exam (Library Shuffle + New Questions)' : 'Đề Kiểm Tra (Xáo Câu Thư Viện + Câu Mới)'}</h3>
+    <h3 class="text-amber" style="margin-bottom:1rem;">📑 ${currentLang === 'en' ? 'Generated Exam' : 'Đề Kiểm Tra'}</h3>
     ${combined.map((q, idx) => `
       <div class="glass question-item">
         <h4>${currentLang === 'en' ? 'Q' : 'Câu'} ${idx + 1} <span style="font-size:0.75rem; color:var(--cyan);">[${escapeHtml(q.sourceTag)}]</span>: ${escapeHtml(q.q)}</h4>
@@ -2235,7 +2220,6 @@ Trả về JSON mảng 5 object: [{"q":"...","opts":["...","...","...","..."],"a
   `;
 
   btn.disabled = false;
-  btn.textContent = '🚀 Xáo Câu Thư Viện + Nạp Đệm Tạo Câu Mới & Soạn Đề';
 }
 
 function gradeCombinedMatrixExam(total) {
@@ -2297,7 +2281,7 @@ function initLab(mode) {
       <div><label>P₁</label><select id="p1" onchange="runCross()"><option value="IAIA">IAIA</option><option value="IAIO">IAIO</option><option value="IBIB">IBIB</option><option value="IBIO">IBIO</option><option value="IAIB" selected>IAIB</option><option value="IOIO">IOIO</option></select></div>
       <div><label>P₂</label><select id="p2" onchange="runCross()"><option value="IAIA">IAIA</option><option value="IAIO">IAIO</option><option value="IBIB">IBIB</option><option value="IBIO">IBIO</option><option value="IAIB">IAIB</option><option value="IOIO" selected>IOIO</option></select></div>`;
   } else {
-    desc.textContent = currentLang === 'en' ? 'Monohybrid cross: A (dominant) vs a (recessive).' : 'Lai một cặp tính trạng: A trội hoàn toàn so với a.';
+    desc.textContent = currentLang === 'en' ? 'Monohybrid cross: A dominant over a.' : 'Lai một tính trạng: A trội hoàn toàn so với a.';
     controls.innerHTML = `
       <div><label>P₁</label><select id="p1" onchange="runCross()"><option value="AA">AA</option><option value="Aa" selected>Aa</option><option value="aa">aa</option></select></div>
       <div><label>P₂</label><select id="p2" onchange="runCross()"><option value="AA">AA</option><option value="Aa">Aa</option><option value="aa" selected>aa</option></select></div>`;
@@ -2320,17 +2304,18 @@ function runCross() {
 }
 
 const WIKI_ITEMS = {
-  dna: "DNA (Deoxyribonucleic acid): Double-stranded polynucleotide following base-pairing rules (A–T, G–C).",
-  rna: "RNA (Ribonucleic acid): Single-stranded nucleic acid (mRNA, tRNA, rRNA) involved in gene expression.",
-  codon: "Codon: Three-nucleotide sequence on mRNA encoding an amino acid or stop signal."
+  dna: { vi: "DNA: Phân tử mang thông tin di truyền, cấu trúc xoắn kép theo NTBS.", en: "DNA: Genetic molecule with a double-helix structure following base-pairing rules." },
+  rna: { vi: "RNA: Phân tử mạch đơn tham gia phiên mã và dịch mã.", en: "RNA: Single-stranded molecule involved in transcription and translation." },
+  codon: { vi: "Codon: Bộ ba nucleotide trên mRNA mã hóa amino acid hoặc kết thúc.", en: "Codon: Three-nucleotide sequence on mRNA encoding an amino acid or stop signal." }
 };
+
 function searchWiki() {
   const q = document.getElementById('wikiSearch').value.trim().toLowerCase();
   const box = document.getElementById('wikiResults');
   if (!q) { box.innerHTML = ''; return; }
   box.innerHTML = Object.entries(WIKI_ITEMS)
-    .filter(([k, v]) => k.includes(q) || v.toLowerCase().includes(q))
-    .map(([k, v]) => `<div class="glass" style="padding:0.8rem; margin-bottom:0.5rem;"><strong>${escapeHtml(k.toUpperCase())}</strong>: ${escapeHtml(v)}</div>`).join('');
+    .filter(([k, v]) => k.includes(q) || v.vi.toLowerCase().includes(q) || v.en.toLowerCase().includes(q))
+    .map(([k, v]) => `<div class="glass" style="padding:0.8rem; margin-bottom:0.5rem;"><strong>${escapeHtml(k.toUpperCase())}</strong>: ${escapeHtml(currentLang === 'en' ? v.en : v.vi)}</div>`).join('');
 }
 
 let chatHistory = [], pendingChatImageBase64 = null, pendingChatImageDataUrl = null;
@@ -2388,7 +2373,7 @@ async function sendChat() {
   const msgs = document.getElementById('chatMessages');
   const uDiv = document.createElement('div'); uDiv.className = 'msg user';
   if (dUrl) { const im = document.createElement('img'); im.src = dUrl; im.className = 'chat-sent-img'; uDiv.appendChild(im); }
-  const td = document.createElement('div'); td.textContent = txt || (currentLang === 'en' ? 'Solve this exercise.' : 'Giải bài tập trong ảnh.'); uDiv.appendChild(td);
+  const td = document.createElement('div'); td.textContent = txt || (currentLang === 'en' ? 'Solve this.' : 'Giải bài này.'); uDiv.appendChild(td);
   msgs.appendChild(uDiv); inp.value = ''; clearChatImage();
   const bDiv = document.createElement('div'); bDiv.className = 'msg bot'; bDiv.textContent = '...'; msgs.appendChild(bDiv);
   const parts = [{ text: td.textContent }];
@@ -2409,7 +2394,7 @@ document.getElementById('apiKeyBtn').addEventListener('click', () => {
 function closeApiKeyModal() { document.getElementById('apiKeyModal').classList.remove('open'); }
 function saveApiKey() {
   const v = document.getElementById('apiKeyInput').value.trim();
-  if (v) { GEMINI_API_KEY = v; localStorage.setItem('bioquest_gemini_key', v); closeApiKeyModal(); showToast('Saved!'); }
+  if (v) { GEMINI_API_KEY = v; localStorage.setItem('bioquest_gemini_key', v); closeApiKeyModal(); }
 }
 
 function switchTab(tabId) {
@@ -2436,11 +2421,11 @@ if (auth) {
   });
 }
 
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
   loadLocalProgress();
   loadLibraries();
   applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'light');
-  applyLanguage(localStorage.getItem(LANG_STORAGE_KEY) || 'vi');
+  await applyLanguage(localStorage.getItem(LANG_STORAGE_KEY) || 'vi');
   renderExam();
   resetThptTimer();
   renderFlashcards();
