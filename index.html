@@ -366,9 +366,17 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
   background: var(--surface-alt); font-size: 0.88rem; line-height: 1.6;
 }
 .exam-row-card.expanded .exam-row-body { display: block; }
+.exam-images-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.75rem; margin-bottom: 0.65rem;
+}
 .exam-detail-img {
-  max-width: 100%; max-height: 420px; border-radius: 10px;
-  border: 1px solid var(--border-accent); display: block; margin-bottom: 0.65rem;
+  width: 100%; max-height: 460px; object-fit: contain; border-radius: 10px;
+  border: 1px solid var(--border-accent); display: block; background: var(--surface);
+}
+.exam-pdf-frame {
+  width: 100%; height: 480px; border: 1px solid var(--border-accent);
+  border-radius: 10px; background: #fff; margin-bottom: 0.65rem;
 }
 
 .search-box {
@@ -486,7 +494,7 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
         <div class="bento-grid">
           <div class="glass bento-hero">
             <h1 data-i18n="hero_title">🧬 BioQuest 2026</h1>
-            <p data-i18n="hero_desc">Nền tảng học tập Sinh học THPT (GDPT 2018) chuyển đổi giao diện và câu hỏi theo 1 ngôn ngữ VI/EN, có Thư Viện Đề hiển thị tên đề gọn gàng (bấm vào dòng để xem đề), người khác có thể xem đề nhưng chỉ chủ sở hữu mới thêm, cập nhật và xóa; AI tự lấy dữ liệu từ đây cho Game và Đề Tự Tạo.</p>
+            <p data-i18n="hero_desc">Nền tảng học tập Sinh học THPT (GDPT 2018) chuyển đổi giao diện và câu hỏi theo 1 ngôn ngữ VI/EN, hiển thị tên đề gọn gàng (bấm vào dòng để xem đề), người khác xem được đề nhưng chỉ chủ sở hữu mới thêm, đổi tên, cập nhật và xóa; AI tự lấy dữ liệu cho Game và Đề Tự Tạo.</p>
             <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
               <button class="btn-primary" onclick="switchTab('game')" data-i18n="cta_game">🎮 Vào Path of Medicine</button>
               <button class="btn-secondary" onclick="switchTab('library')" data-i18n="cta_library">📚 Mở Thư Viện Đề</button>
@@ -512,12 +520,12 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
           <div class="glass bento-card" onclick="switchTab('game')">
             <div class="icon">🕹️</div>
             <h3 data-i18n="card_game_t">Path of Medicine</h3>
-            <p data-i18n="card_game_d">AI tự lấy dữ liệu từ các đề/ảnh trong Thư Viện Đề để sinh câu hỏi mới; 200 câu mở bộ mới.</p>
+            <p data-i18n="card_game_d">AI tự lấy dữ liệu từ các đề trong Thư Viện Đề để sinh câu hỏi mới; 200 câu mở bộ mới.</p>
           </div>
           <div class="glass bento-card" onclick="switchTab('library')">
             <div class="icon">📚</div>
             <h3 data-i18n="card_lib_t">Thư Viện Đề</h3>
-            <p data-i18n="card_lib_d">Bấm vào tên đề để xem nội dung; người khác xem được đề nhưng chỉ chủ sở hữu mới thêm, cập nhật và xóa.</p>
+            <p data-i18n="card_lib_d">Bấm vào tên đề để xem đúng định dạng; người khác xem được nhưng chỉ chủ sở hữu mới thêm, đổi tên, cập nhật và xóa.</p>
           </div>
           <div class="glass bento-card" onclick="switchTab('exam')">
             <div class="icon">📝</div>
@@ -599,7 +607,7 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.2rem;">
               <div>
                 <h3 class="text-emerald" style="margin-bottom:0.3rem;" data-i18n="matrix_title">📝 Đề Tự Tạo Từ Thư Viện Đề & Ma Trận</h3>
-                <p style="color:var(--text-muted); font-size:0.88rem;" data-i18n="matrix_sub">45 phút • AI tự lấy dữ liệu từ file/ảnh trong Thư Viện Đề + ảnh tải thêm để tạo đề</p>
+                <p style="color:var(--text-muted); font-size:0.88rem;" data-i18n="matrix_sub">45 phút • AI tự lấy dữ liệu từ các đề trong Thư Viện Đề + ảnh tải thêm để tạo đề</p>
               </div>
               <div style="display:flex; align-items:center; gap:0.7rem; flex-wrap:wrap;">
                 <div class="exam-timer-box matrix-timer" id="matrixTimerBox" style="display:none;">
@@ -635,7 +643,7 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
 
             <div style="margin-bottom:1.2rem;">
               <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:0.4rem; font-weight:600;" data-i18n="matrix_prompt_label">Yêu cầu / chuyên đề / số lượng câu:</label>
-              <textarea id="matrixTextPrompt" rows="3" class="search-box" style="border-radius:12px;" data-i18n-ph="matrix_prompt_ph" placeholder="Ví dụ: Tạo đề kiểm tra 10 câu Sinh học bám sát tài liệu/ảnh trong Thư Viện Đề..."></textarea>
+              <textarea id="matrixTextPrompt" rows="3" class="search-box" style="border-radius:12px;" data-i18n-ph="matrix_prompt_ph" placeholder="Ví dụ: Tạo đề kiểm tra 10 câu Sinh học bám sát các đề trong Thư Viện Đề..."></textarea>
             </div>
 
             <button class="btn-primary" id="btnGenMatrix" style="width:100%; padding:0.85rem; font-size:0.98rem;" onclick="generateExamFromMatrix()" data-i18n="btn_gen_matrix">🚀 Tạo Đề Từ Dữ Liệu Thư Viện & Ma Trận</button>
@@ -661,9 +669,9 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
             </div>
           </div>
 
-          <input type="file" id="libFileInput" accept="application/pdf,.txt,.md" style="display:none;" onchange="handleLibFileUpload(event)">
+          <input type="file" id="libFileInput" accept="application/pdf,.txt,.md,.doc,.docx" style="display:none;" onchange="handleLibFileUpload(event)">
           <input type="file" id="libImageInput" accept="image/*" multiple style="display:none;" onchange="handleLibImageUpload(event)">
-          <input type="file" id="libReplaceInput" accept="application/pdf,.txt,.md,image/*" style="display:none;" onchange="handleReplaceAsset(event)">
+          <input type="file" id="libReplaceInput" accept="application/pdf,.txt,.md,.doc,.docx,image/*" multiple style="display:none;" onchange="handleReplaceAsset(event)">
 
           <div class="private-lib-box" style="margin-top:0;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.35rem;">
@@ -724,7 +732,7 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
 <script>
 const LANG_STORAGE_KEY = 'bioquest_lang_single_v1';
 const THEME_STORAGE_KEY = 'bioquest_theme_mode_v1';
-const PRIVATE_ASSETS_KEY = 'bioquest_private_assets_v1';
+const PRIVATE_ASSETS_KEY = 'bioquest_private_assets_v2';
 const TRANSLATION_CACHE_KEY = 'bioquest_single_lang_cache_v1';
 
 const OWNER_EMAIL = "phamdinhmaiphuong011001@gmail.com";
@@ -744,7 +752,7 @@ const I18N = {
     nav_library: "Thư Viện Đề",
     btn_apikey: "Gemini API Key",
     hero_title: "🧬 BioQuest 2026",
-    hero_desc: "Nền tảng học tập Sinh học THPT (GDPT 2018) chuyển đổi giao diện và câu hỏi theo 1 ngôn ngữ VI/EN, hiển thị tên đề gọn gàng (bấm vào dòng để xem đề), người khác xem được đề nhưng chỉ chủ sở hữu mới thêm, cập nhật và xóa; AI tự lấy dữ liệu cho Game và Đề Tự Tạo.",
+    hero_desc: "Nền tảng học tập Sinh học THPT (GDPT 2018) chuyển đổi giao diện và câu hỏi theo 1 ngôn ngữ VI/EN, hiển thị tên đề gọn gàng (bấm vào dòng để xem đề), người khác xem được đề nhưng chỉ chủ sở hữu mới thêm, đổi tên, cập nhật và xóa; AI tự lấy dữ liệu cho Game và Đề Tự Tạo.",
     cta_game: "🎮 Vào Path of Medicine",
     cta_library: "📚 Mở Thư Viện Đề",
     cta_exam: "📝 Tạo Đề Từ Tài Liệu",
@@ -754,7 +762,7 @@ const I18N = {
     card_game_t: "Path of Medicine",
     card_game_d: "AI tự lấy dữ liệu từ các đề trong Thư Viện Đề để sinh câu hỏi mới; 200 câu mở bộ mới.",
     card_lib_t: "Thư Viện Đề",
-    card_lib_d: "Bấm vào tên đề để xem đề; người khác xem được nhưng chỉ chủ sở hữu mới thêm, cập nhật và xóa.",
+    card_lib_d: "Bấm vào tên đề để xem đúng định dạng; người khác xem được nhưng chỉ chủ sở hữu mới thêm, đổi tên, cập nhật và xóa.",
     card_exam_t: "Đề Thi & Ma Trận",
     card_exam_d: "Đề chuẩn 28 câu (50 phút) và Đề Tự Tạo tham khảo trực tiếp dữ liệu từ Thư Viện Đề.",
     char_label: "Nhân vật:",
@@ -797,7 +805,7 @@ const I18N = {
     nav_library: "Exam Library",
     btn_apikey: "Gemini API Key",
     hero_title: "🧬 BioQuest 2026",
-    hero_desc: "High School Biology platform switching UI and questions to one language (VI/EN), showing exam titles cleanly (click a row to view the exam); others can view exams while only the owner can add, update, and delete; AI pulls data for Game and Custom Exams.",
+    hero_desc: "High School Biology platform switching UI and questions to one language (VI/EN), showing exam titles cleanly (click a row to view); others can view while only the owner can add, rename, update, and delete; AI pulls data for Game and Custom Exams.",
     cta_game: "🎮 Play Path of Medicine",
     cta_library: "📚 Open Exam Library",
     cta_exam: "📝 Build Custom Exam",
@@ -807,7 +815,7 @@ const I18N = {
     card_game_t: "Path of Medicine",
     card_game_d: "AI pulls data from uploaded exams in Exam Library to generate fresh questions.",
     card_lib_t: "Exam Library",
-    card_lib_d: "Click an exam title to view it; others can view while only the owner can add, update, and delete.",
+    card_lib_d: "Click an exam title to view in original format; others can view while only the owner can add, rename, update, and delete.",
     card_exam_t: "Exams & Custom Builder",
     card_exam_d: "28-question exam (50 min) and Custom Exams referencing Exam Library data.",
     char_label: "Character:",
@@ -1121,9 +1129,10 @@ function parseRobustJson(rawText) {
 }
 
 /* =========================================================
-OWNER LOCK (phamdinhmaiphuong011001@gmail.com) + COLLAPSIBLE EXAMS
+OWNER LOCK (phamdinhmaiphuong011001@gmail.com) + RENAME + MULTI-IMAGE + FORMAT PRESERVATION
 ========================================================= */
-let privateAssets = []; // { id, type: 'file'|'image', title, dataUrl?, extractedText }
+// Asset schema: { id, type: 'file'|'image', title, images?: string[], fileDataUrl?: string, mimeType?: string, extractedText: string }
+let privateAssets = [];
 
 function isOwner() {
   if (!currentUser || !currentUser.email) return false;
@@ -1153,7 +1162,12 @@ function syncOwnerVisibilityUI() {
 function loadPrivateAssets() {
   try {
     const raw = JSON.parse(localStorage.getItem(PRIVATE_ASSETS_KEY) || '[]');
-    privateAssets = Array.isArray(raw) ? raw : [];
+    privateAssets = Array.isArray(raw) ? raw.map(item => {
+      if (item.type === 'image' && !Array.isArray(item.images)) {
+        return { ...item, images: item.dataUrl ? [item.dataUrl] : [] };
+      }
+      return item;
+    }) : [];
   } catch (e) { privateAssets = []; }
   rebuildUploadedContext();
   updateBentoStats();
@@ -1162,8 +1176,8 @@ function loadPrivateAssets() {
 function savePrivateAssets() {
   try {
     const trimmed = privateAssets.slice(0, 30).map((item, idx) => {
-      if (item.type === 'image' && idx >= 10) {
-        const { dataUrl, ...rest } = item;
+      if (idx >= 8) {
+        const { images, fileDataUrl, ...rest } = item;
         return rest;
       }
       return item;
@@ -1180,6 +1194,15 @@ function rebuildUploadedContext() {
     .map(a => `[${a.title}]\n${a.extractedText || ''}`)
     .join('\n\n')
     .slice(0, 14000);
+}
+
+function readFileAsDataUrl(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = ev => res(ev.target.result);
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
 }
 
 async function extractFileContent(file) {
@@ -1223,10 +1246,13 @@ async function handleLibFileUpload(event) {
   showToast(currentLang === 'en' ? `Uploading ${file.name}...` : `Đang tải ${file.name}...`);
   try {
     const cleanText = await extractFileContent(file);
+    const fileDataUrl = file.size < 2500000 ? await readFileAsDataUrl(file) : '';
     privateAssets.unshift({
       id: 'file_' + Date.now(),
       type: 'file',
       title: file.name,
+      fileDataUrl,
+      mimeType: file.type || 'application/octet-stream',
       extractedText: cleanText
     });
     savePrivateAssets();
@@ -1249,78 +1275,121 @@ async function handleLibImageUpload(event) {
   const files = Array.from(event.target.files || []);
   if (!files.length) return;
 
+  const groupTitle = files.length === 1
+    ? files[0].name
+    : `${files[0].name.replace(/\.[^.]+$/, '')} (${files.length} ${currentLang === 'en' ? 'images' : 'ảnh'})`;
+
+  const images = [];
+  const texts = [];
+
   for (const file of files) {
-    showToast(currentLang === 'en' ? `Uploading ${file.name}...` : `Đang tải ${file.name}...`);
+    showToast(currentLang === 'en' ? `Processing ${file.name}...` : `Đang xử lý ${file.name}...`);
     try {
-      const dataUrl = await new Promise((res, rej) => {
-        const r = new FileReader();
-        r.onload = ev => res(ev.target.result);
-        r.onerror = rej;
-        r.readAsDataURL(file);
-      });
+      const dataUrl = await readFileAsDataUrl(file);
       const base64 = String(dataUrl).split(',')[1];
       const extractedText = await extractImageContent(file, base64);
-
-      privateAssets.unshift({
-        id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-        type: 'image',
-        title: file.name,
-        dataUrl,
-        extractedText
-      });
-      savePrivateAssets();
-      rebuildUploadedContext();
-      renderPrivateLibraryUI();
-      showToast(currentLang === 'en' ? `Added ${file.name}` : `Đã thêm ${file.name}`);
+      images.push(dataUrl);
+      texts.push(extractedText);
     } catch (err) {
       showToast(err.message, true);
     }
   }
+
+  if (images.length) {
+    privateAssets.unshift({
+      id: 'img_' + Date.now(),
+      type: 'image',
+      title: groupTitle,
+      images,
+      extractedText: texts.join('\n---\n').slice(0, 9000)
+    });
+    savePrivateAssets();
+    rebuildUploadedContext();
+    renderPrivateLibraryUI();
+    showToast(currentLang === 'en' ? `Added ${images.length} image(s)` : `Đã thêm ${images.length} ảnh`);
+  }
   event.target.value = '';
+}
+
+function renamePrivateAsset(e, idx) {
+  e.stopPropagation();
+  if (!isOwner()) {
+    showToast(currentLang === 'en' ? 'Only the owner can rename exams.' : 'Chỉ chủ sở hữu mới có thể đổi tên đề.', true);
+    return;
+  }
+  const asset = privateAssets[idx];
+  if (!asset) return;
+  const newTitle = prompt(currentLang === 'en' ? 'Enter new exam name:' : 'Nhập tên mới cho đề:', asset.title);
+  if (newTitle && newTitle.trim()) {
+    asset.title = newTitle.trim();
+    savePrivateAssets();
+    rebuildUploadedContext();
+    renderPrivateLibraryUI();
+    showToast(currentLang === 'en' ? 'Renamed' : 'Đã đổi tên');
+  }
 }
 
 function triggerReplaceAsset(e, idx) {
   e.stopPropagation();
   if (!isOwner()) return;
   replacingAssetIndex = idx;
-  document.getElementById('libReplaceInput').click();
+  const input = document.getElementById('libReplaceInput');
+  const target = privateAssets[idx];
+  if (input) {
+    input.accept = target?.type === 'image'
+      ? 'image/*'
+      : 'application/pdf,.txt,.md,.doc,.docx';
+    input.click();
+  }
 }
 
 async function handleReplaceAsset(event) {
-  const file = event.target.files[0];
+  const files = Array.from(event.target.files || []);
   const idx = replacingAssetIndex;
   replacingAssetIndex = null;
   event.target.value = '';
-  if (!isOwner() || idx === null || !privateAssets[idx] || !file) return;
+  if (!isOwner() || idx === null || !privateAssets[idx] || !files.length) return;
 
-  showToast(currentLang === 'en' ? `Updating ${file.name}...` : `Đang cập nhật ${file.name}...`);
-  try {
-    const isImg = file.type.startsWith('image/');
-    if (isImg) {
-      const dataUrl = await new Promise((res, rej) => {
-        const r = new FileReader();
-        r.onload = ev => res(ev.target.result);
-        r.onerror = rej;
-        r.readAsDataURL(file);
-      });
+  const currentItem = privateAssets[idx];
+  const allImages = files.every(f => f.type.startsWith('image/'));
+
+  if (allImages) {
+    const newImages = [];
+    const newTexts = [];
+    for (const file of files) {
+      showToast(currentLang === 'en' ? `Updating ${file.name}...` : `Đang cập nhật ${file.name}...`);
+      const dataUrl = await readFileAsDataUrl(file);
       const base64 = String(dataUrl).split(',')[1];
       const extractedText = await extractImageContent(file, base64);
-      privateAssets[idx] = {
-        ...privateAssets[idx],
-        type: 'image',
-        title: file.name,
-        dataUrl,
-        extractedText
-      };
-    } else {
-      const cleanText = await extractFileContent(file);
-      privateAssets[idx] = {
-        id: privateAssets[idx].id,
-        type: 'file',
-        title: file.name,
-        extractedText: cleanText
-      };
+      newImages.push(dataUrl);
+      newTexts.push(extractedText);
     }
+    privateAssets[idx] = {
+      ...currentItem,
+      type: 'image',
+      images: newImages,
+      extractedText: newTexts.join('\n---\n').slice(0, 9000)
+    };
+    savePrivateAssets();
+    rebuildUploadedContext();
+    renderPrivateLibraryUI();
+    showToast(currentLang === 'en' ? `Updated ${newImages.length} image(s)` : `Đã cập nhật ${newImages.length} ảnh`);
+    return;
+  }
+
+  const file = files[0];
+  showToast(currentLang === 'en' ? `Updating ${file.name}...` : `Đang cập nhật ${file.name}...`);
+  try {
+    const cleanText = await extractFileContent(file);
+    const fileDataUrl = file.size < 2500000 ? await readFileAsDataUrl(file) : '';
+    privateAssets[idx] = {
+      id: currentItem.id,
+      type: 'file',
+      title: currentItem.title || file.name,
+      fileDataUrl,
+      mimeType: file.type || 'application/octet-stream',
+      extractedText: cleanText
+    };
     savePrivateAssets();
     rebuildUploadedContext();
     renderPrivateLibraryUI();
@@ -1357,8 +1426,8 @@ function renderPrivateLibraryUI() {
 
   if (summaryEl) {
     summaryEl.textContent = currentLang === 'en'
-      ? `${fileCount} files & ${imgCount} images available for AI to reference in Game and Custom Exams.`
-      : `${fileCount} file đề/tài liệu & ${imgCount} ảnh đề sẵn sàng để AI tự lấy dữ liệu cho Game và Đề Tự Tạo.`;
+      ? `${fileCount} files & ${imgCount} image sets available for AI to reference in Game and Custom Exams.`
+      : `${fileCount} file đề/tài liệu & ${imgCount} mục ảnh đề sẵn sàng để AI tự lấy dữ liệu cho Game và Đề Tự Tạo.`;
   }
 
   if (!listEl) return;
@@ -1369,16 +1438,30 @@ function renderPrivateLibraryUI() {
 
   listEl.innerHTML = privateAssets.map((asset, idx) => {
     const icon = asset.type === 'image' ? '🖼️' : '📄';
-    const imgHtml = asset.type === 'image' && asset.dataUrl
-      ? `<img src="${asset.dataUrl}" class="exam-detail-img" alt="${escapeHtml(asset.title)}">`
-      : '';
-    const textHtml = asset.extractedText
-      ? `<div style="white-space:pre-wrap; color:var(--text-main);">${escapeHtml(asset.extractedText)}</div>`
-      : `<div style="color:var(--text-soft);">${currentLang === 'en' ? 'No text content.' : 'Không có nội dung văn bản.'}</div>`;
+    let bodyContent = '';
+
+    if (asset.type === 'image') {
+      const imgs = Array.isArray(asset.images) ? asset.images : (asset.dataUrl ? [asset.dataUrl] : []);
+      bodyContent = imgs.length
+        ? `<div class="exam-images-grid">${imgs.map((src, i) => `<img src="${src}" class="exam-detail-img" alt="${escapeHtml(asset.title)} - ${i + 1}">`).join('')}</div>`
+        : `<div style="color:var(--text-soft);">${currentLang === 'en' ? 'Image preview unavailable.' : 'Không còn bản xem trước ảnh.'}</div>`;
+    } else {
+      const isPdf = asset.mimeType === 'application/pdf' || asset.title.toLowerCase().endsWith('.pdf');
+      const pdfEmbed = (isPdf && asset.fileDataUrl)
+        ? `<iframe src="${asset.fileDataUrl}" class="exam-pdf-frame" title="${escapeHtml(asset.title)}"></iframe>`
+        : '';
+      const textPart = asset.extractedText
+        ? `<div style="white-space:pre-wrap; color:var(--text-main);">${escapeHtml(asset.extractedText)}</div>`
+        : '';
+      bodyContent = (pdfEmbed || textPart)
+        ? `${pdfEmbed}${textPart}`
+        : `<div style="color:var(--text-soft);">${currentLang === 'en' ? 'No file preview content.' : 'Không có nội dung hiển thị của file.'}</div>`;
+    }
 
     const ownerActions = owner
       ? `
-        <div style="display:flex; gap:0.4rem; flex-shrink:0;">
+        <div style="display:flex; gap:0.4rem; flex-shrink:0; flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" style="padding:0.24rem 0.65rem; font-size:0.76rem;" onclick="renamePrivateAsset(event, ${idx})">${currentLang === 'en' ? 'Rename' : 'Đổi tên'}</button>
           <button type="button" class="btn-secondary" style="padding:0.24rem 0.65rem; font-size:0.76rem;" onclick="triggerReplaceAsset(event, ${idx})">${currentLang === 'en' ? 'Update' : 'Cập nhật'}</button>
           <button type="button" class="btn-secondary" style="padding:0.24rem 0.65rem; font-size:0.76rem; color:var(--rose);" onclick="deletePrivateAsset(event, ${idx})">${currentLang === 'en' ? 'Delete' : 'Xóa'}</button>
         </div>
@@ -1395,8 +1478,7 @@ function renderPrivateLibraryUI() {
           ${ownerActions}
         </div>
         <div class="exam-row-body">
-          ${imgHtml}
-          ${textHtml}
+          ${bodyContent}
         </div>
       </div>
     `;
@@ -1947,12 +2029,7 @@ function clearAllMatrixImages(e) {
 async function handleMatrixUpload(event) {
   const files = Array.from(event.target.files || []);
   for (const f of files) {
-    const dataUrl = await new Promise((res, rej) => {
-      const r = new FileReader();
-      r.onload = ev => res(ev.target.result);
-      r.onerror = rej;
-      r.readAsDataURL(f);
-    });
+    const dataUrl = await readFileAsDataUrl(f);
     matrixBase64Images.push({ dataUrl, base64: String(dataUrl).split(',')[1], mimeType: f.type || 'image/jpeg' });
   }
   renderMatrixGallery();
