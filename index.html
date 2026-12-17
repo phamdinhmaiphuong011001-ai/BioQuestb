@@ -366,17 +366,21 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
   background: var(--surface-alt); font-size: 0.88rem; line-height: 1.6;
 }
 .exam-row-card.expanded .exam-row-body { display: block; }
-.exam-images-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 0.75rem; margin-bottom: 0.65rem;
+.exam-raw-images {
+  display: flex; flex-direction: column; gap: 0.85rem;
 }
-.exam-detail-img {
-  width: 100%; max-height: 460px; object-fit: contain; border-radius: 10px;
-  border: 1px solid var(--border-accent); display: block; background: var(--surface);
+.exam-raw-img {
+  max-width: 100%; width: auto; height: auto; border-radius: 8px;
+  border: 1px solid var(--border-accent); display: block;
 }
-.exam-pdf-frame {
-  width: 100%; height: 480px; border: 1px solid var(--border-accent);
-  border-radius: 10px; background: #fff; margin-bottom: 0.65rem;
+.exam-raw-file-frame {
+  width: 100%; height: 620px; border: 1px solid var(--border-accent);
+  border-radius: 8px; background: #fff;
+}
+.raw-open-link {
+  display: inline-block; margin-bottom: 0.65rem; padding: 0.35rem 0.8rem;
+  border-radius: 8px; background: var(--surface); border: 1px solid var(--border);
+  color: var(--accent-text); font-weight: 700; font-size: 0.82rem; text-decoration: none;
 }
 
 .search-box {
@@ -494,7 +498,7 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
         <div class="bento-grid">
           <div class="glass bento-hero">
             <h1 data-i18n="hero_title">🧬 BioQuest 2026</h1>
-            <p data-i18n="hero_desc">Nền tảng học tập Sinh học THPT (GDPT 2018) chuyển đổi giao diện và câu hỏi theo 1 ngôn ngữ VI/EN, hiển thị tên đề gọn gàng (bấm vào dòng để xem đề), người khác xem được đề nhưng chỉ chủ sở hữu mới thêm, đổi tên, cập nhật và xóa; AI tự lấy dữ liệu cho Game và Đề Tự Tạo.</p>
+            <p data-i18n="hero_desc">Nền tảng học tập Sinh học THPT (GDPT 2018) chuyển đổi giao diện và câu hỏi theo 1 ngôn ngữ VI/EN, bấm vào tên đề sẽ mở đúng file gốc hoặc ảnh gốc; người khác xem được đề nhưng chỉ chủ sở hữu mới thêm, đổi tên, cập nhật và xóa; AI tự lấy dữ liệu cho Game và Đề Tự Tạo.</p>
             <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
               <button class="btn-primary" onclick="switchTab('game')" data-i18n="cta_game">🎮 Vào Path of Medicine</button>
               <button class="btn-secondary" onclick="switchTab('library')" data-i18n="cta_library">📚 Mở Thư Viện Đề</button>
@@ -525,7 +529,7 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
           <div class="glass bento-card" onclick="switchTab('library')">
             <div class="icon">📚</div>
             <h3 data-i18n="card_lib_t">Thư Viện Đề</h3>
-            <p data-i18n="card_lib_d">Bấm vào tên đề để xem đúng định dạng; người khác xem được nhưng chỉ chủ sở hữu mới thêm, đổi tên, cập nhật và xóa.</p>
+            <p data-i18n="card_lib_d">Bấm vào tên đề để mở file gốc / ảnh gốc; người khác xem được nhưng chỉ chủ sở hữu mới thêm, đổi tên, cập nhật và xóa.</p>
           </div>
           <div class="glass bento-card" onclick="switchTab('exam')">
             <div class="icon">📝</div>
@@ -732,7 +736,7 @@ h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; }
 <script>
 const LANG_STORAGE_KEY = 'bioquest_lang_single_v1';
 const THEME_STORAGE_KEY = 'bioquest_theme_mode_v1';
-const PRIVATE_ASSETS_KEY = 'bioquest_private_assets_v2';
+const PRIVATE_ASSETS_KEY = 'bioquest_private_assets_v3';
 const TRANSLATION_CACHE_KEY = 'bioquest_single_lang_cache_v1';
 
 const OWNER_EMAIL = "phamdinhmaiphuong011001@gmail.com";
@@ -743,6 +747,7 @@ let auth = null;
 let db = null;
 let uploadedContextText = "";
 let replacingAssetIndex = null;
+const rawObjectUrls = new Map();
 
 const I18N = {
   vi: {
@@ -752,7 +757,7 @@ const I18N = {
     nav_library: "Thư Viện Đề",
     btn_apikey: "Gemini API Key",
     hero_title: "🧬 BioQuest 2026",
-    hero_desc: "Nền tảng học tập Sinh học THPT (GDPT 2018) chuyển đổi giao diện và câu hỏi theo 1 ngôn ngữ VI/EN, hiển thị tên đề gọn gàng (bấm vào dòng để xem đề), người khác xem được đề nhưng chỉ chủ sở hữu mới thêm, đổi tên, cập nhật và xóa; AI tự lấy dữ liệu cho Game và Đề Tự Tạo.",
+    hero_desc: "Nền tảng học tập Sinh học THPT (GDPT 2018) chuyển đổi giao diện và câu hỏi theo 1 ngôn ngữ VI/EN, bấm vào tên đề sẽ mở đúng file gốc hoặc ảnh gốc; người khác xem được đề nhưng chỉ chủ sở hữu mới thêm, đổi tên, cập nhật và xóa; AI tự lấy dữ liệu cho Game và Đề Tự Tạo.",
     cta_game: "🎮 Vào Path of Medicine",
     cta_library: "📚 Mở Thư Viện Đề",
     cta_exam: "📝 Tạo Đề Từ Tài Liệu",
@@ -762,7 +767,7 @@ const I18N = {
     card_game_t: "Path of Medicine",
     card_game_d: "AI tự lấy dữ liệu từ các đề trong Thư Viện Đề để sinh câu hỏi mới; 200 câu mở bộ mới.",
     card_lib_t: "Thư Viện Đề",
-    card_lib_d: "Bấm vào tên đề để xem đúng định dạng; người khác xem được nhưng chỉ chủ sở hữu mới thêm, đổi tên, cập nhật và xóa.",
+    card_lib_d: "Bấm vào tên đề để mở file gốc / ảnh gốc; người khác xem được nhưng chỉ chủ sở hữu mới thêm, đổi tên, cập nhật và xóa.",
     card_exam_t: "Đề Thi & Ma Trận",
     card_exam_d: "Đề chuẩn 28 câu (50 phút) và Đề Tự Tạo tham khảo trực tiếp dữ liệu từ Thư Viện Đề.",
     char_label: "Nhân vật:",
@@ -805,7 +810,7 @@ const I18N = {
     nav_library: "Exam Library",
     btn_apikey: "Gemini API Key",
     hero_title: "🧬 BioQuest 2026",
-    hero_desc: "High School Biology platform switching UI and questions to one language (VI/EN), showing exam titles cleanly (click a row to view); others can view while only the owner can add, rename, update, and delete; AI pulls data for Game and Custom Exams.",
+    hero_desc: "High School Biology platform switching UI and questions to one language (VI/EN), clicking an exam opens the original file or original images; others can view while only the owner can add, rename, update, and delete; AI pulls data for Game and Custom Exams.",
     cta_game: "🎮 Play Path of Medicine",
     cta_library: "📚 Open Exam Library",
     cta_exam: "📝 Build Custom Exam",
@@ -815,7 +820,7 @@ const I18N = {
     card_game_t: "Path of Medicine",
     card_game_d: "AI pulls data from uploaded exams in Exam Library to generate fresh questions.",
     card_lib_t: "Exam Library",
-    card_lib_d: "Click an exam title to view in original format; others can view while only the owner can add, rename, update, and delete.",
+    card_lib_d: "Click an exam title to open original file/images; others can view while only the owner can add, rename, update, and delete.",
     card_exam_t: "Exams & Custom Builder",
     card_exam_d: "28-question exam (50 min) and Custom Exams referencing Exam Library data.",
     char_label: "Character:",
@@ -1129,7 +1134,7 @@ function parseRobustJson(rawText) {
 }
 
 /* =========================================================
-OWNER LOCK (phamdinhmaiphuong011001@gmail.com) + RENAME + MULTI-IMAGE + FORMAT PRESERVATION
+OWNER LOCK (phamdinhmaiphuong011001@gmail.com) + ORIGINAL FILE & IMAGE VIEWER
 ========================================================= */
 // Asset schema: { id, type: 'file'|'image', title, images?: string[], fileDataUrl?: string, mimeType?: string, extractedText: string }
 let privateAssets = [];
@@ -1155,7 +1160,7 @@ function syncOwnerVisibilityUI() {
   if (hint) {
     hint.textContent = owner
       ? (currentLang === 'en' ? `Owner: ${OWNER_EMAIL}` : `Chủ sở hữu: ${OWNER_EMAIL}`)
-      : (currentLang === 'en' ? 'Click any exam title to view' : 'Bấm vào tên đề để xem nội dung');
+      : (currentLang === 'en' ? 'Click any exam title to open original file/image' : 'Bấm vào tên đề để mở file gốc / ảnh gốc');
   }
 }
 
@@ -1175,16 +1180,9 @@ function loadPrivateAssets() {
 
 function savePrivateAssets() {
   try {
-    const trimmed = privateAssets.slice(0, 30).map((item, idx) => {
-      if (idx >= 8) {
-        const { images, fileDataUrl, ...rest } = item;
-        return rest;
-      }
-      return item;
-    });
-    localStorage.setItem(PRIVATE_ASSETS_KEY, JSON.stringify(trimmed));
+    localStorage.setItem(PRIVATE_ASSETS_KEY, JSON.stringify(privateAssets.slice(0, 20)));
   } catch (e) {
-    showToast(currentLang === 'en' ? 'Saved extracted exam content for AI.' : 'Đã lưu nội dung đề để AI tham khảo.', true);
+    showToast(currentLang === 'en' ? 'Storage full for raw originals; AI context kept.' : 'Bộ nhớ trình duyệt đầy file gốc; vẫn giữ nội dung cho AI.', true);
   }
   updateBentoStats();
 }
@@ -1203,6 +1201,24 @@ function readFileAsDataUrl(file) {
     r.onerror = rej;
     r.readAsDataURL(file);
   });
+}
+
+function getOrCreateOriginalFileUrl(asset) {
+  if (!asset || !asset.fileDataUrl) return '';
+  if (rawObjectUrls.has(asset.id)) return rawObjectUrls.get(asset.id);
+  try {
+    const parts = asset.fileDataUrl.split(',');
+    const mime = asset.mimeType || (parts[0].match(/:(.*?);/)?.[1]) || 'application/octet-stream';
+    const bin = atob(parts[1] || '');
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const blob = new Blob([bytes], { type: mime });
+    const url = URL.createObjectURL(blob);
+    rawObjectUrls.set(asset.id, url);
+    return url;
+  } catch (e) {
+    return asset.fileDataUrl;
+  }
 }
 
 async function extractFileContent(file) {
@@ -1246,9 +1262,10 @@ async function handleLibFileUpload(event) {
   showToast(currentLang === 'en' ? `Uploading ${file.name}...` : `Đang tải ${file.name}...`);
   try {
     const cleanText = await extractFileContent(file);
-    const fileDataUrl = file.size < 2500000 ? await readFileAsDataUrl(file) : '';
+    const fileDataUrl = await readFileAsDataUrl(file);
+    const id = 'file_' + Date.now();
     privateAssets.unshift({
-      id: 'file_' + Date.now(),
+      id,
       type: 'file',
       title: file.name,
       fileDataUrl,
@@ -1306,7 +1323,7 @@ async function handleLibImageUpload(event) {
     savePrivateAssets();
     rebuildUploadedContext();
     renderPrivateLibraryUI();
-    showToast(currentLang === 'en' ? `Added ${images.length} image(s)` : `Đã thêm ${images.length} ảnh`);
+    showToast(currentLang === 'en' ? `Added ${images.length} original image(s)` : `Đã thêm ${images.length} ảnh gốc`);
   }
   event.target.value = '';
 }
@@ -1373,7 +1390,7 @@ async function handleReplaceAsset(event) {
     savePrivateAssets();
     rebuildUploadedContext();
     renderPrivateLibraryUI();
-    showToast(currentLang === 'en' ? `Updated ${newImages.length} image(s)` : `Đã cập nhật ${newImages.length} ảnh`);
+    showToast(currentLang === 'en' ? `Updated ${newImages.length} original image(s)` : `Đã cập nhật ${newImages.length} ảnh gốc`);
     return;
   }
 
@@ -1381,7 +1398,8 @@ async function handleReplaceAsset(event) {
   showToast(currentLang === 'en' ? `Updating ${file.name}...` : `Đang cập nhật ${file.name}...`);
   try {
     const cleanText = await extractFileContent(file);
-    const fileDataUrl = file.size < 2500000 ? await readFileAsDataUrl(file) : '';
+    const fileDataUrl = await readFileAsDataUrl(file);
+    rawObjectUrls.delete(currentItem.id);
     privateAssets[idx] = {
       id: currentItem.id,
       type: 'file',
@@ -1393,7 +1411,7 @@ async function handleReplaceAsset(event) {
     savePrivateAssets();
     rebuildUploadedContext();
     renderPrivateLibraryUI();
-    showToast(currentLang === 'en' ? `Updated ${file.name}` : `Đã cập nhật ${file.name}`);
+    showToast(currentLang === 'en' ? `Updated original file ${file.name}` : `Đã cập nhật file gốc ${file.name}`);
   } catch (err) {
     showToast(err.message, true);
   }
@@ -1405,6 +1423,8 @@ function deletePrivateAsset(e, idx) {
     showToast(currentLang === 'en' ? 'Only the owner can delete items.' : 'Chỉ chủ sở hữu mới có thể xóa.', true);
     return;
   }
+  const removed = privateAssets[idx];
+  if (removed?.id && rawObjectUrls.has(removed.id)) rawObjectUrls.delete(removed.id);
   privateAssets.splice(idx, 1);
   savePrivateAssets();
   rebuildUploadedContext();
@@ -1426,8 +1446,8 @@ function renderPrivateLibraryUI() {
 
   if (summaryEl) {
     summaryEl.textContent = currentLang === 'en'
-      ? `${fileCount} files & ${imgCount} image sets available for AI to reference in Game and Custom Exams.`
-      : `${fileCount} file đề/tài liệu & ${imgCount} mục ảnh đề sẵn sàng để AI tự lấy dữ liệu cho Game và Đề Tự Tạo.`;
+      ? `${fileCount} original files & ${imgCount} original image sets ready for AI in Game and Custom Exams.`
+      : `${fileCount} file gốc & ${imgCount} bộ ảnh gốc sẵn sàng để AI tự lấy dữ liệu cho Game và Đề Tự Tạo.`;
   }
 
   if (!listEl) return;
@@ -1443,19 +1463,23 @@ function renderPrivateLibraryUI() {
     if (asset.type === 'image') {
       const imgs = Array.isArray(asset.images) ? asset.images : (asset.dataUrl ? [asset.dataUrl] : []);
       bodyContent = imgs.length
-        ? `<div class="exam-images-grid">${imgs.map((src, i) => `<img src="${src}" class="exam-detail-img" alt="${escapeHtml(asset.title)} - ${i + 1}">`).join('')}</div>`
-        : `<div style="color:var(--text-soft);">${currentLang === 'en' ? 'Image preview unavailable.' : 'Không còn bản xem trước ảnh.'}</div>`;
+        ? `<div class="exam-raw-images">${imgs.map((src, i) => `
+            <div>
+              <a href="${src}" target="_blank" rel="noopener" class="raw-open-link">${currentLang === 'en' ? `Open Original Image #${i + 1}` : `Mở ảnh gốc #${i + 1}`} ↗</a>
+              <img src="${src}" class="exam-raw-img" alt="${escapeHtml(asset.title)} - ${i + 1}">
+            </div>
+          `).join('')}</div>`
+        : `<div style="color:var(--text-soft);">${currentLang === 'en' ? 'Original image not stored in cache.' : 'Ảnh gốc chưa được lưu trong bộ nhớ.'}</div>`;
     } else {
-      const isPdf = asset.mimeType === 'application/pdf' || asset.title.toLowerCase().endsWith('.pdf');
-      const pdfEmbed = (isPdf && asset.fileDataUrl)
-        ? `<iframe src="${asset.fileDataUrl}" class="exam-pdf-frame" title="${escapeHtml(asset.title)}"></iframe>`
-        : '';
-      const textPart = asset.extractedText
-        ? `<div style="white-space:pre-wrap; color:var(--text-main);">${escapeHtml(asset.extractedText)}</div>`
-        : '';
-      bodyContent = (pdfEmbed || textPart)
-        ? `${pdfEmbed}${textPart}`
-        : `<div style="color:var(--text-soft);">${currentLang === 'en' ? 'No file preview content.' : 'Không có nội dung hiển thị của file.'}</div>`;
+      const fileUrl = getOrCreateOriginalFileUrl(asset);
+      if (fileUrl) {
+        bodyContent = `
+          <a href="${fileUrl}" target="_blank" rel="noopener" download="${escapeHtml(asset.title)}" class="raw-open-link">${currentLang === 'en' ? 'Open / Download Original File' : 'Mở / Tải file gốc'} (${escapeHtml(asset.title)}) ↗</a>
+          <iframe src="${fileUrl}" class="exam-raw-file-frame" title="${escapeHtml(asset.title)}"></iframe>
+        `;
+      } else {
+        bodyContent = `<div style="color:var(--text-soft);">${currentLang === 'en' ? 'Original file binary not stored in cache.' : 'File gốc chưa được lưu trong bộ nhớ.'}</div>`;
+      }
     }
 
     const ownerActions = owner
