@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BioQuest 2026</title>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <style>
     :root {
       --surface: #ffffff;
@@ -44,111 +48,47 @@
     }
 
     #toastContainer {
-      position: fixed;
-      top: 1rem;
-      right: 1rem;
-      z-index: 10000;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
+      position: fixed; top: 1rem; right: 1rem; z-index: 10000;
+      display: flex; flex-direction: column; gap: 0.5rem;
     }
     .toast-msg {
-      background: var(--surface);
-      border: 1px solid var(--emerald);
-      color: var(--text-main);
-      padding: 0.65rem 1rem;
-      border-radius: 10px;
-      box-shadow: var(--shadow-float);
-      display: flex;
-      gap: 0.5rem;
-      font-size: 0.88rem;
-      font-weight: 600;
+      background: var(--surface); border: 1px solid var(--emerald); color: var(--text-main);
+      padding: 0.65rem 1rem; border-radius: 10px; box-shadow: var(--shadow-float);
+      display: flex; gap: 0.5rem; font-size: 0.88rem; font-weight: 600;
     }
     .toast-msg.error { border-color: var(--rose); }
 
-    .glass {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-    }
-
+    .glass { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
     .app-shell { display: flex; min-height: 100vh; }
     .sidebar {
-      width: 250px;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      height: 100vh;
+      width: 250px; background: var(--surface); border-right: 1px solid var(--border);
+      padding: 1rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: sticky; top: 0; height: 100vh;
     }
     .sidebar.collapsed { width: 76px; }
-    .sidebar.collapsed .brand-text,
-    .sidebar.collapsed .nav-label,
-    .sidebar.collapsed .sidebar-footer-label,
-    .sidebar.collapsed .owner-badge-box { display: none; }
+    .sidebar.collapsed .brand-text, .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .sidebar-footer-label, .sidebar.collapsed .owner-badge-box { display: none; }
 
     .sidebar-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
     .logo { display: flex; align-items: center; gap: 0.45rem; font-weight: 800; font-size: 1.05rem; }
     .badge { font-size: 0.7rem; padding: 2px 6px; border-radius: 999px; background: rgba(16, 185, 129, 0.16); color: var(--accent-text); }
     .collapse-btn, .sidebar-util-btn, .auth-btn, .nav-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text-main);
-      border-radius: 10px;
-      cursor: pointer;
-      font-family: inherit;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-main);
+      border-radius: 10px; cursor: pointer; font-family: inherit;
     }
     .collapse-btn { padding: 0.35rem 0.6rem; }
     .nav-list { display: flex; flex-direction: column; gap: 0.4rem; }
-    .nav-btn {
-      width: 100%;
-      padding: 0.7rem 0.85rem;
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      font-weight: 600;
-      text-align: left;
-    }
-    .nav-btn.active {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: var(--emerald);
-      color: var(--accent-text);
-    }
+    .nav-btn { width: 100%; padding: 0.7rem 0.85rem; display: flex; align-items: center; gap: 0.65rem; font-weight: 600; text-align: left; }
+    .nav-btn.active { background: rgba(16, 185, 129, 0.15); border-color: var(--emerald); color: var(--accent-text); }
 
     .sidebar-bottom { display: flex; flex-direction: column; gap: 0.45rem; }
-    .sidebar-util-btn, .auth-btn {
-      width: 100%;
-      padding: 0.58rem 0.75rem;
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      font-size: 0.86rem;
-      font-weight: 600;
-    }
+    .sidebar-util-btn, .auth-btn { width: 100%; padding: 0.58rem 0.75rem; display: flex; align-items: center; gap: 0.55rem; font-size: 0.86rem; font-weight: 600; }
     .auth-btn { background: linear-gradient(135deg, #059669, #0284c7); color: #fff; border: none; }
-    .owner-badge-box {
-      font-size: 0.74rem;
-      padding: 0.45rem 0.6rem;
-      border-radius: 8px;
-      background: rgba(2, 132, 199, 0.12);
-      color: var(--cyan);
-      word-break: break-all;
-    }
+    .owner-badge-box { font-size: 0.74rem; padding: 0.45rem 0.6rem; border-radius: 8px; background: rgba(2, 132, 199, 0.12); color: var(--cyan); word-break: break-all; }
 
     .mobile-topbar {
-      display: none;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0.7rem 1rem;
-      justify-content: space-between;
-      align-items: center;
+      display: none; position: sticky; top: 0; z-index: 50; background: var(--surface);
+      border-bottom: 1px solid var(--border); padding: 0.7rem 1rem; justify-content: space-between; align-items: center;
     }
 
     .main-wrap { flex: 1; min-width: 0; }
@@ -157,13 +97,8 @@
     .tab-content.active { display: block; }
 
     .btn-primary, .btn-secondary {
-      padding: 0.58rem 1rem;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 0.88rem;
-      border: 1px solid var(--border);
+      padding: 0.58rem 1rem; border-radius: 10px; font-weight: 700; cursor: pointer;
+      font-family: inherit; font-size: 0.88rem; border: 1px solid var(--border);
     }
     .btn-primary { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; border: none; }
     .btn-secondary { background: var(--surface-alt); color: var(--text-main); }
@@ -179,12 +114,12 @@
     .bento-card .icon { font-size: 1.5rem; margin-bottom: 0.45rem; }
     .bento-card p { color: var(--text-muted); font-size: 0.88rem; margin-top: 0.35rem; line-height: 1.5; }
 
-    .game-viewport { max-width: 680px; margin: 0 auto; border-radius: 18px; overflow: hidden; border: 2px solid var(--border-accent); background: var(--surface); position: relative; }
+    .game-viewport { max-width: 720px; margin: 0 auto; border-radius: 18px; overflow: hidden; border: 2px solid var(--border-accent); background: var(--surface); position: relative; }
     .pixel-hud { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.8rem 1rem; background: var(--surface-alt); border-bottom: 1px solid var(--border); }
     .hud-stats { display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap; }
     .hud-tag { padding: 0.25rem 0.65rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 0.82rem; font-weight: 700; }
     .lifelines-overlay { position: absolute; right: 0.85rem; top: 4.5rem; display: flex; flex-direction: column; gap: 0.45rem; z-index: 5; }
-    .life-badge { padding: 0.4rem 0.6rem; border-radius: 10px; border: 1px solid var(--border-accent); background: var(--surface); color: var(--text-main); font-size: 0.74rem; font-weight: 800; cursor: pointer; text-align: center; }
+    .life-badge { padding: 0.42rem 0.65rem; border-radius: 10px; border: 1px solid var(--border-accent); background: rgba(15, 23, 42, 0.86); color: #f8fafc; font-size: 0.74rem; font-weight: 800; cursor: pointer; text-align: center; }
     .life-badge:disabled { opacity: 0.35; cursor: not-allowed; }
     #pixelStageCanvas { width: 100%; height: 390px; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
     .game-quiz-panel { background: var(--surface); border-top: 3px solid var(--emerald-bright); padding: 1.15rem; }
@@ -280,14 +215,9 @@
     <aside class="sidebar" id="sidebar">
       <div>
         <div class="sidebar-top">
-          <div class="logo">
-            <span>🧬</span>
-            <span class="brand-text">BioQuest</span>
-            <span class="badge brand-text">2026</span>
-          </div>
+          <div class="logo"><span>🧬</span><span class="brand-text">BioQuest</span><span class="badge brand-text">2026</span></div>
           <button class="collapse-btn" id="sidebarCollapseBtn" onclick="toggleSidebarCollapse()" title="Collapse">⟨</button>
         </div>
-
         <nav class="nav-list">
           <button class="nav-btn active" data-tab="home"><span>🏠</span><span class="nav-label" data-i18n="nav_home">Trang Chủ</span></button>
           <button class="nav-btn" data-tab="game"><span>🎮</span><span class="nav-label" data-i18n="nav_game">Path of Medicine</span></button>
@@ -312,41 +242,27 @@
           <div class="bento-grid">
             <div class="glass bento-hero">
               <h1 data-i18n="hero_title">🧬 BioQuest 2026</h1>
-              <p data-i18n="hero_desc">Nền tảng học tập Sinh học THPT (GDPT 2018) chuyển đổi giao diện và câu hỏi theo 1 ngôn ngữ VI/EN, phân loại thư viện đề theo Lớp 10, Lớp 11, Lớp 12 và Đề thi THPT Quốc gia; bấm vào tên đề sẽ mở đúng file gốc hoặc bộ ảnh gốc.</p>
+              <p data-i18n="hero_desc">Nền tảng học tập Sinh học THPT (GDPT 2018) chuyển đổi 1 ngôn ngữ VI/EN, thư viện đề chia Đề lớp 10, 11, 12 và Đề thi THPT Quốc gia, mở đúng file/ảnh gốc.</p>
               <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
                 <button class="btn-primary" onclick="switchTab('game')" data-i18n="cta_game">🎮 Vào Path of Medicine</button>
                 <button class="btn-secondary" onclick="switchTab('library')" data-i18n="cta_library">📚 Mở Thư Viện Đề</button>
                 <button class="btn-secondary" onclick="switchTab('exam'); switchExamSub('matrix')" data-i18n="cta_exam">📝 Tạo Đề Từ Tài Liệu</button>
               </div>
             </div>
-
             <div class="glass bento-stats">
               <div class="stat-pill"><span data-i18n="stat_level">Cấp độ hiện tại</span><strong id="bentoLevel">Lv. 1</strong></div>
               <div class="stat-pill"><span data-i18n="stat_score">Điểm tích lũy</span><strong id="bentoScore">0</strong></div>
               <div class="stat-pill"><span data-i18n="stat_assets_count">Số đề trong thư viện</span><strong id="bentoAssetCount">0</strong></div>
             </div>
-
-            <div class="glass bento-card" onclick="switchTab('game')">
-              <div class="icon">🕹️</div>
-              <h3 data-i18n="card_game_t">Path of Medicine</h3>
-              <p data-i18n="card_game_d">AI tự lấy dữ liệu từ các file đề trong Thư Viện Đề để sinh câu hỏi mới; 200 câu mở bộ mới.</p>
-            </div>
-            <div class="glass bento-card" onclick="switchTab('library')">
-              <div class="icon">📚</div>
-              <h3 data-i18n="card_lib_t">Thư Viện Đề</h3>
-              <p data-i18n="card_lib_d">Chia theo Đề lớp 10, Đề lớp 11, Đề lớp 12 và Đề thi THPT Quốc gia; gộp nhiều ảnh gốc thành 1 đề.</p>
-            </div>
-            <div class="glass bento-card" onclick="switchTab('exam')">
-              <div class="icon">📝</div>
-              <h3 data-i18n="card_exam_t">Đề Thi & Ma Trận</h3>
-              <p data-i18n="card_exam_d">Đề chuẩn 28 câu (50 phút) và Đề Tự Tạo tham khảo trực tiếp dữ liệu từ Thư Viện Đề.</p>
-            </div>
+            <div class="glass bento-card" onclick="switchTab('game')"><div class="icon">🕹️</div><h3 data-i18n="card_game_t">Path of Medicine</h3><p data-i18n="card_game_d">Có ngân hàng câu hỏi sẵn để vào ca trực ngay, AI tự bổ sung ngầm từ Thư Viện Đề.</p></div>
+            <div class="glass bento-card" onclick="switchTab('library')"><div class="icon">📚</div><h3 data-i18n="card_lib_t">Thư Viện Đề</h3><p data-i18n="card_lib_d">Đề lớp 10, 11, 12 và THPT Quốc gia; gộp nhiều ảnh gốc thành 1 đề, không OCR.</p></div>
+            <div class="glass bento-card" onclick="switchTab('exam')"><div class="icon">📝</div><h3 data-i18n="card_exam_t">Đề Thi & Ma Trận</h3><p data-i18n="card_exam_d">Đề chuẩn 28 câu (50 phút) và Đề Tự Tạo tham khảo trực tiếp dữ liệu Thư Viện Đề.</p></div>
           </div>
         </section>
 
         <!-- GAME -->
         <section id="game" class="tab-content">
-          <div class="glass" style="max-width:680px; margin:0 auto 0.85rem; padding:0.65rem 1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <div class="glass" style="max-width:720px; margin:0 auto 0.85rem; padding:0.65rem 1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
             <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
               <span style="font-size:0.85rem; color:var(--text-muted); font-weight:600;" data-i18n="char_label">Nhân vật:</span>
               <button class="exam-subbtn active" id="btnCharGirl" onclick="setGender('female')">👧 <span data-i18n="char_female">Nữ Bác Sĩ</span></button>
@@ -414,7 +330,7 @@
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.2rem;">
                 <div>
                   <h3 class="text-emerald" style="margin-bottom:0.3rem;" data-i18n="matrix_title">📝 Đề Tự Tạo Từ Thư Viện Đề & Ma Trận</h3>
-                  <p style="color:var(--text-muted); font-size:0.88rem;" data-i18n="matrix_sub">45 phút • AI tự lấy dữ liệu từ các file đề trong Thư Viện Đề + ảnh tải thêm để tạo đề</p>
+                  <p style="color:var(--text-muted); font-size:0.88rem;" data-i18n="matrix_sub">45 phút • AI tự lấy dữ liệu từ các file đề trong Thư Viện Đề + ảnh tải thêm</p>
                 </div>
                 <div style="display:flex; align-items:center; gap:0.7rem; flex-wrap:wrap;">
                   <div class="exam-timer-box matrix-timer" id="matrixTimerBox" style="display:none;"><span>⏱️</span> <span id="matrixTimerDisplay">45:00</span></div>
@@ -518,7 +434,7 @@
         <button onclick="toggleChat()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;">×</button>
       </div>
       <div class="chat-messages" id="chatMessages">
-        <div class="msg bot" id="chatWelcomeMsg">Chào bạn! Tôi là Dr. Coda 🐦. Hãy đặt câu hỏi hoặc dán ảnh bài tập (Ctrl + V).</div>
+        <div class="msg bot" id="chatWelcomeMsg">Chào bạn! Tôi là Dr. Coda 🐦. Hãy đặt câu hỏi về Sinh học.</div>
       </div>
       <div class="chat-input-wrap">
         <input class="chat-input" id="chatInput" data-i18n-ph="ph_chat" placeholder="Nhập câu hỏi..." onkeydown="if(event.key==='Enter')sendChat()" />
@@ -540,6 +456,22 @@
     </div>
   </div>
 
+  <!-- AUTH FALLBACK MODAL (khi popup bị chặn hoặc domain chưa cấu hình) -->
+  <div class="modal-overlay" id="authModal">
+    <div class="glass" style="max-width:420px; width:100%; padding:1.5rem;">
+      <h3 class="text-emerald" style="margin-bottom:0.4rem;">👤 Đăng nhập / Chế độ chủ sở hữu</h3>
+      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:0.9rem; line-height:1.45;">
+        Nếu Google popup bị chặn trên trình duyệt hoặc GitHub Pages chưa bật domain, bạn có thể thử Google Popup hoặc nhập email chủ sở hữu để mở khóa quản lý thư viện trên máy này.
+      </p>
+      <input type="email" id="localEmailInput" class="search-box" placeholder="phamdinhmaiphuong011001@gmail.com" style="margin-bottom:0.8rem;" />
+      <div style="display:flex; gap:0.5rem; justify-content:flex-end; flex-wrap:wrap;">
+        <button class="btn-secondary" onclick="closeAuthModal()">Đóng</button>
+        <button class="btn-secondary" onclick="signInWithGooglePopup()">Google Popup</button>
+        <button class="btn-primary" onclick="signInLocalEmail()">Xác nhận email</button>
+      </div>
+    </div>
+  </div>
+
   <!-- CELEBRATION MODAL -->
   <div class="modal-overlay" id="celebrationModal">
     <div class="glass cert-card">
@@ -554,7 +486,7 @@
     const LANG_STORAGE_KEY = 'bioquest_lang_single_v1';
     const THEME_STORAGE_KEY = 'bioquest_theme_mode_v1';
     const PRIVATE_ASSETS_KEY = 'bioquest_private_assets_v4';
-    const TRANSLATION_CACHE_KEY = 'bioquest_single_lang_cache_v1';
+    const LOCAL_AUTH_KEY = 'bioquest_local_user_v1';
     const OWNER_EMAIL = 'phamdinhmaiphuong011001@gmail.com';
 
     const CATEGORY_LABELS = {
@@ -569,17 +501,17 @@
         nav_home: 'Trang Chủ', nav_game: 'Path of Medicine', nav_exam: 'Ôn Thi & Ma Trận', nav_library: 'Thư Viện Đề',
         btn_apikey: 'Gemini API Key',
         hero_title: '🧬 BioQuest 2026',
-        hero_desc: 'Nền tảng học tập Sinh học THPT (GDPT 2018) chuyển đổi giao diện và câu hỏi theo 1 ngôn ngữ VI/EN, phân loại thư viện đề theo Đề lớp 10, Đề lớp 11, Đề lớp 12 và Đề thi THPT Quốc gia; bấm vào tên đề sẽ mở đúng file gốc hoặc bộ ảnh gốc.',
+        hero_desc: 'Nền tảng học tập Sinh học THPT (GDPT 2018) chuyển đổi 1 ngôn ngữ VI/EN, thư viện đề chia Đề lớp 10, 11, 12 và Đề thi THPT Quốc gia, mở đúng file/ảnh gốc.',
         cta_game: '🎮 Vào Path of Medicine', cta_library: '📚 Mở Thư Viện Đề', cta_exam: '📝 Tạo Đề Từ Tài Liệu',
         stat_level: 'Cấp độ hiện tại', stat_score: 'Điểm tích lũy', stat_assets_count: 'Số đề trong thư viện',
-        card_game_t: 'Path of Medicine', card_game_d: 'AI tự lấy dữ liệu từ các file đề trong Thư Viện Đề để sinh câu hỏi mới; 200 câu mở bộ mới.',
-        card_lib_t: 'Thư Viện Đề', card_lib_d: 'Chia theo Đề lớp 10, Đề lớp 11, Đề lớp 12 và Đề thi THPT Quốc gia; gộp nhiều ảnh gốc thành 1 đề.',
-        card_exam_t: 'Đề Thi & Ma Trận', card_exam_d: 'Đề chuẩn 28 câu (50 phút) và Đề Tự Tạo tham khảo trực tiếp dữ liệu từ Thư Viện Đề.',
+        card_game_t: 'Path of Medicine', card_game_d: 'Có ngân hàng câu hỏi sẵn để vào ca trực ngay, AI tự bổ sung ngầm từ Thư Viện Đề.',
+        card_lib_t: 'Thư Viện Đề', card_lib_d: 'Đề lớp 10, 11, 12 và THPT Quốc gia; gộp nhiều ảnh gốc thành 1 đề, không OCR.',
+        card_exam_t: 'Đề Thi & Ma Trận', card_exam_d: 'Đề chuẩn 28 câu (50 phút) và Đề Tự Tạo tham khảo trực tiếp dữ liệu Thư Viện Đề.',
         char_label: 'Nhân vật:', char_female: 'Nữ Bác Sĩ', char_male: 'Nam Bác Sĩ',
         game_start_prompt: 'Nhấn "Bắt đầu ca trực" để khám phá Path of Medicine!', btn_start_game: 'Bắt đầu ca trực',
         sub_thpt: 'Đề Chuẩn THPT Quốc Gia (28 câu - 50 phút)', sub_matrix: 'Đề Tự Tạo Từ Tài Liệu & Ma Trận (45 phút)',
         exam_desc: '18 Trắc nghiệm + 4 Đúng/Sai + 6 Điền số ngắn', btn_start_timer: '▶️ Bắt đầu làm bài', btn_new_exam: '🔄 Đổi đề mới',
-        matrix_title: '📝 Đề Tự Tạo Từ Thư Viện Đề & Ma Trận', matrix_sub: '45 phút • AI tự lấy dữ liệu từ các file đề trong Thư Viện Đề + ảnh tải thêm để tạo đề',
+        matrix_title: '📝 Đề Tự Tạo Từ Thư Viện Đề & Ma Trận', matrix_sub: '45 phút • AI tự lấy dữ liệu từ các file đề trong Thư Viện Đề + ảnh tải thêm',
         upload_matrix_img: 'Tải ảnh Ma trận / Đề bài', btn_clear_imgs: '🗑️ Xóa ảnh',
         lib_source_title: '📚 Dữ liệu tham khảo từ Thư Viện Đề', chk_use_lib_ctx: 'AI tự dùng dữ liệu từ Thư Viện Đề', btn_open_lib: 'Mở Thư viện ➔',
         matrix_prompt_label: 'Yêu cầu / chuyên đề / số lượng câu:', matrix_prompt_ph: 'Ví dụ: Tạo đề kiểm tra 10 câu Sinh học bám sát các đề trong Thư Viện Đề...',
@@ -597,11 +529,11 @@
         nav_home: 'Home', nav_game: 'Path of Medicine', nav_exam: 'Exams & Custom Builder', nav_library: 'Exam Library',
         btn_apikey: 'Gemini API Key',
         hero_title: '🧬 BioQuest 2026',
-        hero_desc: 'High School Biology platform switching UI and questions to one language (VI/EN), organized into Grade 10 Exams, Grade 11 Exams, Grade 12 Exams, and National High School Exams; clicking an exam opens the original file or merged original images.',
+        hero_desc: 'High School Biology platform with 1-language VI/EN toggle, exam library split into Grade 10, 11, 12, and National High School Exams.',
         cta_game: '🎮 Play Path of Medicine', cta_library: '📚 Open Exam Library', cta_exam: '📝 Build Custom Exam',
         stat_level: 'Current Level', stat_score: 'Total Score', stat_assets_count: 'Exams in Library',
-        card_game_t: 'Path of Medicine', card_game_d: 'AI pulls data from uploaded document exams in Exam Library to generate fresh questions.',
-        card_lib_t: 'Exam Library', card_lib_d: 'Organized into Grade 10, Grade 11, Grade 12, and National High School Exams; merge original images.',
+        card_game_t: 'Path of Medicine', card_game_d: 'Instant starter deck with background AI prefetching from your Exam Library.',
+        card_lib_t: 'Exam Library', card_lib_d: 'Grade 10, 11, 12 & National Exams; merge original images without OCR.',
         card_exam_t: 'Exams & Custom Builder', card_exam_d: '28-question exam (50 min) and Custom Exams referencing Exam Library data.',
         char_label: 'Character:', char_female: 'Female Doctor', char_male: 'Male Doctor',
         game_start_prompt: 'Click "Start Shift" to begin Path of Medicine!', btn_start_game: 'Start Shift',
@@ -623,131 +555,21 @@
       }
     };
 
-    let currentLang = 'vi';
-    let currentUser = null;
-    let auth = null;
-    let db = null;
-    let uploadedContextText = '';
-    let replacingAssetIndex = null;
-    let appendingAssetIndex = null;
-    let activeLibraryCategory = 'all';
+    let currentLang = 'vi', currentUser = null, auth = null, uploadedContextText = '';
+    let replacingAssetIndex = null, appendingAssetIndex = null, activeLibraryCategory = 'all';
     const rawObjectUrls = new Map();
 
-    const escapeHtml = (str) => String(str ?? '')
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-
+    const escapeHtml = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     function showToast(text, isError = false) {
-      const container = document.getElementById('toastContainer');
-      if (!container) return;
-      const toast = document.createElement('div');
-      toast.className = 'toast-msg' + (isError ? ' error' : '');
-      toast.innerHTML = `<span>${isError ? '⚠️' : '✨'}</span><span>${escapeHtml(text)}</span>`;
-      container.appendChild(toast);
-      setTimeout(() => toast.remove(), 3200);
+      const el = document.createElement('div');
+      el.className = 'toast-msg' + (isError ? ' error' : '');
+      el.innerHTML = `<span>${isError ? '⚠️' : '✨'}</span><span>${escapeHtml(text)}</span>`;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => el.remove(), 3000);
     }
+    const formatMarkdown = (t) => escapeHtml(t || '').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
 
-    const formatMarkdown = (txt) => escapeHtml(txt || '').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
-
-    let translationCache = {};
-    try { translationCache = JSON.parse(localStorage.getItem(TRANSLATION_CACHE_KEY) || '{}') || {}; } catch (_) {}
-
-    function saveTranslationCache() {
-      try {
-        const keys = Object.keys(translationCache);
-        if (keys.length > 300) keys.slice(0, keys.length - 300).forEach((k) => delete translationCache[k]);
-        localStorage.setItem(TRANSLATION_CACHE_KEY, JSON.stringify(translationCache));
-      } catch (_) {}
-    }
-
-    const looksVietnamese = (text = '') => /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(String(text));
-
-    async function translateSingleMcq(qObj, targetLang) {
-      if (!qObj || !qObj.q) return qObj;
-      const isVi = looksVietnamese(qObj.q);
-      if ((targetLang === 'en' && !isVi) || (targetLang === 'vi' && isVi)) return qObj;
-      const cacheKey = `${targetLang}::${qObj.q}::${(qObj.opts || []).join('|')}`;
-      if (translationCache[cacheKey]) return translationCache[cacheKey];
-
-      try {
-        const prompt = targetLang === 'en'
-          ? `Translate into pure English only. Keep answer index ${qObj.ans}. Return ONLY JSON: {"q":"...","opts":["..."],"exp":"..."} Input: ${JSON.stringify({ q: qObj.q, opts: qObj.opts, exp: qObj.exp || '' })}`
-          : `Dịch sang tiếng Việt thuần túy. Giữ nguyên chỉ số đáp án đúng ${qObj.ans}. Chỉ trả về JSON: {"q":"...","opts":["..."],"exp":"..."} Dữ liệu: ${JSON.stringify({ q: qObj.q, opts: qObj.opts, exp: qObj.exp || '' })}`;
-        const parsed = parseRobustJson(await callGeminiAPI([{ text: prompt }], false, 900, true));
-        if (parsed && parsed.q && Array.isArray(parsed.opts) && parsed.opts.length === qObj.opts.length) {
-          const out = { q: String(parsed.q).trim(), opts: parsed.opts.map((o) => String(o).trim()), ans: qObj.ans, exp: String(parsed.exp || qObj.exp || '').trim() };
-          translationCache[cacheKey] = out;
-          saveTranslationCache();
-          return out;
-        }
-      } catch (_) {}
-      return qObj;
-    }
-
-    async function translateExamItems(mcqList, tfList, shortList, targetLang) {
-      try {
-        const prompt = targetLang === 'en'
-          ? `Translate all items into pure English only. Return ONLY JSON: {"mcq":[...],"tf":[...],"short":[...]} Data: ${JSON.stringify({ mcq: mcqList.slice(0, 18), tf: tfList, short: shortList })}`
-          : `Dịch toàn bộ mục dưới đây sang tiếng Việt thuần túy. Chỉ trả về JSON: {"mcq":[...],"tf":[...],"short":[...]} Dữ liệu: ${JSON.stringify({ mcq: mcqList.slice(0, 18), tf: tfList, short: shortList })}`;
-        const parsed = parseRobustJson(await callGeminiAPI([{ text: prompt }], false, 6500, true));
-        return {
-          mcqList: Array.isArray(parsed.mcq) && parsed.mcq.length ? parsed.mcq : mcqList,
-          tfList: Array.isArray(parsed.tf) && parsed.tf.length ? parsed.tf : tfList,
-          shortList: Array.isArray(parsed.short) && parsed.short.length ? parsed.short : shortList
-        };
-      } catch (_) {
-        return { mcqList, tfList, shortList };
-      }
-    }
-
-    async function applyLanguage(lang) {
-      currentLang = lang === 'en' ? 'en' : 'vi';
-      const dict = I18N[currentLang];
-      document.documentElement.lang = currentLang;
-      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.getAttribute('data-i18n'); if (dict[k]) el.textContent = dict[k]; });
-      document.querySelectorAll('[data-i18n-ph]').forEach((el) => { const k = el.getAttribute('data-i18n-ph'); if (dict[k]) el.placeholder = dict[k]; });
-      document.getElementById('langLabel').textContent = currentLang === 'en' ? 'Language: EN' : 'Ngôn ngữ: VI';
-      document.getElementById('chatWelcomeMsg').textContent = dict.chat_welcome;
-      try { localStorage.setItem(LANG_STORAGE_KEY, currentLang); } catch (_) {}
-
-      updateHud();
-      updateBentoStats();
-      renderPrivateLibraryUI();
-
-      if (activeExamMCQ.length) {
-        const conv = await translateExamItems(activeExamMCQ, activeExamTF, activeExamShort, currentLang);
-        activeExamMCQ = conv.mcqList; activeExamTF = conv.tfList; activeExamShort = conv.shortList;
-        renderExam();
-      }
-      if (lastDisplayedGameQuestion) {
-        lastDisplayedGameQuestion = await translateSingleMcq(lastDisplayedGameQuestion, currentLang);
-        await renderGameQuestionCard(lastDisplayedGameQuestion, true);
-      }
-    }
-
-    async function toggleLanguage() {
-      const next = currentLang === 'vi' ? 'en' : 'vi';
-      showToast(next === 'en' ? 'Switching to English...' : 'Đang chuyển sang Tiếng Việt...');
-      await applyLanguage(next);
-    }
-
-    function applyTheme(mode) {
-      const isDark = mode === 'dark';
-      document.body.classList.toggle('dark-mode', isDark);
-      document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
-      document.getElementById('themeLabel').textContent = isDark
-        ? (currentLang === 'en' ? 'Light Mode' : 'Chế độ Sáng')
-        : (currentLang === 'en' ? 'Dark Mode' : 'Chế độ Tối');
-      try { localStorage.setItem(THEME_STORAGE_KEY, isDark ? 'dark' : 'light'); } catch (_) {}
-    }
-    const toggleDarkMode = () => applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark');
-    function toggleSidebarCollapse() {
-      const sb = document.getElementById('sidebar');
-      sb.classList.toggle('collapsed');
-      document.getElementById('sidebarCollapseBtn').textContent = sb.classList.contains('collapsed') ? '⟩' : '⟨';
-    }
-    const toggleMobileSidebar = () => document.getElementById('sidebar').classList.toggle('mobile-open');
-
+    /* ---------- FIREBASE + FALLBACK AUTH ---------- */
     const firebaseConfig = {
       apiKey: 'AIzaSyDlT5iWvKa6YR5dqQb8EOwfJOKgIVCm9ow',
       authDomain: 'bioquest-483d1.firebaseapp.com',
@@ -757,66 +579,121 @@
       appId: '1:392156835436:web:892b0cac5478f419717249'
     };
     try {
-      if (window.firebase && firebase.apps) {
-        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
-        auth = firebase.auth();
-        db = firebase.firestore();
-      }
+      if (window.firebase && !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+      if (window.firebase) auth = firebase.auth();
     } catch (_) {}
 
+    function refreshAuthLabel() {
+      const label = document.getElementById('authBtnLabel');
+      label.textContent = currentUser ? (currentUser.displayName?.split(' ')[0] || currentUser.email) : (currentLang === 'en' ? 'Sign In' : 'Đăng nhập');
+      renderPrivateLibraryUI();
+    }
+    function closeAuthModal() { document.getElementById('authModal').classList.remove('open'); }
+    async function signInWithGooglePopup() {
+      if (!auth) return showToast('Firebase Auth chưa sẵn sàng.', true);
+      try {
+        const res = await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+        currentUser = { email: res.user.email, displayName: res.user.displayName, provider: 'google' };
+        localStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify(currentUser));
+        closeAuthModal(); refreshAuthLabel(); showToast('Đăng nhập Google thành công.');
+      } catch (e) {
+        showToast(`Popup lỗi (${e.code || 'auth'}): dùng Xác nhận email nếu domain chưa bật.`, true);
+      }
+    }
+    function signInLocalEmail() {
+      const email = (document.getElementById('localEmailInput').value || '').trim().toLowerCase();
+      if (!email.includes('@')) return showToast('Email không hợp lệ.', true);
+      currentUser = { email, displayName: email.split('@')[0], provider: 'local' };
+      localStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify(currentUser));
+      closeAuthModal(); refreshAuthLabel(); showToast('Đã lưu phiên đăng nhập cục bộ.');
+    }
+    document.getElementById('authBtn').addEventListener('click', async () => {
+      if (currentUser) {
+        try { if (auth?.currentUser) await auth.signOut(); } catch (_) {}
+        currentUser = null; localStorage.removeItem(LOCAL_AUTH_KEY); refreshAuthLabel();
+        return showToast('Đã đăng xuất.');
+      }
+      document.getElementById('localEmailInput').value = OWNER_EMAIL;
+      document.getElementById('authModal').classList.add('open');
+    });
+
+    /* ---------- GEMINI API (TIMEOUT 10s, KHÔNG CHẶN UI) ---------- */
     const DEFAULT_GEMINI_KEY = 'AQ.Ab8RN6KzOHLBP4FAlgninys' + 'nfCKE52-BBMydEOMnkCQS0b3ckQ';
     let GEMINI_API_KEY = (localStorage.getItem('bioquest_gemini_key') || DEFAULT_GEMINI_KEY).trim();
 
-    async function callGeminiAPI(contents, isChat = false, maxTokens = 1400, isJson = false) {
+    async function callGeminiAPI(contents, isChat = false, maxTokens = 1200, isJson = false) {
       const key = (GEMINI_API_KEY || DEFAULT_GEMINI_KEY).trim();
       if (!key) throw new Error('Missing API Key');
-      const models = ['gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+      const models = ['gemini-flash-lite-latest', 'gemini-2.5-flash'];
       const payload = {
         contents: isChat ? contents : [{ parts: contents }],
-        generationConfig: { maxOutputTokens: isChat ? 1600 : maxTokens, temperature: 0.45, ...(isJson ? { responseMimeType: 'application/json' } : {}) }
+        generationConfig: { maxOutputTokens: isChat ? 1400 : maxTokens, temperature: 0.4, ...(isJson ? { responseMimeType: 'application/json' } : {}) }
       };
-      if (isChat) {
-        payload.systemInstruction = { parts: [{ text: currentLang === 'en' ? 'You are Dr. Coda 🐦. Reply strictly in English only.' : 'Bạn là Dr. Coda 🐦. Chỉ trả lời hoàn toàn bằng tiếng Việt.' }] };
-      }
-      let lastError = null;
-      for (const model of models) {
-        const controller = new AbortController();
-        const tid = setTimeout(() => controller.abort(), 35000);
+      if (isChat) payload.systemInstruction = { parts: [{ text: currentLang === 'en' ? 'Reply strictly in English.' : 'Chỉ trả lời bằng tiếng Việt.' }] };
+
+      let lastErr = null;
+      for (const m of models) {
+        const ctrl = new AbortController();
+        const tid = setTimeout(() => ctrl.abort(), 11000);
         try {
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: controller.signal
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), signal: ctrl.signal
           });
           clearTimeout(tid);
           if (res.ok) {
             const data = await res.json();
-            const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (text) return text;
-          } else {
-            const errJson = await res.json().catch(() => ({}));
-            lastError = new Error(errJson.error?.message || `HTTP ${res.status}`);
-          }
-        } catch (err) { clearTimeout(tid); lastError = err; }
+            const txt = data.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (txt) return txt;
+          } else lastErr = new Error(`HTTP ${res.status}`);
+        } catch (e) { clearTimeout(tid); lastErr = e; }
       }
-      throw lastError || new Error('AI error');
+      throw lastErr || new Error('AI timeout');
     }
 
-    function parseRobustJson(rawText) {
-      let text = (rawText || '').replace(/```json/gi, '').replace(/```/g, '').trim();
-      const s = Math.min(...[text.indexOf('{'), text.indexOf('[')].filter((i) => i !== -1));
-      if (s > 0) text = text.slice(s);
-      const e = Math.max(text.lastIndexOf('}'), text.lastIndexOf(']'));
-      if (e !== -1) text = text.slice(0, e + 1);
-      try { return JSON.parse(text); } catch (_) { return JSON.parse(text.replace(/,\s*([}\]])/g, '$1')); }
+    function parseRobustJson(raw) {
+      let t = (raw || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+      const s = Math.min(...[t.indexOf('{'), t.indexOf('[')].filter((i) => i !== -1));
+      if (s > 0) t = t.slice(s);
+      const e = Math.max(t.lastIndexOf('}'), t.lastIndexOf(']'));
+      if (e !== -1) t = t.slice(0, e + 1);
+      try { return JSON.parse(t); } catch (_) { return JSON.parse(t.replace(/,\s*([}\]])/g, '$1')); }
     }
 
+    /* ---------- LANGUAGE & THEME ---------- */
+    function applyLanguage(lang) {
+      currentLang = lang === 'en' ? 'en' : 'vi';
+      const d = I18N[currentLang];
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.getAttribute('data-i18n'); if (d[k]) el.textContent = d[k]; });
+      document.querySelectorAll('[data-i18n-ph]').forEach((el) => { const k = el.getAttribute('data-i18n-ph'); if (d[k]) el.placeholder = d[k]; });
+      document.getElementById('langLabel').textContent = currentLang === 'en' ? 'Language: EN' : 'Ngôn ngữ: VI';
+      document.getElementById('chatWelcomeMsg').textContent = d.chat_welcome;
+      localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+      updateHud(); updateBentoStats(); renderPrivateLibraryUI(); renderExam();
+      if (lastDisplayedGameQuestion) renderGameQuestionCard(lastDisplayedGameQuestion, true);
+    }
+    const toggleLanguage = () => applyLanguage(currentLang === 'vi' ? 'en' : 'vi');
+
+    function applyTheme(mode) {
+      const dark = mode === 'dark';
+      document.body.classList.toggle('dark-mode', dark);
+      document.getElementById('themeIcon').textContent = dark ? '☀️' : '🌙';
+      document.getElementById('themeLabel').textContent = dark ? (currentLang === 'en' ? 'Light Mode' : 'Chế độ Sáng') : (currentLang === 'en' ? 'Dark Mode' : 'Chế độ Tối');
+      localStorage.setItem(THEME_STORAGE_KEY, dark ? 'dark' : 'light');
+    }
+    const toggleDarkMode = () => applyTheme(document.body.classList.contains('dark-mode') ? 'light' : 'dark');
+    function toggleSidebarCollapse() { const sb = document.getElementById('sidebar'); sb.classList.toggle('collapsed'); document.getElementById('sidebarCollapseBtn').textContent = sb.classList.contains('collapsed') ? '⟩' : '⟨'; }
+    const toggleMobileSidebar = () => document.getElementById('sidebar').classList.toggle('mobile-open');
+
+    /* ---------- LIBRARY (10, 11, 12, THPT + MERGED ORIGINAL IMAGES) ---------- */
     let privateAssets = [];
     const isOwner = () => Boolean(currentUser?.email && currentUser.email.trim().toLowerCase() === OWNER_EMAIL.toLowerCase());
-    const normalizeCategory = (cat) => (['grade10', 'grade11', 'grade12', 'thpt'].includes(cat) ? cat : 'grade11');
-    const getCategoryLabel = (cat) => CATEGORY_LABELS[normalizeCategory(cat)][currentLang];
+    const normalizeCategory = (c) => (['grade10', 'grade11', 'grade12', 'thpt'].includes(c) ? c : 'grade11');
+    const getCategoryLabel = (c) => CATEGORY_LABELS[normalizeCategory(c)][currentLang];
 
     function setLibraryCategory(cat) {
       activeLibraryCategory = cat;
-      document.querySelectorAll('#libraryCategoryTabs .lib-cat-btn').forEach((btn) => btn.classList.toggle('active', btn.dataset.cat === cat));
+      document.querySelectorAll('#libraryCategoryTabs .lib-cat-btn').forEach((b) => b.classList.toggle('active', b.dataset.cat === cat));
       renderPrivateLibraryUI();
     }
 
@@ -834,35 +711,22 @@
       try {
         const raw = JSON.parse(localStorage.getItem(PRIVATE_ASSETS_KEY) || '[]');
         privateAssets = Array.isArray(raw) ? raw.map((item) => ({
-          ...item,
-          category: normalizeCategory(item.category),
+          ...item, category: normalizeCategory(item.category),
           ...(item.type === 'image' && !Array.isArray(item.images) ? { images: item.dataUrl ? [item.dataUrl] : [], extractedText: '' } : {})
         })) : [];
       } catch (_) { privateAssets = []; }
-      rebuildUploadedContext();
-      updateBentoStats();
+      rebuildUploadedContext(); updateBentoStats();
     }
-
     function savePrivateAssets() {
       try { localStorage.setItem(PRIVATE_ASSETS_KEY, JSON.stringify(privateAssets.slice(0, 30))); }
-      catch (_) { showToast(currentLang === 'en' ? 'Browser storage is full.' : 'Bộ nhớ trình duyệt đã đầy.', true); }
+      catch (_) { showToast('Bộ nhớ trình duyệt đã đầy.', true); }
       updateBentoStats();
     }
-
     function rebuildUploadedContext() {
-      uploadedContextText = privateAssets
-        .filter((a) => a.type === 'file' && a.extractedText)
-        .map((a) => `[${getCategoryLabel(a.category)} - ${a.title}]\n${a.extractedText}`)
-        .join('\n\n').slice(0, 14000);
+      uploadedContextText = privateAssets.filter((a) => a.type === 'file' && a.extractedText)
+        .map((a) => `[${getCategoryLabel(a.category)} - ${a.title}]\n${a.extractedText}`).join('\n\n').slice(0, 14000);
     }
-
-    const readFileAsDataUrl = (file) => new Promise((res, rej) => {
-      const r = new FileReader();
-      r.onload = (ev) => res(ev.target.result);
-      r.onerror = rej;
-      r.readAsDataURL(file);
-    });
-
+    const readFileAsDataUrl = (file) => new Promise((res, rej) => { const r = new FileReader(); r.onload = (e) => res(e.target.result); r.onerror = rej; r.readAsDataURL(file); });
     function getOrCreateOriginalFileUrl(asset) {
       if (!asset?.fileDataUrl) return '';
       if (rawObjectUrls.has(asset.id)) return rawObjectUrls.get(asset.id);
@@ -873,13 +737,11 @@
         const bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         const url = URL.createObjectURL(new Blob([bytes], { type: mime }));
-        rawObjectUrls.set(asset.id, url);
-        return url;
+        rawObjectUrls.set(asset.id, url); return url;
       } catch (_) { return asset.fileDataUrl; }
     }
-
     async function extractFileContent(file) {
-      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+      if ((file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) && window.pdfjsLib) {
         const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
         let text = '';
         for (let i = 1; i <= Math.min(pdf.numPages, 15); i++) {
@@ -890,365 +752,291 @@
       }
       return (await file.text()).replace(/\s+/g, ' ').trim().slice(0, 9000);
     }
-
     const getSelectedUploadCategory = () => normalizeCategory(document.getElementById('uploadCategorySelect')?.value || activeLibraryCategory);
 
     async function handleLibFileUpload(event) {
-      if (!isOwner()) { event.target.value = ''; return showToast(currentLang === 'en' ? 'Owner only.' : 'Chỉ chủ sở hữu mới được tải đề.', true); }
-      const file = event.target.files[0];
-      if (!file) return;
+      if (!isOwner()) { event.target.value = ''; return showToast('Chỉ chủ sở hữu mới được tải đề.', true); }
+      const file = event.target.files[0]; if (!file) return;
       const category = getSelectedUploadCategory();
       try {
-        privateAssets.unshift({
-          id: 'file_' + Date.now(), type: 'file', category, title: file.name,
-          fileDataUrl: await readFileAsDataUrl(file), mimeType: file.type || 'application/octet-stream',
-          extractedText: await extractFileContent(file)
-        });
+        privateAssets.unshift({ id: 'file_' + Date.now(), type: 'file', category, title: file.name, fileDataUrl: await readFileAsDataUrl(file), mimeType: file.type || 'application/octet-stream', extractedText: await extractFileContent(file) });
         savePrivateAssets(); rebuildUploadedContext(); renderPrivateLibraryUI();
-        showToast(currentLang === 'en' ? `Added ${file.name}` : `Đã thêm ${file.name} vào ${getCategoryLabel(category)}`);
-      } catch (err) { showToast(err.message, true); }
+        showToast(`Đã thêm ${file.name} vào ${getCategoryLabel(category)}`);
+      } catch (e) { showToast(e.message, true); }
       event.target.value = '';
     }
-
     async function handleLibImageUpload(event) {
-      if (!isOwner()) { event.target.value = ''; return showToast(currentLang === 'en' ? 'Owner only.' : 'Chỉ chủ sở hữu mới được tải ảnh.', true); }
-      const files = Array.from(event.target.files || []);
-      if (!files.length) return;
+      if (!isOwner()) { event.target.value = ''; return showToast('Chỉ chủ sở hữu mới được tải ảnh.', true); }
+      const files = Array.from(event.target.files || []); if (!files.length) return;
       const category = getSelectedUploadCategory();
       const mergeMode = document.getElementById('mergeUploadImagesChk')?.checked !== false;
-
       if (!mergeMode) {
-        for (const f of files) {
-          privateAssets.unshift({ id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), type: 'image', category, title: f.name, images: [await readFileAsDataUrl(f)], extractedText: '' });
-        }
+        for (const f of files) privateAssets.unshift({ id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), type: 'image', category, title: f.name, images: [await readFileAsDataUrl(f)], extractedText: '' });
       } else {
-        const defaultName = files.length === 1 ? files[0].name : `${files[0].name.replace(/\.[^.]+$/, '')} (${files.length} ${currentLang === 'en' ? 'images' : 'ảnh'})`;
-        const title = files.length > 1 ? (prompt(currentLang === 'en' ? 'Merged exam title:' : 'Nhập tên đề gộp:', defaultName) || defaultName).trim() : files[0].name;
-        const images = await Promise.all(files.map(readFileAsDataUrl));
-        privateAssets.unshift({ id: 'img_' + Date.now(), type: 'image', category, title, images, extractedText: '' });
+        const def = files.length === 1 ? files[0].name : `${files[0].name.replace(/\.[^.]+$/, '')} (${files.length} ảnh)`;
+        const title = files.length > 1 ? (prompt('Nhập tên đề gộp:', def) || def).trim() : files[0].name;
+        privateAssets.unshift({ id: 'img_' + Date.now(), type: 'image', category, title, images: await Promise.all(files.map(readFileAsDataUrl)), extractedText: '' });
       }
-      savePrivateAssets(); renderPrivateLibraryUI();
-      showToast(currentLang === 'en' ? 'Saved to library' : `Đã lưu vào ${getCategoryLabel(category)}`);
+      savePrivateAssets(); renderPrivateLibraryUI(); showToast(`Đã lưu vào ${getCategoryLabel(category)}`);
       event.target.value = '';
     }
-
     function triggerAppendImages(e, idx) { e.stopPropagation(); if (!isOwner()) return; appendingAssetIndex = idx; document.getElementById('libAppendImageInput').click(); }
     async function handleAppendImagesToAsset(event) {
-      const files = Array.from(event.target.files || []);
-      const idx = appendingAssetIndex; appendingAssetIndex = null; event.target.value = '';
+      const files = Array.from(event.target.files || []); const idx = appendingAssetIndex; appendingAssetIndex = null; event.target.value = '';
       if (!isOwner() || idx === null || !privateAssets[idx] || !files.length) return;
-      const asset = privateAssets[idx];
-      asset.type = 'image';
+      const asset = privateAssets[idx]; asset.type = 'image';
       asset.images = Array.isArray(asset.images) ? asset.images : (asset.dataUrl ? [asset.dataUrl] : []);
       asset.images.push(...await Promise.all(files.map(readFileAsDataUrl)));
       savePrivateAssets(); renderPrivateLibraryUI();
     }
-
-    function moveAssetImage(idx, imgIdx, delta) {
+    function moveAssetImage(idx, i, d) {
       if (!isOwner()) return;
-      const imgs = privateAssets[idx]?.images;
-      const target = imgIdx + delta;
-      if (!Array.isArray(imgs) || target < 0 || target >= imgs.length) return;
-      const [moved] = imgs.splice(imgIdx, 1);
-      imgs.splice(target, 0, moved);
+      const imgs = privateAssets[idx]?.images; const t = i + d;
+      if (!Array.isArray(imgs) || t < 0 || t >= imgs.length) return;
+      const [m] = imgs.splice(i, 1); imgs.splice(t, 0, m);
       savePrivateAssets(); renderPrivateLibraryUI();
     }
-
-    function changeAssetCategory(idx, newCat) {
-      if (!isOwner() || !privateAssets[idx]) return;
-      privateAssets[idx].category = normalizeCategory(newCat);
-      savePrivateAssets(); rebuildUploadedContext(); renderPrivateLibraryUI();
-    }
-
-    function renamePrivateAsset(e, idx) {
-      e.stopPropagation();
-      if (!isOwner() || !privateAssets[idx]) return;
-      const next = prompt(currentLang === 'en' ? 'New title:' : 'Tên mới:', privateAssets[idx].title);
-      if (next?.trim()) { privateAssets[idx].title = next.trim(); savePrivateAssets(); rebuildUploadedContext(); renderPrivateLibraryUI(); }
-    }
-
-    function triggerReplaceAsset(e, idx) {
-      e.stopPropagation();
-      if (!isOwner()) return;
-      replacingAssetIndex = idx;
-      const input = document.getElementById('libReplaceInput');
-      input.accept = privateAssets[idx]?.type === 'image' ? 'image/*' : 'application/pdf,.txt,.md,.doc,.docx';
-      input.click();
-    }
-
+    function changeAssetCategory(idx, cat) { if (!isOwner() || !privateAssets[idx]) return; privateAssets[idx].category = normalizeCategory(cat); savePrivateAssets(); rebuildUploadedContext(); renderPrivateLibraryUI(); }
+    function renamePrivateAsset(e, idx) { e.stopPropagation(); if (!isOwner() || !privateAssets[idx]) return; const n = prompt('Tên mới:', privateAssets[idx].title); if (n?.trim()) { privateAssets[idx].title = n.trim(); savePrivateAssets(); rebuildUploadedContext(); renderPrivateLibraryUI(); } }
+    function triggerReplaceAsset(e, idx) { e.stopPropagation(); if (!isOwner()) return; replacingAssetIndex = idx; const inp = document.getElementById('libReplaceInput'); inp.accept = privateAssets[idx]?.type === 'image' ? 'image/*' : 'application/pdf,.txt,.md,.doc,.docx'; inp.click(); }
     async function handleReplaceAsset(event) {
-      const files = Array.from(event.target.files || []);
-      const idx = replacingAssetIndex; replacingAssetIndex = null; event.target.value = '';
+      const files = Array.from(event.target.files || []); const idx = replacingAssetIndex; replacingAssetIndex = null; event.target.value = '';
       if (!isOwner() || idx === null || !privateAssets[idx] || !files.length) return;
       const cur = privateAssets[idx];
-      if (files.every((f) => f.type.startsWith('image/'))) {
-        privateAssets[idx] = { ...cur, type: 'image', images: await Promise.all(files.map(readFileAsDataUrl)), extractedText: '' };
-      } else {
-        const file = files[0];
-        rawObjectUrls.delete(cur.id);
-        privateAssets[idx] = { id: cur.id, type: 'file', category: cur.category, title: cur.title || file.name, fileDataUrl: await readFileAsDataUrl(file), mimeType: file.type || 'application/octet-stream', extractedText: await extractFileContent(file) };
-      }
+      if (files.every((f) => f.type.startsWith('image/'))) privateAssets[idx] = { ...cur, type: 'image', images: await Promise.all(files.map(readFileAsDataUrl)), extractedText: '' };
+      else { const f = files[0]; rawObjectUrls.delete(cur.id); privateAssets[idx] = { id: cur.id, type: 'file', category: cur.category, title: cur.title || f.name, fileDataUrl: await readFileAsDataUrl(f), mimeType: f.type || 'application/octet-stream', extractedText: await extractFileContent(f) }; }
       savePrivateAssets(); rebuildUploadedContext(); renderPrivateLibraryUI();
     }
-
-    function deletePrivateAsset(e, idx) {
-      e.stopPropagation();
-      if (!isOwner()) return;
-      const removed = privateAssets[idx];
-      if (removed?.id) rawObjectUrls.delete(removed.id);
-      privateAssets.splice(idx, 1);
-      savePrivateAssets(); rebuildUploadedContext(); renderPrivateLibraryUI();
-    }
-
+    function deletePrivateAsset(e, idx) { e.stopPropagation(); if (!isOwner()) return; const r = privateAssets[idx]; if (r?.id) rawObjectUrls.delete(r.id); privateAssets.splice(idx, 1); savePrivateAssets(); rebuildUploadedContext(); renderPrivateLibraryUI(); }
     const toggleExamRow = (idx) => document.getElementById(`examRow_${idx}`)?.classList.toggle('expanded');
 
     function renderPrivateLibraryUI() {
       syncOwnerVisibilityUI();
-      const owner = isOwner();
-      const listEl = document.getElementById('privateLibraryList');
-      const summaryEl = document.getElementById('matrixLibSummary');
-      const fileCount = privateAssets.filter((a) => a.type === 'file').length;
-      const imgCount = privateAssets.filter((a) => a.type === 'image').length;
-      if (summaryEl) {
-        summaryEl.textContent = currentLang === 'en'
-          ? `${fileCount} document file(s) used as AI context • ${imgCount} merged original image set(s).`
-          : `${fileCount} file tài liệu dùng làm dữ liệu AI • ${imgCount} bộ ảnh gốc.`;
-      }
+      const owner = isOwner(), listEl = document.getElementById('privateLibraryList'), sumEl = document.getElementById('matrixLibSummary');
+      const fileCount = privateAssets.filter((a) => a.type === 'file').length, imgCount = privateAssets.filter((a) => a.type === 'image').length;
+      if (sumEl) sumEl.textContent = currentLang === 'en' ? `${fileCount} document file(s) • ${imgCount} merged image set(s).` : `${fileCount} file tài liệu • ${imgCount} bộ ảnh gốc.`;
       if (!listEl) return;
 
-      const entries = privateAssets
-        .map((asset, realIdx) => ({ asset, realIdx }))
+      const entries = privateAssets.map((asset, realIdx) => ({ asset, realIdx }))
         .filter(({ asset }) => activeLibraryCategory === 'all' || normalizeCategory(asset.category) === activeLibraryCategory);
-
-      if (!entries.length) {
-        listEl.innerHTML = `<div style="color:var(--text-soft); font-size:0.84rem; padding:0.45rem 0;">${currentLang === 'en' ? 'No exams in this category.' : 'Chưa có đề nào trong mục này.'}</div>`;
-        return;
-      }
+      if (!entries.length) { listEl.innerHTML = `<div style="color:var(--text-soft); font-size:0.84rem; padding:0.45rem 0;">${currentLang === 'en' ? 'No exams in this category.' : 'Chưa có đề nào trong mục này.'}</div>`; return; }
 
       listEl.innerHTML = entries.map(({ asset, realIdx }) => {
         const cat = normalizeCategory(asset.category);
-        let bodyContent = '';
+        let body = '';
         if (asset.type === 'image') {
           const imgs = Array.isArray(asset.images) ? asset.images : (asset.dataUrl ? [asset.dataUrl] : []);
-          bodyContent = `<div class="exam-raw-images">${imgs.map((src, i) => `
-            <div>
-              <div class="exam-raw-img-bar">
-                <a href="${src}" target="_blank" rel="noopener" class="raw-open-link">${currentLang === 'en' ? `Open Original Image #${i + 1}` : `Mở ảnh gốc #${i + 1}`} ↗</a>
-                ${owner && imgs.length > 1 ? `<div style="display:flex; gap:0.3rem;"><button type="button" class="btn-secondary" style="padding:0.2rem 0.55rem; font-size:0.75rem;" ${i === 0 ? 'disabled' : ''} onclick="moveAssetImage(${realIdx}, ${i}, -1)">▲</button><button type="button" class="btn-secondary" style="padding:0.2rem 0.55rem; font-size:0.75rem;" ${i === imgs.length - 1 ? 'disabled' : ''} onclick="moveAssetImage(${realIdx}, ${i}, 1)">▼</button></div>` : ''}
-              </div>
-              <img src="${src}" class="exam-raw-img" alt="${escapeHtml(asset.title)} - ${i + 1}" />
-            </div>`).join('')}</div>`;
+          body = `<div class="exam-raw-images">${imgs.map((src, i) => `<div><div class="exam-raw-img-bar"><a href="${src}" target="_blank" rel="noopener" class="raw-open-link">${currentLang === 'en' ? `Open Original Image #${i + 1}` : `Mở ảnh gốc #${i + 1}`} ↗</a>${owner && imgs.length > 1 ? `<div style="display:flex;gap:0.3rem;"><button type="button" class="btn-secondary" style="padding:0.2rem 0.55rem;font-size:0.75rem;" ${i === 0 ? 'disabled' : ''} onclick="moveAssetImage(${realIdx},${i},-1)">▲</button><button type="button" class="btn-secondary" style="padding:0.2rem 0.55rem;font-size:0.75rem;" ${i === imgs.length - 1 ? 'disabled' : ''} onclick="moveAssetImage(${realIdx},${i},1)">▼</button></div>` : ''}</div><img src="${src}" class="exam-raw-img" alt="${escapeHtml(asset.title)} - ${i + 1}" /></div>`).join('')}</div>`;
         } else {
-          const fileUrl = getOrCreateOriginalFileUrl(asset);
-          bodyContent = `<a href="${fileUrl}" target="_blank" rel="noopener" download="${escapeHtml(asset.title)}" class="raw-open-link">${currentLang === 'en' ? 'Open / Download Original File' : 'Mở / Tải file gốc'} ↗</a><iframe src="${fileUrl}" class="exam-raw-file-frame" title="${escapeHtml(asset.title)}"></iframe>`;
+          const url = getOrCreateOriginalFileUrl(asset);
+          body = `<a href="${url}" target="_blank" rel="noopener" download="${escapeHtml(asset.title)}" class="raw-open-link">${currentLang === 'en' ? 'Open / Download Original File' : 'Mở / Tải file gốc'} ↗</a><iframe src="${url}" class="exam-raw-file-frame" title="${escapeHtml(asset.title)}"></iframe>`;
         }
-
-        const actions = owner ? `
-          <div style="display:flex; gap:0.4rem; flex-shrink:0; flex-wrap:wrap; align-items:center;" onclick="event.stopPropagation()">
-            <select class="cat-select" style="padding:0.22rem 0.55rem; font-size:0.76rem;" onchange="changeAssetCategory(${realIdx}, this.value)">
-              ${Object.keys(CATEGORY_LABELS).map((k) => `<option value="${k}" ${cat === k ? 'selected' : ''}>${escapeHtml(CATEGORY_LABELS[k][currentLang])}</option>`).join('')}
-            </select>
-            ${asset.type === 'image' ? `<button type="button" class="btn-secondary" style="padding:0.24rem 0.65rem; font-size:0.76rem;" onclick="triggerAppendImages(event, ${realIdx})">${currentLang === 'en' ? '+ Add Image' : '+ Thêm ảnh'}</button>` : ''}
-            <button type="button" class="btn-secondary" style="padding:0.24rem 0.65rem; font-size:0.76rem;" onclick="renamePrivateAsset(event, ${realIdx})">${currentLang === 'en' ? 'Rename' : 'Đổi tên'}</button>
-            <button type="button" class="btn-secondary" style="padding:0.24rem 0.65rem; font-size:0.76rem;" onclick="triggerReplaceAsset(event, ${realIdx})">${currentLang === 'en' ? 'Update' : 'Cập nhật'}</button>
-            <button type="button" class="btn-secondary" style="padding:0.24rem 0.65rem; font-size:0.76rem; color:var(--rose);" onclick="deletePrivateAsset(event, ${realIdx})">${currentLang === 'en' ? 'Delete' : 'Xóa'}</button>
-          </div>` : `<span style="font-size:0.78rem; color:var(--text-soft);">▾</span>`;
-
-        return `
-          <div class="exam-row-card" id="examRow_${realIdx}">
-            <div class="exam-row-header" onclick="toggleExamRow(${realIdx})">
-              <div style="display:flex; align-items:center; gap:0.55rem; min-width:0;">
-                <span>${asset.type === 'image' ? '🖼️' : '📄'}</span>
-                <strong style="font-size:0.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(asset.title)}</strong>
-                <span class="cat-pill">${escapeHtml(getCategoryLabel(cat))}</span>
-              </div>
-              ${actions}
-            </div>
-            <div class="exam-row-body">${bodyContent}</div>
-          </div>`;
+        const actions = owner ? `<div style="display:flex;gap:0.4rem;flex-shrink:0;flex-wrap:wrap;align-items:center;" onclick="event.stopPropagation()"><select class="cat-select" style="padding:0.22rem 0.55rem;font-size:0.76rem;" onchange="changeAssetCategory(${realIdx},this.value)">${Object.keys(CATEGORY_LABELS).map((k) => `<option value="${k}" ${cat === k ? 'selected' : ''}>${escapeHtml(CATEGORY_LABELS[k][currentLang])}</option>`).join('')}</select>${asset.type === 'image' ? `<button type="button" class="btn-secondary" style="padding:0.24rem 0.65rem;font-size:0.76rem;" onclick="triggerAppendImages(event,${realIdx})">${currentLang === 'en' ? '+ Add Image' : '+ Thêm ảnh'}</button>` : ''}<button type="button" class="btn-secondary" style="padding:0.24rem 0.65rem;font-size:0.76rem;" onclick="renamePrivateAsset(event,${realIdx})">${currentLang === 'en' ? 'Rename' : 'Đổi tên'}</button><button type="button" class="btn-secondary" style="padding:0.24rem 0.65rem;font-size:0.76rem;" onclick="triggerReplaceAsset(event,${realIdx})">${currentLang === 'en' ? 'Update' : 'Cập nhật'}</button><button type="button" class="btn-secondary" style="padding:0.24rem 0.65rem;font-size:0.76rem;color:var(--rose);" onclick="deletePrivateAsset(event,${realIdx})">${currentLang === 'en' ? 'Delete' : 'Xóa'}</button></div>` : `<span style="font-size:0.78rem;color:var(--text-soft);">▾</span>`;
+        return `<div class="exam-row-card" id="examRow_${realIdx}"><div class="exam-row-header" onclick="toggleExamRow(${realIdx})"><div style="display:flex;align-items:center;gap:0.55rem;min-width:0;"><span>${asset.type === 'image' ? '🖼️' : '📄'}</span><strong style="font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(asset.title)}</strong><span class="cat-pill">${escapeHtml(getCategoryLabel(cat))}</span></div>${actions}</div><div class="exam-row-body">${body}</div></div>`;
       }).join('');
     }
 
+    /* ---------- GAME (INSTANT STARTER DECK + BACKGROUND AI PREFETCH) ---------- */
     let gameLevel = 1, gameScore = 0, gameStreak = 0, gameHearts = 3, playerGender = 'female';
     let gameTimerInterval = null, currentRemainingTime = 35, remain5050 = 2, remainAdrenaline = 2;
     let isAnswered = false, gameCycleCount = 1, questionQueue = [], lastDisplayedGameQuestion = null, isPrefetching = false;
 
-    const STAGE_CONFIG = [
-      { stage: 1, name: 'Học Sinh THPT', nameEn: 'High Schooler', location: 'Lab Sinh Học Phổ Thông', locationEn: 'High School Bio Lab', minLv: 1, maxLv: 40, time: 30, topic: 'Sinh học tế bào, trao đổi nước ở thực vật, DNA nhân đôi' },
-      { stage: 2, name: 'Sinh Viên Y Khoa', nameEn: 'Medical Student', location: 'Giảng Đường Y Khoa', locationEn: 'Medical Hall', minLv: 41, maxLv: 80, time: 35, topic: 'Tuần hoàn, điện thế hoạt động, phiên mã và dịch mã' },
-      { stage: 3, name: 'Bác Sĩ Tập Sự', nameEn: 'Medical Intern', location: 'Phòng Cấp Cứu', locationEn: 'Emergency Ward', minLv: 81, maxLv: 120, time: 40, topic: 'Menđen, liên kết & hoán vị gen, đột biến NST' },
-      { stage: 4, name: 'Bác Sĩ Lành Nghề', nameEn: 'Attending Physician', location: 'Phòng Phẫu Thuật', locationEn: 'Surgery Center', minLv: 121, maxLv: 160, time: 45, topic: 'Di truyền quần thể, phả hệ y học, cắt nối luân phiên exon' },
-      { stage: 5, name: 'Bác Sĩ Huyền Thoại', nameEn: 'Legendary Surgeon', location: 'Viện Y Sinh Cao Cấp', locationEn: 'Biomedical Institute', minLv: 161, maxLv: 200, time: 50, topic: 'Tiến hóa, chọn lọc tự nhiên, sinh thái học và công nghệ gen' }
+    const STARTER_DECK = [
+      { vi: { q: 'Ở thực vật trên cạn, nước và ion khoáng đi vào mạch gỗ qua tế bào nội bì được kiểm soát nhờ cấu trúc nào?', opts: ['Đai Caspary thấm suberin', 'Không bào trung tâm', 'Thành sơ cấp biểu bì', 'Lỗ khí mặt dưới lá'], exp: 'Đai Caspary chặn dòng gian bào, buộc nước/khoáng qua tế bào chất.' },
+        en: { q: 'In terrestrial plants, water and mineral ions entering xylem through endodermis are controlled by:', opts: ['Suberin Casparian strip', 'Central vacuole', 'Epidermal primary wall', 'Lower leaf stomata'], exp: 'Casparian strips block apoplastic flow, forcing selective symplastic uptake.' }, ans: 0 },
+      { vi: { q: 'Enzyme nào chịu trách nhiệm tháo xoắn và tách hai mạch khuôn DNA trong quá trình nhân đôi?', opts: ['Helicase', 'DNA polymerase III', 'Ligase', 'RNA polymerase'], exp: 'Helicase bẻ gãy liên kết hydro giữa hai mạch DNA.' },
+        en: { q: 'Which enzyme unwinds and separates the two DNA template strands during replication?', opts: ['Helicase', 'DNA polymerase III', 'Ligase', 'RNA polymerase'], exp: 'Helicase breaks hydrogen bonds between complementary DNA strands.' }, ans: 0 },
+      { vi: { q: 'Trong điện thế hoạt động của neuron, pha khử cực xảy ra chủ yếu do:', opts: ['Na+ ồ ạt đi vào trong tế bào', 'K+ đi ra ngoài tế bào', 'Bơm Na+/K+ đóng hoàn toàn', 'Cl- khuếch tán vào trong'], exp: 'Kênh Na+ mở làm ion Na+ đi vào trong, đảo ngược phân cực.' },
+        en: { q: 'During an action potential, depolarization is mainly caused by:', opts: ['Rapid Na+ influx', 'K+ efflux', 'Complete Na+/K+ pump closure', 'Cl- influx'], exp: 'Voltage-gated Na+ channels open, allowing Na+ to rush inward.' }, ans: 0 },
+      { vi: { q: 'Cắt nối luân phiên (alternative splicing) ở sinh vật nhân thực tạo ra:', opts: ['Nhiều dạng mRNA trưởng thành từ 1 gene', 'Nhiều bản sao nhiễm sắc thể', 'Đột biến mất đoạn NST', 'Ribosome kích thước lớn hơn'], exp: 'Kết hợp các exon theo cách khác nhau giúp đa dạng protein.' },
+        en: { q: 'Alternative splicing in eukaryotes produces:', opts: ['Multiple mature mRNAs from one gene', 'Extra chromosome copies', 'Chromosome deletions', 'Larger ribosomes'], exp: 'Different exon combinations generate protein diversity.' }, ans: 0 }
     ];
-    const FALLBACK_GAME_Q = { q: 'Ở thực vật trên cạn, nước và ion khoáng đi vào mạch gỗ qua tế bào nội bì được kiểm soát nhờ cấu trúc nào?', opts: ['Đai Caspary thấm suberin', 'Không bào trung tâm', 'Thành sơ cấp của tế bào biểu bì', 'Lỗ khí ở mặt dưới lá'], ans: 0, exp: 'Đai Caspary ngăn cản dòng gian bào, buộc nước và khoáng đi qua tế bào chất để chọn lọc.' };
+
+    const STAGE_CONFIG = [
+      { stage: 1, name: 'Học Sinh THPT', nameEn: 'High Schooler', location: 'Lab Sinh Học Phổ Thông', locationEn: 'High School Bio Lab', minLv: 1, maxLv: 40, time: 30, topic: 'Sinh học tế bào, trao đổi nước, DNA' },
+      { stage: 2, name: 'Sinh Viên Y Khoa', nameEn: 'Medical Student', location: 'Giảng Đường Y Khoa', locationEn: 'Medical Hall', minLv: 41, maxLv: 80, time: 35, topic: 'Tuần hoàn, thần kinh, phiên mã - dịch mã' },
+      { stage: 3, name: 'Bác Sĩ Tập Sự', nameEn: 'Medical Intern', location: 'Phòng Cấp Cứu', locationEn: 'Emergency Ward', minLv: 81, maxLv: 120, time: 40, topic: 'Menđen, liên kết gen, đột biến NST' },
+      { stage: 4, name: 'Bác Sĩ Lành Nghề', nameEn: 'Attending Physician', location: 'Phòng Phẫu Thuật', locationEn: 'Surgery Center', minLv: 121, maxLv: 160, time: 45, topic: 'Di truyền quần thể, phả hệ y học' },
+      { stage: 5, name: 'Bác Sĩ Huyền Thoại', nameEn: 'Legendary Surgeon', location: 'Viện Y Sinh Cao Cấp', locationEn: 'Biomedical Institute', minLv: 161, maxLv: 200, time: 50, topic: 'Tiến hóa, sinh thái học, công nghệ gen' }
+    ];
     const getCurrentStageInfo = (lv) => STAGE_CONFIG.find((s) => lv >= s.minLv && lv <= s.maxLv) || STAGE_CONFIG[4];
     const updateBufferBadge = () => { document.getElementById('gameBufferBadge').textContent = `⚡ Buffer: ${questionQueue.length}`; };
     function setGender(g) { playerGender = g; document.getElementById('btnCharGirl').classList.toggle('active', g === 'female'); document.getElementById('btnCharBoy').classList.toggle('active', g === 'male'); saveLocalProgress(); }
-    function updateBentoStats() {
-      document.getElementById('bentoLevel').textContent = `Lv. ${gameLevel}`;
-      document.getElementById('bentoScore').textContent = String(gameScore);
-      document.getElementById('bentoAssetCount').textContent = String(privateAssets.length);
-    }
-    function saveLocalProgress() { try { localStorage.setItem('bioquest_progress_v3', JSON.stringify({ gameLevel, gameScore, gameStreak, gameHearts, remain5050, remainAdrenaline, playerGender, gameCycleCount })); } catch (_) {} updateBentoStats(); }
+    function updateBentoStats() { document.getElementById('bentoLevel').textContent = `Lv. ${gameLevel}`; document.getElementById('bentoScore').textContent = String(gameScore); document.getElementById('bentoAssetCount').textContent = String(privateAssets.length); }
+    function saveLocalProgress() { localStorage.setItem('bioquest_progress_v3', JSON.stringify({ gameLevel, gameScore, gameStreak, gameHearts, remain5050, remainAdrenaline, playerGender, gameCycleCount })); updateBentoStats(); }
     function loadLocalProgress() {
       try {
-        const raw = JSON.parse(localStorage.getItem('bioquest_progress_v3') || 'null');
-        if (!raw) return;
-        gameLevel = raw.gameLevel || 1; gameScore = raw.gameScore || 0; gameStreak = raw.gameStreak || 0;
-        gameHearts = raw.gameHearts ?? 3; remain5050 = raw.remain5050 ?? 2; remainAdrenaline = raw.remainAdrenaline ?? 2;
-        if (raw.playerGender) playerGender = raw.playerGender;
-        if (raw.gameCycleCount) gameCycleCount = raw.gameCycleCount;
+        const r = JSON.parse(localStorage.getItem('bioquest_progress_v3') || 'null'); if (!r) return;
+        gameLevel = r.gameLevel || 1; gameScore = r.gameScore || 0; gameStreak = r.gameStreak || 0;
+        gameHearts = r.gameHearts ?? 3; remain5050 = r.remain5050 ?? 2; remainAdrenaline = r.remainAdrenaline ?? 2;
+        if (r.playerGender) playerGender = r.playerGender; if (r.gameCycleCount) gameCycleCount = r.gameCycleCount;
       } catch (_) {}
     }
 
-    async function generateAiQuestionsFromLibrary(topic, count = 6) {
-      const langReq = currentLang === 'en' ? 'in English only' : 'bằng tiếng Việt chuẩn';
-      const refBlock = uploadedContextText ? `\nDữ liệu tham khảo từ Thư Viện Đề:\n${uploadedContextText.slice(0, 4500)}` : '';
-      const raw = await callGeminiAPI([{ text: `Tạo ${count} câu hỏi trắc nghiệm Sinh học THPT ${langReq} về "${topic}" (level ${gameLevel})${refBlock}. Trả về JSON mảng [{"q":"...","opts":["...","...","...","..."],"ans":0,"exp":"..."}]` }], false, 2400, true);
-      const parsed = parseRobustJson(raw);
-      return Array.isArray(parsed) ? parsed.filter((x) => x?.q && Array.isArray(x.opts) && x.opts.length >= 2) : [];
+    function seedStarterQueue() {
+      if (questionQueue.length) return;
+      STARTER_DECK.forEach((item, idx) => {
+        questionQueue.push({ id: 'starter_' + idx, ans: item.ans, vi: item.vi, en: item.en });
+      });
     }
 
     function ensureGameBuffer(stage) {
-      if (questionQueue.length <= 3 && !isPrefetching) {
+      seedStarterQueue();
+      if (questionQueue.length <= 4 && !isPrefetching) {
         isPrefetching = true;
-        generateAiQuestionsFromLibrary(stage.topic, 6).then((list) => { questionQueue.push(...list); updateBufferBadge(); }).catch(() => {}).finally(() => { isPrefetching = false; });
+        const ref = uploadedContextText ? `\nTài liệu:\n${uploadedContextText.slice(0, 2500)}` : '';
+        callGeminiAPI([{ text: `Tạo 4 câu trắc nghiệm Sinh học THPT về "${stage.topic}"${ref}. Trả về JSON mảng [{"q":"...","opts":["...","...","...","..."],"ans":0,"exp":"..."}]` }], false, 1600, true)
+          .then((raw) => {
+            const arr = parseRobustJson(raw);
+            if (Array.isArray(arr)) arr.filter((x) => x?.q && Array.isArray(x.opts) && x.opts.length >= 2)
+              .forEach((x) => questionQueue.push({ q: x.q, opts: x.opts, ans: x.ans || 0, exp: x.exp || '' }));
+            updateBufferBadge();
+          }).catch(() => {}).finally(() => { isPrefetching = false; });
       }
     }
 
-    async function pickNextGameQuestion(stage) {
-      if (!questionQueue.length) { try { questionQueue.push(...await generateAiQuestionsFromLibrary(stage.topic, 6)); } catch (_) {} }
-      ensureGameBuffer(stage);
-      const next = questionQueue.length ? questionQueue.shift() : FALLBACK_GAME_Q;
-      updateBufferBadge();
-      return translateSingleMcq(next, currentLang);
+    function getLocalizedGameQ(item) {
+      if (item.vi && item.en) {
+        const side = item[currentLang] || item.vi;
+        return { q: side.q, opts: side.opts, ans: item.ans, exp: side.exp };
+      }
+      return item;
     }
 
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; }
-      return copy;
-    }
+    function shuffleArray(arr) { const c = [...arr]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; }
 
-    async function renderGameQuestionCard(qObj, keepTimer = false) {
+    function renderGameQuestionCard(item, keepTimer = false) {
+      const qObj = getLocalizedGameQ(item);
       document.getElementById('gameQuestion').textContent = `${currentLang === 'en' ? 'Q' : 'Câu'} ${gameLevel}: ${qObj.q}`;
-      const optBox = document.getElementById('gameOptions');
-      optBox.innerHTML = '';
+      const optBox = document.getElementById('gameOptions'); optBox.innerHTML = '';
       shuffleArray((qObj.opts || []).map((text, idx) => ({ text, isCorrect: idx === qObj.ans }))).forEach((o, i) => {
         const btn = document.createElement('button');
-        btn.className = 'p-btn';
-        btn.dataset.correct = o.isCorrect ? '1' : '0';
+        btn.className = 'p-btn'; btn.dataset.correct = o.isCorrect ? '1' : '0';
         btn.innerHTML = `<span class="p-key">${String.fromCharCode(65 + i)}</span><span>${escapeHtml(o.text)}</span>`;
         btn.onclick = () => answerQuestion(btn, o.isCorrect, qObj);
         optBox.appendChild(btn);
       });
-
       if (!keepTimer) {
         const stage = getCurrentStageInfo(gameLevel);
-        clearInterval(gameTimerInterval);
-        currentRemainingTime = stage.time;
-        const timerEl = document.getElementById('hudTimer');
-        timerEl.textContent = currentRemainingTime + 's';
-        gameTimerInterval = setInterval(() => {
-          currentRemainingTime--;
-          timerEl.textContent = currentRemainingTime + 's';
-          if (currentRemainingTime <= 0) { clearInterval(gameTimerInterval); timeoutQuestion(qObj); }
-        }, 1000);
+        clearInterval(gameTimerInterval); currentRemainingTime = stage.time;
+        const tEl = document.getElementById('hudTimer'); tEl.textContent = currentRemainingTime + 's';
+        gameTimerInterval = setInterval(() => { currentRemainingTime--; tEl.textContent = currentRemainingTime + 's'; if (currentRemainingTime <= 0) { clearInterval(gameTimerInterval); timeoutQuestion(qObj); } }, 1000);
       }
     }
 
-    async function nextQuestion() {
+    function nextQuestion() {
       if (gameHearts <= 0) { if (confirm(currentLang === 'en' ? 'Revive?' : 'Hồi sinh ngay?')) { gameHearts = 3; updateHud(); } else return; }
       if (gameLevel > 200) return showCelebrationModal();
+      seedStarterQueue();
+      const stage = getCurrentStageInfo(gameLevel);
+      ensureGameBuffer(stage);
       isAnswered = false;
       document.getElementById('gameActionBtn').classList.add('hidden');
       document.getElementById('gameExplain').style.display = 'none';
-      const stage = getCurrentStageInfo(gameLevel);
-      updateHud();
-      lastDisplayedGameQuestion = await pickNextGameQuestion(stage);
-      await renderGameQuestionCard(lastDisplayedGameQuestion, false);
+      const item = questionQueue.shift() || { ans: 0, vi: STARTER_DECK[0].vi, en: STARTER_DECK[0].en };
+      lastDisplayedGameQuestion = item;
+      updateBufferBadge(); updateHud();
+      renderGameQuestionCard(item, false);
     }
 
-    function answerQuestion(selectedBtn, isCorrect, qObj) {
-      if (isAnswered) return;
-      isAnswered = true;
-      clearInterval(gameTimerInterval);
+    function answerQuestion(btn, ok, qObj) {
+      if (isAnswered) return; isAnswered = true; clearInterval(gameTimerInterval);
       document.querySelectorAll('#gameOptions .p-btn').forEach((b) => (b.disabled = true));
-      const expEl = document.getElementById('gameExplain');
-      expEl.style.display = 'block';
-      if (isCorrect) {
-        selectedBtn.classList.add('correct');
-        const gain = 10 + Math.floor(currentRemainingTime / 2);
-        gameScore += gain; gameStreak++;
-        expEl.innerHTML = `<strong class="text-emerald">✓ ${currentLang === 'en' ? 'CORRECT' : 'CHÍNH XÁC'}</strong><br>${escapeHtml(qObj.exp || '')}`;
-        showToast(`+${gain}`);
-      } else {
-        selectedBtn.classList.add('wrong'); gameStreak = 0; gameHearts--;
-        expEl.innerHTML = `<strong class="text-rose">✗ ${currentLang === 'en' ? 'INCORRECT' : 'CHƯA ĐÚNG'}</strong><br>${escapeHtml(qObj.exp || '')}`;
-      }
+      const exp = document.getElementById('gameExplain'); exp.style.display = 'block';
+      if (ok) { btn.classList.add('correct'); const g = 10 + Math.floor(currentRemainingTime / 2); gameScore += g; gameStreak++; exp.innerHTML = `<strong class="text-emerald">✓ ${currentLang === 'en' ? 'CORRECT' : 'CHÍNH XÁC'}</strong><br>${escapeHtml(qObj.exp || '')}`; showToast(`+${g}`); }
+      else { btn.classList.add('wrong'); gameStreak = 0; gameHearts--; exp.innerHTML = `<strong class="text-rose">✗ ${currentLang === 'en' ? 'INCORRECT' : 'CHƯA ĐÚNG'}</strong><br>${escapeHtml(qObj.exp || '')}`; }
       gameLevel++; updateHud(); saveLocalProgress();
-      const btn = document.getElementById('gameActionBtn');
-      btn.classList.remove('hidden');
-      btn.textContent = gameLevel > 200 ? (currentLang === 'en' ? '🏆 NEW SET' : '🏆 MỞ BỘ MỚI') : (currentLang === 'en' ? 'Next Question ➔' : 'Câu Tiếp Theo ➔');
+      const nextBtn = document.getElementById('gameActionBtn'); nextBtn.classList.remove('hidden');
+      nextBtn.textContent = gameLevel > 200 ? (currentLang === 'en' ? '🏆 NEW SET' : '🏆 MỞ BỘ MỚI') : (currentLang === 'en' ? 'Next Question ➔' : 'Câu Tiếp Theo ➔');
     }
-
     function timeoutQuestion(qObj) {
-      if (isAnswered) return;
-      isAnswered = true; gameHearts--; gameStreak = 0; updateHud(); saveLocalProgress();
-      const expEl = document.getElementById('gameExplain');
-      expEl.style.display = 'block';
-      expEl.innerHTML = `<strong class="text-rose">⏰ ${currentLang === 'en' ? 'TIME UP' : 'HẾT GIỜ'}</strong><br>${escapeHtml(qObj.exp || '')}`;
-      const btn = document.getElementById('gameActionBtn');
-      btn.classList.remove('hidden');
-      btn.textContent = currentLang === 'en' ? 'Next Question ➔' : 'Câu Tiếp Theo ➔';
+      if (isAnswered) return; isAnswered = true; gameHearts--; gameStreak = 0; updateHud(); saveLocalProgress();
+      const exp = document.getElementById('gameExplain'); exp.style.display = 'block'; exp.innerHTML = `<strong class="text-rose">⏰ ${currentLang === 'en' ? 'TIME UP' : 'HẾT GIỜ'}</strong><br>${escapeHtml(qObj.exp || '')}`;
+      const nextBtn = document.getElementById('gameActionBtn'); nextBtn.classList.remove('hidden'); nextBtn.textContent = currentLang === 'en' ? 'Next Question ➔' : 'Câu Tiếp Theo ➔';
     }
-
-    function use5050() {
-      if (remain5050 <= 0 || isAnswered) return;
-      remain5050--; updateHud(); saveLocalProgress();
-      Array.from(document.querySelectorAll('#gameOptions .p-btn')).filter((b) => b.dataset.correct !== '1').slice(0, 2).forEach((b) => b.classList.add('eliminated'));
-    }
-    function useAdrenaline() {
-      if (remainAdrenaline <= 0 || isAnswered) return;
-      remainAdrenaline--; currentRemainingTime += 15; document.getElementById('hudTimer').textContent = currentRemainingTime + 's';
-      updateHud(); saveLocalProgress();
-    }
+    function use5050() { if (remain5050 <= 0 || isAnswered) return; remain5050--; updateHud(); saveLocalProgress(); Array.from(document.querySelectorAll('#gameOptions .p-btn')).filter((b) => b.dataset.correct !== '1').slice(0, 2).forEach((b) => b.classList.add('eliminated')); }
+    function useAdrenaline() { if (remainAdrenaline <= 0 || isAnswered) return; remainAdrenaline--; currentRemainingTime += 15; document.getElementById('hudTimer').textContent = currentRemainingTime + 's'; updateHud(); saveLocalProgress(); }
     function showCelebrationModal() { document.getElementById('certScore').textContent = String(gameScore); document.getElementById('celebrationModal').classList.add('open'); }
-    async function startNewGamePlus() {
-      document.getElementById('celebrationModal').classList.remove('open');
-      gameCycleCount++; gameLevel = 1; gameHearts = 3; questionQueue = [];
-      updateHud(); updateBufferBadge(); saveLocalProgress();
-      ensureGameBuffer(STAGE_CONFIG[0]); await nextQuestion();
-    }
+    function startNewGamePlus() { document.getElementById('celebrationModal').classList.remove('open'); gameCycleCount++; gameLevel = 1; gameHearts = 3; questionQueue = []; saveLocalProgress(); nextQuestion(); }
 
+    /* ---------- DETAILED PIXEL-ART LAB CANVAS ---------- */
     const pCanvas = document.getElementById('pixelStageCanvas');
     const pCtx = pCanvas.getContext('2d');
     let pTimer = 0;
+    function px(x, y, w, h, color) { pCtx.fillStyle = color; pCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
     function drawPixelArtScene() {
-      pTimer += 0.04;
-      pCtx.fillStyle = '#38bdf8'; pCtx.fillRect(0, 0, pCanvas.width, 150);
-      pCtx.fillStyle = '#0284c7'; pCtx.fillRect(0, 150, pCanvas.width, 230);
-      pCtx.fillStyle = '#15803d'; pCtx.fillRect(0, 138, pCanvas.width, 16);
-      const bounce = Math.sin(pTimer * 3) * 3;
-      pCtx.fillStyle = '#fef3c7'; pCtx.fillRect(256, 152 + bounce, 28, 28);
-      pCtx.fillStyle = '#ffffff'; pCtx.fillRect(252, 180 + bounce, 36, 36);
-      pCtx.fillStyle = '#0f172a'; pCtx.fillRect(350, 232, 24, 24);
+      pTimer += 0.05;
+      const W = pCanvas.width, H = pCanvas.height;
+      // Tường lab + cửa sổ
+      px(0, 0, W, 235, '#0f172a');
+      px(0, 235, W, 145, '#1e293b');
+      px(0, 232, W, 6, '#10b981');
+      // Cửa sổ kính nhìn ra bầu trời
+      px(36, 30, 140, 96, '#0284c7');
+      px(42, 36, 128, 84, '#38bdf8');
+      px(103, 36, 6, 84, '#0f172a');
+      px(42, 75, 128, 6, '#0f172a');
+      // Tủ mẫu vật & ống nghiệm
+      px(210, 42, 165, 142, '#1e3a5f');
+      px(216, 48, 153, 130, '#0b192c');
+      for (let r = 0; r < 2; r++) {
+        px(218, 102 + r * 54, 149, 6, '#475569');
+        for (let c = 0; c < 5; c++) {
+          const cols = ['#34d399', '#38bdf8', '#fbbf24', '#f472b6', '#a78bfa'];
+          px(230 + c * 28, 66 + r * 54, 14, 34, 'rgba(226,232,240,0.35)');
+          px(232 + c * 28, 82 + r * 54, 10, 16, cols[(r + c) % cols.length]);
+        }
+      }
+      // Bàn thí nghiệm
+      px(20, 248, 500, 18, '#334155');
+      px(20, 266, 500, 114, '#0f172a');
+      // Kính hiển vi bên trái
+      px(72, 206, 26, 42, '#64748b');
+      px(62, 242, 46, 8, '#475569');
+      px(78, 188, 14, 24, '#94a3b8');
+      // Bình cầu sủi bọt
+      px(428, 214, 28, 34, '#38bdf8');
+      px(436, 198, 12, 18, '#e2e8f0');
+      const bub = Math.floor((pTimer * 18) % 26);
+      px(438, 190 - bub, 6, 6, '#34d399');
+      px(446, 182 - ((bub + 9) % 26), 4, 4, '#7dd3fc');
+      // Nhân vật bác sĩ (Nữ/Nam)
+      const bob = Math.round(Math.sin(pTimer * 2.4) * 3);
+      const cx = 256, cy = 196 + bob;
+      px(cx - 18, 252, 36, 8, 'rgba(0,0,0,0.35)');
+      // Chân & giày
+      px(cx - 12, cy + 44, 9, 16, '#1e293b');
+      px(cx + 3, cy + 44, 9, 16, '#1e293b');
+      // Áo blouse
+      px(cx - 18, cy + 16, 36, 30, '#f8fafc');
+      px(cx - 6, cy + 16, 12, 24, '#10b981');
+      // Đầu & tóc theo giới tính
+      px(cx - 13, cy - 12, 26, 28, '#fde68a');
+      if (playerGender === 'female') {
+        px(cx - 16, cy - 18, 32, 12, '#7c2d12');
+        px(cx - 18, cy - 8, 6, 26, '#7c2d12');
+        px(cx + 12, cy - 8, 6, 26, '#7c2d12');
+      } else {
+        px(cx - 15, cy - 19, 30, 11, '#0f172a');
+      }
+      // Mắt
+      px(cx - 7, cy - 2, 4, 5, '#0f172a');
+      px(cx + 3, cy - 2, 4, 5, '#0f172a');
       requestAnimationFrame(drawPixelArtScene);
     }
 
     function updateHud() {
-      const stage = getCurrentStageInfo(gameLevel);
-      document.getElementById('hudLevelTitle').textContent = `LEVEL ${gameLevel} - ${(currentLang === 'en' ? stage.nameEn : stage.name).toUpperCase()}`;
-      document.getElementById('hudStageTitle').textContent = `${currentLang === 'en' ? 'Stage' : 'Chặng'} ${stage.stage}: ${currentLang === 'en' ? stage.locationEn : stage.location}`;
+      const s = getCurrentStageInfo(gameLevel);
+      document.getElementById('hudLevelTitle').textContent = `LEVEL ${gameLevel} - ${(currentLang === 'en' ? s.nameEn : s.name).toUpperCase()}`;
+      document.getElementById('hudStageTitle').textContent = `${currentLang === 'en' ? 'Stage' : 'Chặng'} ${s.stage}: ${currentLang === 'en' ? s.locationEn : s.location}`;
       document.getElementById('hudScore').textContent = `Score: ${gameScore}`;
       document.getElementById('hudStreak').textContent = `🔥 ${gameStreak}`;
       document.getElementById('hudHearts').textContent = '❤️'.repeat(Math.max(0, gameHearts)) + '🖤'.repeat(Math.max(0, 3 - gameHearts));
-      document.getElementById('life5050').innerHTML = `50:50<br>(x${remain5050})`;
-      document.getElementById('life5050').disabled = remain5050 <= 0;
-      document.getElementById('lifeTime').innerHTML = `+15s<br>(x${remainAdrenaline})`;
-      document.getElementById('lifeTime').disabled = remainAdrenaline <= 0;
+      document.getElementById('life5050').innerHTML = `50:50<br>(x${remain5050})`; document.getElementById('life5050').disabled = remain5050 <= 0;
+      document.getElementById('lifeTime').innerHTML = `+15s<br>(x${remainAdrenaline})`; document.getElementById('lifeTime').disabled = remainAdrenaline <= 0;
     }
 
+    /* ---------- EXAMS ---------- */
     let currentExamSeed = 430, activeExamMCQ = [], activeExamTF = [], activeExamShort = [];
     let thptTimerSeconds = 50 * 60, thptTimerInterval = null, isThptRunning = false, isThptSubmitted = false;
     const OFFICIAL_28_MCQ = [{ id: 1, q: 'Trong thí nghiệm tách chiết DNA, protease có vai trò trực tiếp là gì?', opts: ['Thủy phân protein histone và enzyme nội bào liên kết với DNA', 'Phá vỡ liên kết hydro giữa 2 mạch đơn DNA', 'Cắt DNA thành các đoạn bằng nhau', 'Trung hòa điện tích âm của nhóm phosphate'], ans: 0, sol: 'Protease thủy phân protein histone và nuclease.' }];
@@ -1262,41 +1050,22 @@
       document.getElementById('subViewMatrix').classList.toggle('hidden', tab !== 'matrix');
       renderPrivateLibraryUI();
     }
-
-    function resetThptTimer() {
-      clearInterval(thptTimerInterval); thptTimerInterval = null; isThptRunning = false; isThptSubmitted = false;
-      thptTimerSeconds = 50 * 60; updateThptTimerDisplay();
-      document.getElementById('btnStartThptTimer').textContent = I18N[currentLang].btn_start_timer;
-    }
-
+    function resetThptTimer() { clearInterval(thptTimerInterval); thptTimerInterval = null; isThptRunning = false; isThptSubmitted = false; thptTimerSeconds = 50 * 60; updateThptTimerDisplay(); document.getElementById('btnStartThptTimer').textContent = I18N[currentLang].btn_start_timer; }
     function toggleThptTimer() {
-      if (isThptSubmitted) return;
-      const btn = document.getElementById('btnStartThptTimer');
-      if (isThptRunning) { clearInterval(thptTimerInterval); isThptRunning = false; btn.textContent = currentLang === 'en' ? '▶️ Resume' : '▶️ Tiếp tục'; }
-      else {
-        isThptRunning = true; btn.textContent = currentLang === 'en' ? '⏸️ Pause' : '⏸️ Tạm dừng';
-        thptTimerInterval = setInterval(() => { thptTimerSeconds--; updateThptTimerDisplay(); if (thptTimerSeconds <= 0) { clearInterval(thptTimerInterval); submitExam(); } }, 1000);
-      }
+      if (isThptSubmitted) return; const b = document.getElementById('btnStartThptTimer');
+      if (isThptRunning) { clearInterval(thptTimerInterval); isThptRunning = false; b.textContent = currentLang === 'en' ? '▶️ Resume' : '▶️ Tiếp tục'; }
+      else { isThptRunning = true; b.textContent = currentLang === 'en' ? '⏸️ Pause' : '⏸️ Tạm dừng'; thptTimerInterval = setInterval(() => { thptTimerSeconds--; updateThptTimerDisplay(); if (thptTimerSeconds <= 0) { clearInterval(thptTimerInterval); submitExam(); } }, 1000); }
     }
-
-    function updateThptTimerDisplay() {
-      document.getElementById('thptTimerDisplay').textContent = `${String(Math.floor(thptTimerSeconds / 60)).padStart(2, '0')}:${String(thptTimerSeconds % 60).padStart(2, '0')}`;
-    }
+    function updateThptTimerDisplay() { document.getElementById('thptTimerDisplay').textContent = `${String(Math.floor(thptTimerSeconds / 60)).padStart(2, '0')}:${String(thptTimerSeconds % 60).padStart(2, '0')}`; }
 
     async function generateNewExam() {
       currentExamSeed = Math.floor(Math.random() * 899) + 100;
       const langReq = currentLang === 'en' ? 'in English only' : 'bằng tiếng Việt chuẩn';
-      const refBlock = uploadedContextText ? `\nTham khảo Thư Viện Đề:\n${uploadedContextText.slice(0, 3000)}` : '';
+      const ref = uploadedContextText ? `\nTham khảo Thư Viện Đề:\n${uploadedContextText.slice(0, 3000)}` : '';
       try {
-        const parsed = parseRobustJson(await callGeminiAPI([{ text: `Tạo đề thi Sinh học THPT ${langReq} gồm mcq, tf, short.${refBlock} Trả về JSON.` }], false, 3000, true));
-        activeExamMCQ = parsed.mcq?.length ? parsed.mcq : OFFICIAL_28_MCQ;
-        activeExamTF = parsed.tf?.length ? parsed.tf : OFFICIAL_28_TF;
-        activeExamShort = parsed.short?.length ? parsed.short : OFFICIAL_28_SHORT;
+        const p = parseRobustJson(await callGeminiAPI([{ text: `Tạo đề thi Sinh học THPT ${langReq} gồm mcq, tf, short.${ref} Trả về JSON.` }], false, 2600, true));
+        activeExamMCQ = p.mcq?.length ? p.mcq : OFFICIAL_28_MCQ; activeExamTF = p.tf?.length ? p.tf : OFFICIAL_28_TF; activeExamShort = p.short?.length ? p.short : OFFICIAL_28_SHORT;
       } catch (_) { activeExamMCQ = [...OFFICIAL_28_MCQ]; activeExamTF = [...OFFICIAL_28_TF]; activeExamShort = [...OFFICIAL_28_SHORT]; }
-      if (currentLang === 'en') {
-        const conv = await translateExamItems(activeExamMCQ, activeExamTF, activeExamShort, 'en');
-        activeExamMCQ = conv.mcqList; activeExamTF = conv.tfList; activeExamShort = conv.shortList;
-      }
       renderExam(); resetThptTimer();
     }
 
@@ -1305,8 +1074,8 @@
       document.getElementById('examCodeTag').textContent = `${currentLang === 'en' ? 'EXAM CODE' : 'MÃ ĐỀ'}: 0${currentExamSeed}`;
       let html = `<h3 class="text-emerald" style="margin:1rem 0 0.6rem;">${currentLang === 'en' ? 'PART I. Multiple Choice' : 'PHẦN I. Trắc nghiệm'}</h3>`;
       activeExamMCQ.forEach((q, i) => {
-        const shuffled = shuffleArray((q.opts || []).map((t, idx) => ({ t, ok: idx === q.ans })));
-        html += `<div class="glass question-item"><h4>${i + 1}. ${escapeHtml(q.q)}</h4><div class="mcq-opts">${shuffled.map((o, oi) => `<label><input type="radio" name="mcq_${i}" value="${o.ok ? 1 : 0}" /> <strong>${String.fromCharCode(65 + oi)}.</strong> ${escapeHtml(o.t)}</label>`).join('')}</div><div class="exam-solution-box" id="sol_mcq_${i}">💡 ${escapeHtml(q.sol || '')}</div></div>`;
+        const sh = shuffleArray((q.opts || []).map((t, idx) => ({ t, ok: idx === q.ans })));
+        html += `<div class="glass question-item"><h4>${i + 1}. ${escapeHtml(q.q)}</h4><div class="mcq-opts">${sh.map((o, oi) => `<label><input type="radio" name="mcq_${i}" value="${o.ok ? 1 : 0}" /> <strong>${String.fromCharCode(65 + oi)}.</strong> ${escapeHtml(o.t)}</label>`).join('')}</div><div class="exam-solution-box" id="sol_mcq_${i}">💡 ${escapeHtml(q.sol || '')}</div></div>`;
       });
       html += `<h3 class="text-amber" style="margin:1.4rem 0 0.6rem;">${currentLang === 'en' ? 'PART II. True / False' : 'PHẦN II. Đúng / Sai'}</h3>`;
       activeExamTF.forEach((q, i) => {
@@ -1321,8 +1090,7 @@
     }
 
     function submitExam() {
-      if (isThptSubmitted) return;
-      isThptSubmitted = true; clearInterval(thptTimerInterval);
+      if (isThptSubmitted) return; isThptSubmitted = true; clearInterval(thptTimerInterval);
       let ok = 0, total = 0;
       activeExamMCQ.forEach((_, i) => { total++; if (document.querySelector(`input[name="mcq_${i}"]:checked`)?.value === '1') ok++; document.getElementById(`sol_mcq_${i}`).style.display = 'block'; });
       activeExamTF.forEach((q, i) => (q.items || []).forEach((it, itIdx) => { total++; const s = document.querySelector(`input[name="tf_${i}_${itIdx}"]:checked`); if (s && ((s.value === 'true') === Boolean(it.correct))) ok++; document.getElementById(`sol_tf_${i}_${itIdx}`).style.display = 'block'; }));
@@ -1339,75 +1107,52 @@
     }
     function removeMatrixImage(e, i) { e?.stopPropagation(); matrixBase64Images.splice(i, 1); renderMatrixGallery(); }
     function clearAllMatrixImages(e) { e?.stopPropagation(); matrixBase64Images = []; renderMatrixGallery(); }
-    async function handleMatrixUpload(event) {
-      for (const f of Array.from(event.target.files || [])) {
-        const dataUrl = await readFileAsDataUrl(f);
-        matrixBase64Images.push({ dataUrl, base64: String(dataUrl).split(',')[1], mimeType: f.type || 'image/jpeg' });
-      }
-      renderMatrixGallery(); event.target.value = '';
-    }
+    async function handleMatrixUpload(event) { for (const f of Array.from(event.target.files || [])) { const d = await readFileAsDataUrl(f); matrixBase64Images.push({ dataUrl: d, base64: String(d).split(',')[1], mimeType: f.type || 'image/jpeg' }); } renderMatrixGallery(); event.target.value = ''; }
     function toggleMatrixTimer() {
-      const btn = document.getElementById('btnStartMatrixTimer');
-      if (isMatrixRunning) { clearInterval(matrixTimerInterval); isMatrixRunning = false; btn.textContent = currentLang === 'en' ? '▶️ Resume' : '▶️ Tiếp tục'; }
-      else {
-        isMatrixRunning = true; btn.textContent = currentLang === 'en' ? '⏸️ Pause' : '⏸️ Tạm dừng';
-        matrixTimerInterval = setInterval(() => { matrixTimerSeconds--; document.getElementById('matrixTimerDisplay').textContent = `${String(Math.floor(matrixTimerSeconds / 60)).padStart(2, '0')}:${String(matrixTimerSeconds % 60).padStart(2, '0')}`; }, 1000);
-      }
+      const b = document.getElementById('btnStartMatrixTimer');
+      if (isMatrixRunning) { clearInterval(matrixTimerInterval); isMatrixRunning = false; b.textContent = currentLang === 'en' ? '▶️ Resume' : '▶️ Tiếp tục'; }
+      else { isMatrixRunning = true; b.textContent = currentLang === 'en' ? '⏸️ Pause' : '⏸️ Tạm dừng'; matrixTimerInterval = setInterval(() => { matrixTimerSeconds--; document.getElementById('matrixTimerDisplay').textContent = `${String(Math.floor(matrixTimerSeconds / 60)).padStart(2, '0')}:${String(matrixTimerSeconds % 60).padStart(2, '0')}`; }, 1000); }
     }
 
     async function generateExamFromMatrix() {
       const promptText = document.getElementById('matrixTextPrompt').value.trim();
-      const useLibCtx = document.getElementById('useLibraryContextInMatrix')?.checked !== false;
+      const useLib = document.getElementById('useLibraryContextInMatrix')?.checked !== false;
       const btn = document.getElementById('btnGenMatrix'); btn.disabled = true;
       const wrap = document.getElementById('matrixResultWrap'), box = document.getElementById('matrixExamContent');
       wrap.style.display = 'block'; box.innerHTML = `<p class="text-emerald">${currentLang === 'en' ? 'Generating...' : 'Đang tạo đề...'}</p>`;
       const langReq = currentLang === 'en' ? 'in English only' : 'bằng tiếng Việt chuẩn';
-      const libRef = useLibCtx && uploadedContextText ? `\nDữ liệu Thư Viện Đề:\n${uploadedContextText.slice(0, 4500)}` : '';
-      let questions = [];
+      const ref = useLib && uploadedContextText ? `\nDữ liệu Thư Viện Đề:\n${uploadedContextText.slice(0, 4500)}` : '';
+      let qs = [];
       try {
-        const parts = [{ text: `Tạo 8 câu hỏi trắc nghiệm Sinh học THPT ${langReq} bám sát: "${promptText || 'Sinh học THPT'}"${libRef}. Trả về JSON mảng [{"q":"...","opts":["...","...","...","..."],"ans":0,"exp":"..."}]` }];
+        const parts = [{ text: `Tạo 8 câu trắc nghiệm Sinh học THPT ${langReq} bám sát: "${promptText || 'Sinh học THPT'}"${ref}. Trả về JSON mảng [{"q":"...","opts":["...","...","...","..."],"ans":0,"exp":"..."}]` }];
         matrixBase64Images.forEach((img) => parts.push({ inline_data: { mime_type: img.mimeType, data: img.base64 } }));
-        const parsed = parseRobustJson(await callGeminiAPI(parts, false, 2800, true));
-        if (Array.isArray(parsed)) questions = parsed.filter((x) => x?.q && Array.isArray(x.opts) && x.opts.length >= 2);
+        const p = parseRobustJson(await callGeminiAPI(parts, false, 2600, true));
+        if (Array.isArray(p)) qs = p.filter((x) => x?.q && Array.isArray(x.opts) && x.opts.length >= 2);
       } catch (_) {}
-      if (!questions.length) questions = [FALLBACK_GAME_Q];
-      document.getElementById('matrixTimerBox').style.display = 'flex';
-      document.getElementById('btnStartMatrixTimer').style.display = 'inline-block';
+      if (!qs.length) qs = STARTER_DECK.map((x) => ({ ...(x[currentLang] || x.vi), ans: x.ans }));
+      document.getElementById('matrixTimerBox').style.display = 'flex'; document.getElementById('btnStartMatrixTimer').style.display = 'inline-block';
       box.innerHTML = `<h3 class="text-amber" style="margin-bottom:1rem;">📑 ${currentLang === 'en' ? 'Custom Exam' : 'Đề Kiểm Tra Tự Tạo'}</h3>` +
-        questions.map((q, idx) => `<div class="glass question-item"><h4>${idx + 1}. ${escapeHtml(q.q)}</h4><div class="mcq-opts">${shuffleArray((q.opts || []).map((t, i) => ({ t, ok: i === q.ans }))).map((o, oi) => `<label><input type="radio" name="mexam_${idx}" value="${o.ok ? 1 : 0}" /> <strong>${String.fromCharCode(65 + oi)}.</strong> ${escapeHtml(o.t)}</label>`).join('')}</div><div class="exam-solution-box" id="msol_${idx}">💡 ${escapeHtml(q.exp || '')}</div></div>`).join('') +
-        `<button class="submit-exam-btn" onclick="gradeCombinedMatrixExam(${questions.length})">${currentLang === 'en' ? 'CHECK ANSWERS' : 'NỘP & XEM LỜI GIẢI'}</button>`;
+        qs.map((q, idx) => `<div class="glass question-item"><h4>${idx + 1}. ${escapeHtml(q.q)}</h4><div class="mcq-opts">${shuffleArray((q.opts || []).map((t, i) => ({ t, ok: i === q.ans }))).map((o, oi) => `<label><input type="radio" name="mexam_${idx}" value="${o.ok ? 1 : 0}" /> <strong>${String.fromCharCode(65 + oi)}.</strong> ${escapeHtml(o.t)}</label>`).join('')}</div><div class="exam-solution-box" id="msol_${idx}">💡 ${escapeHtml(q.exp || '')}</div></div>`).join('') +
+        `<button class="submit-exam-btn" onclick="gradeCombinedMatrixExam(${qs.length})">${currentLang === 'en' ? 'CHECK ANSWERS' : 'NỘP & XEM LỜI GIẢI'}</button>`;
       btn.disabled = false;
     }
+    function gradeCombinedMatrixExam(total) { let c = 0; for (let i = 0; i < total; i++) { if (document.querySelector(`input[name="mexam_${i}"]:checked`)?.value === '1') c++; document.getElementById(`msol_${i}`).style.display = 'block'; } showToast(`🎯 ${c} / ${total}`); }
 
-    function gradeCombinedMatrixExam(total) {
-      let c = 0;
-      for (let i = 0; i < total; i++) { if (document.querySelector(`input[name="mexam_${i}"]:checked`)?.value === '1') c++; document.getElementById(`msol_${i}`).style.display = 'block'; }
-      showToast(`🎯 ${c} / ${total}`);
-    }
-
+    /* ---------- CHAT, MODAL, TABS ---------- */
     let chatHistory = [];
     const toggleChat = () => document.getElementById('chatWindow').classList.toggle('open');
     async function sendChat() {
-      const inp = document.getElementById('chatInput'), txt = inp.value.trim();
-      if (!txt) return;
-      const msgs = document.getElementById('chatMessages');
-      msgs.innerHTML += `<div class="msg user">${escapeHtml(txt)}</div>`; inp.value = '';
+      const inp = document.getElementById('chatInput'), txt = inp.value.trim(); if (!txt) return;
+      const msgs = document.getElementById('chatMessages'); msgs.innerHTML += `<div class="msg user">${escapeHtml(txt)}</div>`; inp.value = '';
       const bDiv = document.createElement('div'); bDiv.className = 'msg bot'; bDiv.textContent = '...'; msgs.appendChild(bDiv);
       chatHistory.push({ role: 'user', parts: [{ text: txt }] });
-      try { const reply = await callGeminiAPI(chatHistory.slice(-6), true); chatHistory.push({ role: 'model', parts: [{ text: reply }] }); bDiv.innerHTML = formatMarkdown(reply); }
-      catch (err) { bDiv.textContent = err.message; }
+      try { const r = await callGeminiAPI(chatHistory.slice(-6), true); chatHistory.push({ role: 'model', parts: [{ text: r }] }); bDiv.innerHTML = formatMarkdown(r); } catch (e) { bDiv.textContent = e.message; }
       msgs.scrollTop = msgs.scrollHeight;
     }
 
     document.getElementById('apikeyBtn').addEventListener('click', () => { document.getElementById('apiKeyInput').value = GEMINI_API_KEY; document.getElementById('apiKeyModal').classList.add('open'); });
     const closeApiKeyModal = () => document.getElementById('apiKeyModal').classList.remove('open');
     function saveApiKey() { const v = document.getElementById('apiKeyInput').value.trim(); if (v) { GEMINI_API_KEY = v; localStorage.setItem('bioquest_gemini_key', v); closeApiKeyModal(); } }
-
-    document.getElementById('authBtn').addEventListener('click', async () => {
-      if (!auth) return;
-      try { if (currentUser) await auth.signOut(); else await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
-      catch (e) { showToast(e.message, true); }
-    });
 
     function switchTab(tabId) {
       document.querySelectorAll('.tab-content').forEach((el) => el.classList.remove('active'));
@@ -1419,21 +1164,20 @@
       if (tabId === 'exam') { renderExam(); renderPrivateLibraryUI(); }
       if (tabId === 'game') { updateBufferBadge(); ensureGameBuffer(getCurrentStageInfo(gameLevel)); }
     }
+    document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
 
-    document.querySelectorAll('.nav-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
     if (auth) {
       auth.onAuthStateChanged((u) => {
-        currentUser = u;
-        document.getElementById('authBtnLabel').textContent = u ? (u.displayName?.split(' ')[0] || u.email || 'Account') : (currentLang === 'en' ? 'Sign In' : 'Đăng nhập');
-        renderPrivateLibraryUI();
+        if (u) { currentUser = { email: u.email, displayName: u.displayName, provider: 'google' }; localStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify(currentUser)); refreshAuthLabel(); }
       });
     }
 
-    window.addEventListener('DOMContentLoaded', async () => {
-      loadLocalProgress(); loadPrivateAssets();
+    window.addEventListener('DOMContentLoaded', () => {
+      try { const saved = JSON.parse(localStorage.getItem(LOCAL_AUTH_KEY) || 'null'); if (saved?.email) currentUser = saved; } catch (_) {}
+      loadLocalProgress(); loadPrivateAssets(); seedStarterQueue();
       applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'light');
-      await applyLanguage(localStorage.getItem(LANG_STORAGE_KEY) || 'vi');
-      renderExam(); resetThptTimer(); updateHud(); updateBentoStats(); updateBufferBadge();
+      applyLanguage(localStorage.getItem(LANG_STORAGE_KEY) || 'vi');
+      refreshAuthLabel(); resetThptTimer(); updateBufferBadge();
       drawPixelArtScene(); ensureGameBuffer(getCurrentStageInfo(gameLevel));
     });
   </script>
