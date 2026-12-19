@@ -1,729 +1,1431 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BioQuest 2026 - Đột Phá Sinh Học THPT</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioQuest 2026</title>
+  <style>
+    :root {
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-accent: rgba(16, 185, 129, 0.45);
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-soft: #64748b;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --accent-text: #047857;
+      --cyan: #0284c7;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --shadow-float: 0 12px 28px rgba(2, 132, 199, 0.25);
+    }
 
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script>
-  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-</script>
+    body.dark-mode {
+      --surface: #0f172a;
+      --surface-alt: #1e293b;
+      --surface-hover: #334155;
+      --border: #334155;
+      --border-accent: rgba(52, 211, 153, 0.45);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-soft: #94a3b8;
+      --accent-text: #34d399;
+    }
 
-<style>
-:root {
-  --emerald: #10b981;
-  --emerald-glow: rgba(16, 185, 129, 0.45);
-  --cyan: #06b6d4;
-  --amber: #f59e0b;
-  --rose: #f43f5e;
-  --glass-card: rgba(15, 23, 42, 0.92);
-  --glass-border: rgba(16, 185, 129, 0.35);
-}
-body.light-theme {
-  --glass-card: rgba(255, 255, 255, 0.92);
-  --glass-border: rgba(13, 148, 136, 0.35);
-  color: #0f172a;
-}
-* { margin:0; padding:0; box-sizing:border-box; }
-body {
-  font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-  background:
-    radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.22) 0%, transparent 50%),
-    radial-gradient(circle at 85% 25%, rgba(6, 182, 212, 0.18) 0%, transparent 50%),
-    linear-gradient(160deg, rgba(6, 11, 22, 0.72) 0%, rgba(9, 21, 38, 0.68) 48%, rgba(5, 30, 27, 0.75) 100%),
-    url('bg-greenhouse.jpg') center/cover no-repeat fixed;
-  color: #f1f5f9;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
-body.light-theme {
-  background: linear-gradient(135deg, #ecfdf5, #e0f2fe) fixed;
-}
-h1,h2,h3,h4 { font-family: 'Montserrat', sans-serif; }
-.num-font { font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--surface-alt);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
 
-#toastContainer {
-  position: fixed; top: 1.2rem; left: 50%; transform: translateX(-50%);
-  z-index: 100000; display: flex; flex-direction: column; gap: 0.5rem; pointer-events: none;
-}
-.toast-msg {
-  pointer-events: auto; min-width: 300px; max-width: 90vw;
-  background: rgba(15, 23, 42, 0.96); border: 1px solid var(--emerald);
-  box-shadow: 0 10px 30px rgba(0,0,0,0.7); color: #fff; padding: 0.7rem 1.3rem;
-  border-radius: 999px; font-size: 0.9rem; font-weight: 600; display: flex; gap: 0.5rem;
-}
-.toast-msg.error { border-color: var(--rose); }
+    #toastContainer {
+      position: fixed; top: 1rem; right: 1rem; z-index: 10000;
+      display: flex; flex-direction: column; gap: 0.5rem;
+    }
+    .toast-msg {
+      background: var(--surface); border: 1px solid var(--emerald); color: var(--text-main);
+      padding: 0.65rem 1rem; border-radius: 10px; box-shadow: var(--shadow-float);
+      display: flex; gap: 0.5rem; font-size: 0.88rem; font-weight: 600;
+    }
+    .toast-msg.error { border-color: var(--rose); }
 
-.navbar {
-  position: sticky; top:0; z-index:1000;
-  background: rgba(6, 11, 22, 0.88); backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--glass-border); padding: 0.65rem 1.2rem;
-  display: flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:0.6rem;
-}
-body.light-theme .navbar { background: rgba(255, 255, 255, 0.92); }
-.logo {
-  font-size:1.4rem; font-weight:800;
-  background: linear-gradient(90deg,#10b981,#06b6d4,#38bdf8);
-  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-  display:flex; align-items:center; gap:0.4rem;
-}
-.logo span.badge {
-  font-size: 0.7rem; padding: 2px 7px; border-radius: 4px;
-  background: rgba(16,185,129,0.2); border: 1px solid var(--emerald);
-  color: #a7f3d0; font-weight:700; -webkit-text-fill-color: #a7f3d0;
-}
-.nav-tabs { display:flex; gap:0.35rem; flex-wrap:wrap; }
-.nav-btn {
-  background: transparent; border:1px solid transparent; color:#94a3b8;
-  padding:0.45rem 0.85rem; border-radius:999px; font-size:0.88rem; font-weight:600;
-  cursor:pointer; transition: all 0.2s; font-family:inherit;
-}
-.nav-btn:hover, .nav-btn.active {
-  background: linear-gradient(135deg,rgba(16,185,129,0.28),rgba(6,182,212,0.22));
-  color:#fff; border-color:var(--emerald);
-}
-body.light-theme .nav-btn { color: #334155; }
-body.light-theme .nav-btn.active { color: #064e3b; }
-.nav-right { display:flex; align-items:center; gap:0.5rem; }
-.icon-btn {
-  height:36px; padding:0 0.75rem; border-radius:999px;
-  background:rgba(255,255,255,0.08); border:1px solid var(--glass-border);
-  color:#e2e8f0; cursor:pointer; font-size:0.85rem; font-weight:600; font-family:inherit;
-}
-body.light-theme .icon-btn { color: #0f172a; background: rgba(15,23,42,0.06); }
-.auth-btn {
-  background:linear-gradient(135deg,#10b981,#0d9488); border:none; color:#fff;
-  padding:0.45rem 1rem; border-radius:999px; font-weight:700; cursor:pointer; font-size:0.85rem; font-family:inherit;
-}
+    .glass { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
+    .app-shell { display: flex; min-height: 100vh; }
 
-.main { max-width:1200px; margin:0 auto; padding:1.2rem 1rem 6rem; }
-.tab-content { display:none; }
-.tab-content.active { display:block; }
+    .sidebar {
+      width: 250px; background: var(--surface); border-right: 1px solid var(--border);
+      padding: 1rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: sticky; top: 0; height: 100vh;
+    }
+    .sidebar.collapsed { width: 76px; }
+    .sidebar.collapsed .brand-text,
+    .sidebar.collapsed .nav-label,
+    .sidebar.collapsed .sidebar-footer-label,
+    .sidebar.collapsed .owner-badge-box { display: none; }
 
-.glass {
-  background: var(--glass-card); backdrop-filter: blur(14px);
-  border:1px solid var(--glass-border); border-radius:1rem;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.35);
-}
-.banner { text-align:center; padding:2.6rem 1.2rem; margin-bottom:1.5rem; }
-.banner h1 { font-size:clamp(1.8rem,3.8vw,2.5rem); margin-bottom:0.5rem; }
-.banner p { color:#cbd5e1; max-width:660px; margin:0 auto 1.2rem; line-height:1.6; }
-body.light-theme .banner p { color: #334155; }
-.btn-primary {
-  background:linear-gradient(135deg,#10b981,#0d9488); border:none; color:#fff;
-  padding:0.6rem 1.3rem; border-radius:999px; font-weight:700; cursor:pointer; font-family:inherit;
-}
-.btn-secondary {
-  background: rgba(255,255,255,0.08); border: 1px solid var(--glass-border); color: #e2e8f0;
-  padding:0.6rem 1.2rem; border-radius:999px; font-weight:600; cursor:pointer; font-family:inherit;
-}
-body.light-theme .btn-secondary { color: #0f172a; background: rgba(15,23,42,0.06); }
+    .sidebar-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+    .logo { display: flex; align-items: center; gap: 0.45rem; font-weight: 800; font-size: 1.05rem; }
+    .badge { font-size: 0.7rem; padding: 2px 6px; border-radius: 999px; background: rgba(16, 185, 129, 0.16); color: var(--accent-text); }
+    .collapse-btn, .sidebar-util-btn, .auth-btn, .nav-btn {
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-main);
+      border-radius: 10px; cursor: pointer; font-family: inherit;
+    }
+    .collapse-btn { padding: 0.35rem 0.6rem; }
+    .nav-list { display: flex; flex-direction: column; gap: 0.4rem; }
+    .nav-btn {
+      width: 100%; padding: 0.7rem 0.85rem; display: flex; align-items: center; gap: 0.65rem;
+      font-weight: 600; text-align: left;
+    }
+    .nav-btn.active { background: rgba(16, 185, 129, 0.15); border-color: var(--emerald); color: var(--accent-text); }
 
-.grid-4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; }
-.feature-card { text-align:center; cursor:pointer; padding:1.4rem 1rem; transition:transform 0.2s; }
-.feature-card:hover { transform:translateY(-4px); border-color:var(--emerald); }
-.feature-card .icon { font-size:2.2rem; margin-bottom:0.4rem; }
-.feature-card h3 { font-size:1.1rem; margin-bottom:0.3rem; color:#6ee7b7; }
-.feature-card p { font-size:0.85rem; color:#94a3b8; line-height:1.45; }
+    .sidebar-bottom { display: flex; flex-direction: column; gap: 0.45rem; }
+    .sidebar-util-btn, .auth-btn {
+      width: 100%; padding: 0.58rem 0.75rem; display: flex; align-items: center; gap: 0.55rem;
+      font-size: 0.86rem; font-weight: 600;
+    }
+    .auth-btn { background: linear-gradient(135deg, #059669, #0284c7); color: #fff; border: none; }
+    .owner-badge-box {
+      font-size: 0.74rem; padding: 0.45rem 0.6rem; border-radius: 8px;
+      background: rgba(2, 132, 199, 0.12); color: var(--cyan); word-break: break-all;
+    }
 
-.game-viewport {
-  position: relative; max-width: 580px; margin: 0 auto 1.5rem;
-  background: #000; border: 2px solid #34d399; border-radius: 16px; overflow: hidden;
-}
-.pixel-hud {
-  position: absolute; top: 8px; left: 8px; right: 8px;
-  display: flex; justify-content: space-between; align-items: center;
-  background: rgba(4, 47, 46, 0.92); border: 2px solid #34d399;
-  border-radius: 8px; padding: 6px 12px; z-index: 10;
-}
-.hud-title { color: #a7f3d0; font-size: 0.78rem; font-weight: 800; }
-.hud-title small { color: #6ee7b7; font-size: 0.7rem; display: block; }
-.hud-stats { display: flex; align-items: center; gap: 6px; }
-.hud-tag {
-  background: rgba(0,0,0,0.7); padding: 4px 7px; border-radius: 6px;
-  border: 1px solid #10b981; color: #fbbf24; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
-}
-.lifelines-overlay { position: absolute; top: 56px; right: 10px; display: flex; flex-direction: column; gap: 6px; z-index: 10; }
-.life-badge {
-  background: rgba(15,23,42,0.92); border: 1px solid #38bdf8; color: #7dd3fc;
-  font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.7rem; padding: 5px 8px; border-radius: 6px; cursor: pointer;
-}
-.life-badge:disabled { opacity: 0.35; cursor: not-allowed; }
-#pixelStageCanvas { width: 100%; height: 400px; display: block; image-rendering: pixelated; }
-.game-quiz-panel { background: #090f1d; border-top: 3px solid #10b981; padding: 1.1rem; }
-.quiz-q-text { font-size: 0.95rem; line-height: 1.55; color: #f1f5f9; margin-bottom: 0.85rem; font-weight: 600; }
-.pixel-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-@media (max-width: 600px) { .pixel-options { grid-template-columns: 1fr; } }
-.p-btn {
-  text-align: left; background: #1e293b; border: 1px solid #334155; color: #cbd5e1;
-  padding: 0.65rem 0.85rem; border-radius: 8px; cursor: pointer; font-family: inherit;
-  font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem;
-}
-.p-btn.correct { background: rgba(16, 185, 129, 0.35) !important; border-color: #10b981 !important; color: #a7f3d0 !important; }
-.p-btn.wrong { background: rgba(239, 68, 68, 0.35) !important; border-color: #ef4444 !important; color: #fca5a5 !important; }
-.p-btn.eliminated { opacity: 0.2; pointer-events: none; text-decoration: line-through; }
-.p-key { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; background: rgba(0,0,0,0.5); border: 1px solid #10b981; color: #6ee7b7; padding: 2px 6px; border-radius: 4px; }
-.quiz-solution { margin-top: 0.8rem; background: rgba(6, 78, 59, 0.45); border-left: 4px solid var(--emerald); padding: 0.8rem; border-radius: 6px; font-size: 0.88rem; display: none; }
+    .mobile-topbar {
+      display: none; position: sticky; top: 0; z-index: 50; background: var(--surface);
+      border-bottom: 1px solid var(--border); padding: 0.7rem 1rem; justify-content: space-between; align-items: center;
+    }
 
-.exam-subtabs { display:flex; gap:0.5rem; margin-bottom:1.2rem; flex-wrap:wrap; }
-.exam-subbtn {
-  padding:0.45rem 1rem; border-radius:999px; border:1px solid var(--glass-border);
-  background:rgba(255,255,255,0.05); color:#94a3b8; font-weight:600; cursor:pointer; font-family:inherit;
-}
-.exam-subbtn.active { background:linear-gradient(135deg,rgba(16,185,129,0.3),rgba(6,182,212,0.25)); color:#fff; border-color:var(--emerald); }
-.exam-timer-box { background: rgba(15,23,42,0.9); border: 2px solid var(--amber); border-radius: 999px; padding: 0.4rem 1.1rem; display: flex; gap: 0.5rem; font-weight: 800; color: #fbbf24; }
-.exam-timer-box.matrix-timer { border-color: var(--cyan); color: #38bdf8; }
-.question-item { margin-bottom:1.1rem; padding:1.2rem; }
-.question-item h4 { font-size:0.98rem; margin-bottom:0.75rem; line-height:1.55; }
-.mcq-opts label { display:block; padding:0.4rem 0.6rem; cursor:pointer; font-size:0.92rem; }
-.mcq-opts input { margin-right:0.6rem; accent-color:var(--emerald); }
-.tf-row { display:flex; justify-content:space-between; flex-wrap:wrap; background:rgba(15,23,42,0.6); padding:0.6rem 0.85rem; border-radius:0.5rem; margin-bottom:0.5rem; }
-.short-input { width:100%; max-width:240px; padding:0.55rem 0.8rem; border-radius:0.5rem; background:rgba(15,23,42,0.85); border:1px solid var(--glass-border); color:#fff; }
-.essay-textarea { width:100%; min-height:110px; padding:0.85rem; border-radius:0.6rem; background:rgba(15,23,42,0.85); border:1px solid var(--glass-border); color:#fff; }
-.submit-exam-btn { display:block; width:100%; max-width:380px; margin:1.8rem auto 1rem; padding:0.9rem; font-size:1.05rem; font-weight:800; background:linear-gradient(135deg,#10b981,#0d9488); border:none; color:#fff; border-radius:999px; cursor:pointer; }
-.exam-solution-box, .essay-hint-box { margin-top:0.75rem; padding:0.8rem 1rem; border-radius:0.5rem; font-size:0.88rem; display:none; }
-.exam-solution-box { background:rgba(6,78,59,0.45); border-left:4px solid var(--emerald); }
-.essay-hint-box { background:rgba(30,58,138,0.45); border-left:4px solid var(--cyan); }
+    .main-wrap { flex: 1; min-width: 0; }
+    .main { max-width: 1120px; margin: 0 auto; padding: 1.5rem; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
 
-.lab-modes { display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.2rem; }
-.mode-btn { padding:0.45rem 0.9rem; border-radius:999px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.05); color:#94a3b8; cursor:pointer; font-size:0.85rem; font-family:inherit; }
-.mode-btn.active { background:linear-gradient(135deg,rgba(16,185,129,0.3),rgba(6,182,212,0.2)); color:#fff; border-color:var(--emerald); }
-.lab-controls { display:flex; flex-wrap:wrap; gap:1.2rem; margin-bottom:1.2rem; }
-.lab-controls select { background:rgba(15,23,42,0.85); border:1px solid var(--glass-border); color:#6ee7b7; padding:0.55rem 0.8rem; border-radius:0.6rem; }
-.punnett { width:100%; border-collapse:collapse; margin:1rem 0; font-size:0.9rem; }
-.punnett th, .punnett td { border:1px solid var(--glass-border); padding:0.65rem; text-align:center; background:rgba(15,23,42,0.55); }
-.punnett th { background:rgba(16,185,129,0.25); color:#6ee7b7; }
-.lab-visual-canvas { width:100%; height:200px; border-radius:0.75rem; border:1px solid var(--glass-border); background:#090d16; display:block; margin-top:1rem; }
+    .btn-primary, .btn-secondary {
+      padding: 0.58rem 1rem; border-radius: 10px; font-weight: 700; cursor: pointer;
+      font-family: inherit; font-size: 0.88rem; border: 1px solid var(--border);
+    }
+    .btn-primary { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; border: none; }
+    .btn-secondary { background: var(--surface-alt); color: var(--text-main); }
 
-.search-box { width:100%; padding:0.75rem 1.1rem; border-radius:999px; background:rgba(15,23,42,0.75); border:1px solid var(--glass-border); color:#fff; font-size:0.95rem; margin-bottom:1rem; font-family:inherit; }
-.flash-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:1rem; }
-.flashcard { perspective:1000px; height:180px; cursor:pointer; }
-.flash-inner { position:relative; width:100%; height:100%; transition:transform 0.5s; transform-style:preserve-3d; }
-.flashcard.flipped .flash-inner { transform:rotateY(180deg); }
-.flash-front, .flash-back { position:absolute; inset:0; backface-visibility:hidden; display:flex; align-items:center; justify-content:center; text-align:center; padding:1.2rem; border-radius:1rem; font-size:0.92rem; }
-.flash-front { background:rgba(16,185,129,0.18); border:1px solid var(--emerald); }
-.flash-back { background:rgba(6,78,59,0.55); border:1px solid var(--cyan); transform:rotateY(180deg); }
+    .bento-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+    .bento-hero { grid-column: span 2; padding: 1.5rem; }
+    .bento-hero h1 { font-size: 1.65rem; margin-bottom: 0.5rem; }
+    .bento-hero p { color: var(--text-muted); line-height: 1.6; margin-bottom: 1rem; font-size: 0.94rem; }
+    .bento-stats { padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.65rem; }
+    .stat-pill { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0.85rem; border-radius: 10px; background: var(--surface-alt); }
+    .bento-card { padding: 1.2rem; cursor: pointer; }
+    .bento-card:hover { border-color: var(--emerald); }
+    .bento-card .icon { font-size: 1.5rem; margin-bottom: 0.45rem; }
+    .bento-card p { color: var(--text-muted); font-size: 0.88rem; margin-top: 0.35rem; line-height: 1.5; }
 
-.chatbot { position:fixed; bottom:1.2rem; right:1.2rem; z-index:999; width:390px; max-width:calc(100vw - 1.5rem); }
-.chat-toggle { width:56px; height:56px; border-radius:50%; background:linear-gradient(135deg,#10b981,#06b6d4); border:none; cursor:pointer; font-size:1.8rem; margin-left:auto; display:flex; align-items:center; justify-content:center; }
-.chat-window { display:none; flex-direction:column; height:500px; margin-bottom:0.6rem; border-radius:1rem; overflow:hidden; }
-.chat-window.open { display:flex; }
-.chat-header { background:linear-gradient(135deg,#059669,#0d9488); padding:0.75rem 1rem; font-weight:700; display:flex; justify-content:space-between; }
-.chat-messages { flex:1; overflow-y:auto; padding:0.8rem; background:rgba(15,23,42,0.92); display:flex; flex-direction:column; gap:0.6rem; }
-.msg { max-width:86%; padding:0.6rem 0.85rem; border-radius:0.75rem; font-size:0.88rem; line-height:1.45; }
-.msg.bot { background:rgba(16,185,129,0.22); align-self:flex-start; }
-.msg.user { background:rgba(59,130,246,0.32); align-self:flex-end; }
-.chat-preview-bar { display:none; align-items:center; justify-content:space-between; padding:0.45rem 0.75rem; background:rgba(6,78,59,0.45); font-size:0.8rem; }
-.chat-preview-bar.show { display:flex; }
-.chat-preview-thumb { height:44px; border-radius:6px; }
-.chat-remove-img { background:rgba(244,63,94,0.25); border:1px solid var(--rose); color:#fda4af; border-radius:50%; width:22px; height:22px; cursor:pointer; }
-.chat-input-wrap { display:flex; border-top:1px solid var(--glass-border); background:rgba(15,23,42,0.95); }
-.chat-tool-btn { background:transparent; border:none; color:#6ee7b7; padding:0 0.55rem; cursor:pointer; font-size:1.15rem; }
-.chat-input { flex:1; background:transparent; border:none; color:#fff; padding:0.75rem; outline:none; }
-.chat-send { background:var(--emerald); border:none; color:#0f172a; padding:0 1.2rem; cursor:pointer; font-weight:700; }
+    /* ===== RPG GAME UI (MATCHING REFERENCE STYLE) ===== */
+    .game-char-bar {
+      max-width: 520px; margin: 0 auto 0.7rem; padding: 0.55rem 0.85rem;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;
+    }
+    .rpg-card {
+      max-width: 520px; margin: 0 auto; border-radius: 16px; overflow: hidden;
+      border: 2px solid #2dd4bf; background: #071626;
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.35);
+    }
+    .rpg-stage {
+      position: relative; width: 100%; aspect-ratio: 520 / 380; overflow: hidden;
+      background: linear-gradient(180deg, #4ade80 0%, #22c55e 34%, #0ea5e9 34%, #0284c7 100%);
+    }
+    #pixelStageCanvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 
-.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9999; display:none; align-items:center; justify-content:center; padding:1rem; }
-.modal-overlay.open { display:flex; }
-.cert-card { max-width:520px; width:100%; text-align:center; padding:2rem 1.5rem; border:2px solid #fbbf24; }
-.matrix-gallery { display:flex; flex-wrap:wrap; gap:0.6rem; justify-content:center; margin-top:0.85rem; }
-.matrix-thumb-item { position:relative; width:76px; height:76px; border-radius:8px; overflow:hidden; border:1.5px solid var(--emerald); }
-.matrix-thumb-item img { width:100%; height:100%; object-fit:cover; }
-.matrix-thumb-remove { position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%; background:rgba(244,63,94,0.92); color:#fff; border:none; cursor:pointer; }
-.matrix-thumb-badge { position:absolute; bottom:2px; left:3px; background:rgba(15,23,42,0.85); color:#6ee7b7; font-size:0.65rem; padding:1px 4px; border-radius:4px; }
+    .rpg-hud-top {
+      position: absolute; top: 0.6rem; left: 0.6rem; right: 0.6rem; z-index: 6;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;
+      pointer-events: none;
+    }
+    .rpg-hud-left {
+      background: rgba(6, 44, 54, 0.9); border: 2px solid #34d399; border-radius: 10px;
+      padding: 0.42rem 0.72rem; color: #ecfdf5; box-shadow: 0 6px 14px rgba(0,0,0,0.3);
+    }
+    .rpg-hud-line1 { display: flex; gap: 0.75rem; font-weight: 800; font-size: 0.9rem; }
+    .rpg-hud-line2 { display: flex; gap: 0.65rem; font-size: 0.76rem; color: #99f6e4; font-weight: 700; margin-top: 0.1rem; }
+    .rpg-score { color: #fde047; font-family: ui-monospace, monospace; }
+    .rpg-timer { color: #67e8f9; font-family: ui-monospace, monospace; }
 
-#confettiCanvas { position:fixed; inset:0; pointer-events:none !important; z-index:9999; display:none; }
-.text-emerald { color:#6ee7b7; } .text-amber { color:#fbbf24; } .text-rose { color:#f87171; } .text-cyan { color:#38bdf8; }
-.hidden { display:none !important; }
-</style>
+    .rpg-hud-right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.4rem; }
+    .rpg-streak-box {
+      background: rgba(6, 44, 54, 0.9); border: 2px solid #34d399; border-radius: 10px;
+      padding: 0.34rem 0.62rem; color: #fff; font-size: 0.8rem; font-weight: 800; text-align: right;
+    }
+    .rpg-tools { display: flex; gap: 0.4rem; pointer-events: auto; }
+    .rpg-tool-btn {
+      width: 58px; height: 58px; border-radius: 10px; border: 2px solid #38bdf8;
+      background: rgba(9, 25, 44, 0.92); color: #f0f9ff; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 0.68rem; font-weight: 800; gap: 2px;
+    }
+    .rpg-tool-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .rpg-dialog {
+      background: linear-gradient(180deg, #0b1e36 0%, #061222 100%);
+      border-top: 2px solid #38bdf8; padding: 0.95rem 1rem 1.05rem; color: #f8fafc;
+    }
+    .rpg-q { font-size: 0.96rem; line-height: 1.5; font-weight: 700; margin-bottom: 0.8rem; }
+    .rpg-q-num { color: #facc15; margin-right: 0.25rem; }
+    .rpg-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+    .rpg-opt {
+      display: flex; align-items: center; gap: 0.55rem; text-align: left;
+      padding: 0.65rem 0.78rem; border-radius: 10px; cursor: pointer;
+      background: rgba(13, 33, 60, 0.95); border: 2px solid #2563eb; color: #f8fafc;
+      font-family: inherit; font-size: 0.88rem; font-weight: 700;
+    }
+    .rpg-opt:hover:not(:disabled) { border-color: #4ade80; }
+    .rpg-key {
+      min-width: 26px; height: 26px; border-radius: 7px; display: inline-flex;
+      align-items: center; justify-content: center; font-family: ui-monospace, monospace;
+      font-weight: 900; background: #0f172a; border: 2px solid #38bdf8; color: #7dd3fc;
+    }
+    .rpg-opt.correct { border-color: #4ade80 !important; box-shadow: 0 0 14px rgba(74, 222, 128, 0.55); }
+    .rpg-opt.correct .rpg-key { border-color: #4ade80; color: #86efac; }
+    .rpg-opt.wrong { border-color: #fb7185 !important; background: rgba(127, 29, 29, 0.5) !important; }
+    .rpg-opt.eliminated { opacity: 0.25; pointer-events: none; text-decoration: line-through; }
+    .rpg-exp {
+      margin-top: 0.75rem; padding: 0.7rem 0.85rem; border-radius: 9px;
+      background: rgba(16, 185, 129, 0.16); border-left: 3px solid #34d399;
+      color: #d1fae5; font-size: 0.85rem; display: none;
+    }
+    .rpg-actions { display: flex; justify-content: center; margin-top: 0.75rem; }
+
+    .exam-subtabs, .lib-cat-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .exam-subbtn, .lib-cat-btn {
+      padding: 0.45rem 0.95rem; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-muted); font-weight: 600; cursor: pointer; font-family: inherit; font-size: 0.86rem;
+    }
+    .exam-subbtn.active, .lib-cat-btn.active { background: rgba(16, 185, 129, 0.16); color: var(--accent-text); border-color: var(--emerald); font-weight: 700; }
+    .exam-timer-box { background: var(--surface-alt); border: 2px solid var(--amber); border-radius: 999px; padding: 0.35rem 0.95rem; display: flex; align-items: center; gap: 0.4rem; font-weight: 800; color: var(--amber); }
+    .exam-timer-box.matrix-timer { border-color: var(--cyan); color: var(--cyan); }
+    .question-item { margin-bottom: 1rem; padding: 1.15rem; }
+    .question-item h4 { font-size: 0.96rem; margin-bottom: 0.7rem; line-height: 1.5; }
+    .mcq-opts label { display: block; padding: 0.4rem 0.6rem; cursor: pointer; border-radius: 8px; }
+    .mcq-opts label:hover { background: var(--surface-hover); }
+    .mcq-opts input { margin-right: 0.55rem; accent-color: var(--emerald); }
+    .tf-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; background: var(--surface-alt); padding: 0.6rem 0.85rem; border-radius: 8px; margin-bottom: 0.5rem; border: 1px solid var(--border); }
+    .tf-choices label { margin-left: 0.8rem; cursor: pointer; }
+    .short-input { width: 100%; max-width: 240px; padding: 0.55rem 0.8rem; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); color: var(--text-main); }
+    .submit-exam-btn { display: block; width: 100%; max-width: 420px; margin: 1.5rem auto 0.5rem; padding: 0.88rem; font-size: 1rem; font-weight: 800; background: linear-gradient(135deg, #059669, #0d9488); border: none; color: #fff; border-radius: 999px; cursor: pointer; }
+    .exam-solution-box { margin-top: 0.7rem; padding: 0.75rem 0.95rem; border-radius: 8px; background: rgba(16, 185, 129, 0.12); border-left: 4px solid var(--emerald); display: none; }
+
+    .private-lib-box { padding: 1rem 1.15rem; border-radius: 14px; background: var(--surface-alt); border: 1px solid var(--border-accent); }
+    .cat-select { padding: 0.42rem 0.75rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-main); font-size: 0.84rem; font-weight: 600; }
+    .cat-pill { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: rgba(2, 132, 199, 0.12); border: 1px solid rgba(2, 132, 199, 0.3); color: var(--cyan); font-weight: 700; flex-shrink: 0; }
+    .merge-toggle-pill { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.84rem; font-weight: 600; cursor: pointer; padding: 0.45rem 0.85rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-alt); }
+
+    .exam-row-card { border-radius: 12px; background: var(--surface); border: 1px solid var(--border); margin-top: 0.6rem; overflow: hidden; }
+    .exam-row-header { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.75rem 0.95rem; cursor: pointer; }
+    .exam-row-header:hover { background: var(--surface-hover); }
+    .exam-row-body { display: none; padding: 0.85rem 1rem; border-top: 1px solid var(--border); background: var(--surface-alt); }
+    .exam-row-card.expanded .exam-row-body { display: block; }
+    .exam-raw-images { display: flex; flex-direction: column; gap: 0.95rem; }
+    .exam-raw-img-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.45rem; }
+    .exam-raw-img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--border-accent); display: block; }
+    .exam-raw-file-frame { width: 100%; height: 620px; border: 1px solid var(--border-accent); border-radius: 8px; background: #fff; }
+    .raw-open-link {
+      display: inline-flex; align-items: center; gap: 0.3rem;
+      padding: 0.36rem 0.82rem; border-radius: 8px; background: var(--surface);
+      border: 1px solid var(--border); color: var(--accent-text); font-weight: 700;
+      font-size: 0.82rem; text-decoration: none; cursor: pointer;
+    }
+
+    .search-box { width: 100%; padding: 0.72rem 1.1rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--text-main); font-size: 0.95rem; font-family: inherit; }
+
+    .chatbot { position: fixed; bottom: 1.2rem; right: 1.2rem; z-index: 999; width: 390px; max-width: calc(100vw - 1.8rem); }
+    .chat-toggle { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #059669, #0284c7); border: none; cursor: pointer; box-shadow: var(--shadow-float); font-size: 1.75rem; display: flex; align-items: center; justify-content: center; margin-left: auto; color: #fff; }
+    .chat-window { display: none; flex-direction: column; height: 490px; margin-bottom: 0.65rem; border-radius: 16px; overflow: hidden; }
+    .chat-window.open { display: flex; }
+    .chat-header { background: linear-gradient(135deg, #059669, #0284c7); padding: 0.75rem 1rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; color: #fff; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 0.85rem; background: var(--surface-alt); display: flex; flex-direction: column; gap: 0.65rem; }
+    .msg { max-width: 88%; padding: 0.65rem 0.88rem; border-radius: 12px; font-size: 0.88rem; line-height: 1.5; }
+    .msg.bot { background: var(--surface); align-self: flex-start; border: 1px solid var(--border); }
+    .msg.user { background: rgba(2, 132, 199, 0.16); align-self: flex-end; border: 1px solid rgba(2, 132, 199, 0.35); }
+    .chat-input-wrap { display: flex; border-top: 1px solid var(--border); background: var(--surface); }
+    .chat-input { flex: 1; background: transparent; border: none; color: var(--text-main); padding: 0.72rem; outline: none; }
+    .chat-send { background: var(--emerald); border: none; color: #fff; padding: 0 1.15rem; cursor: pointer; font-weight: 700; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 9999; display: none; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-overlay.open { display: flex; }
+    .cert-card { max-width: 500px; width: 100%; text-align: center; padding: 2rem 1.5rem; border: 2px solid var(--amber); }
+
+    .text-emerald { color: var(--accent-text); }
+    .text-amber { color: var(--amber); }
+    .text-rose { color: var(--rose); }
+    .text-cyan { color: var(--cyan); }
+    .hidden { display: none !important; }
+
+    @media (max-width: 860px) {
+      .mobile-topbar { display: flex; }
+      .sidebar { position: fixed; left: -270px; top: 0; z-index: 200; transition: left 0.2s; }
+      .sidebar.mobile-open { left: 0; }
+      .bento-grid { grid-template-columns: 1fr; }
+      .bento-hero { grid-column: span 1; }
+      .rpg-opts { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
+  <div id="toastContainer"></div>
 
-<div id="toastContainer"></div>
-<canvas id="confettiCanvas"></canvas>
+  <header class="mobile-topbar">
+    <div class="logo">🧬 BioQuest <span class="badge">2026</span></div>
+    <div style="display:flex; gap:0.4rem;">
+      <button class="collapse-btn" onclick="toggleLanguage()" title="Language">🌐</button>
+      <button class="collapse-btn" onclick="toggleDarkMode()" title="Theme">🌓</button>
+      <button class="collapse-btn" onclick="toggleMobileSidebar()" title="Menu">☰</button>
+    </div>
+  </header>
 
-<nav class="navbar">
-  <div class="logo">🧬 BioQuest <span class="badge">GDPT 2018</span></div>
-  <div class="nav-tabs">
-    <button class="nav-btn active" data-tab="home">Trang Chủ</button>
-    <button class="nav-btn" data-tab="game">Path of Medicine</button>
-    <button class="nav-btn" data-tab="exam">Ôn Thi & Ma Trận</button>
-    <button class="nav-btn" data-tab="lab">Lab Di Truyền</button>
-    <button class="nav-btn" data-tab="wiki">Wiki & Thẻ Sai</button>
-  </div>
-  <div class="nav-right">
-    <button class="icon-btn" id="themeToggle" title="Sáng/Tối">🌓</button>
-    <button class="icon-btn" id="soundToggle" title="Bật/Tắt âm thanh">🔊 SFX</button>
-    <button class="icon-btn" id="apiKeyBtn" title="Cài đặt API Key">🔑 Key</button>
-    <button class="auth-btn" id="authBtn">👤 Đăng nhập</button>
-  </div>
-</nav>
-
-<main class="main">
-  <section id="home" class="tab-content active">
-    <div class="glass banner">
-      <h1>🧬 BioQuest 2026</h1>
-      <p>Nền tảng sinh học tích hợp AI Gemini & Game pixel RPG 200 Level chuẩn GDPT 2018: Đề THPT QG 28 câu (50 phút), Ma trận + PDF SGK (45 phút), Lab Di truyền & Dr. Coda.</p>
-      <div style="display:flex; justify-content:center; gap:0.8rem; flex-wrap:wrap;">
-        <button class="btn-primary" onclick="switchTab('game')">🎮 Chơi Path of Medicine</button>
-        <button class="btn-secondary" onclick="switchTab('exam'); switchExamSub('thpt')">📝 Đề THPT QG 28 Câu</button>
-      </div>
-    </div>
-    <div class="grid-4">
-      <div class="glass feature-card" onclick="switchTab('game')"><div class="icon">🕹️</div><h3>Path of Medicine</h3><p>200 Level RPG + nối tiếp câu hỏi AI.</p></div>
-      <div class="glass feature-card" onclick="switchTab('exam'); switchExamSub('thpt')"><div class="icon">📑</div><h3>Đề THPT QG</h3><p>18 MCQ + 4 Đúng/Sai + 6 Điền số.</p></div>
-      <div class="glass feature-card" onclick="switchTab('exam'); switchExamSub('matrix')"><div class="icon">📸</div><h3>Ma Trận & PDF</h3><p>Upload nhiều ảnh ma trận & PDF SGK.</p></div>
-      <div class="glass feature-card" onclick="switchTab('lab')"><div class="icon">🔬</div><h3>Lab Di Truyền</h3><p>Bảng Punnett ABO, Mendel, Morgan, Trội không hoàn toàn.</p></div>
-    </div>
-  </section>
-
-  <section id="game" class="tab-content">
-    <div class="glass" style="max-width:580px; margin:0 auto 0.8rem; padding:0.6rem 1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-      <div style="display:flex; align-items:center; gap:0.5rem;">
-        <span style="font-size:0.85rem; color:#94a3b8; font-weight:600;">Chọn Bác Sĩ:</span>
-        <button class="exam-subbtn active" id="btnCharGirl" onclick="setGender('female')">👧 Nữ Bác Sĩ</button>
-        <button class="exam-subbtn" id="btnCharBoy" onclick="setGender('male')">👦 Nam Bác Sĩ</button>
-      </div>
-      <span id="syncStatusBadge" style="font-size:0.78rem; color:#fbbf24; font-weight:700; padding:0.28rem 0.7rem; border-radius:999px; background:rgba(15,23,42,0.75); border:1px solid rgba(245,158,11,0.45);">💾 Đã lưu trên máy</span>
-    </div>
-    <div class="game-viewport">
-      <div class="pixel-hud">
-        <div class="hud-title"><span id="hudLevelTitle">LEVEL 1</span><small id="hudStageTitle">Chặng 1</small></div>
-        <div class="hud-stats">
-          <span class="hud-tag" id="hudTimer">30s</span>
-          <span class="hud-tag" id="hudScore">Score: 0</span>
-          <span class="hud-tag" id="hudStreak">🔥 0</span>
-          <span id="hudHearts">❤️❤️❤️</span>
-        </div>
-      </div>
-      <div class="lifelines-overlay">
-        <button class="life-badge" id="life5050" onclick="use5050()">50:50<br>(x2)</button>
-        <button class="life-badge" id="lifeTime" onclick="useAdrenaline()">+15s<br>(x2)</button>
-      </div>
-      <canvas id="pixelStageCanvas" width="540" height="380"></canvas>
-      <div class="game-quiz-panel">
-        <div class="quiz-q-text" id="gameQuestion">Nhấn "Bắt đầu ca trực" để bắt đầu!</div>
-        <div class="pixel-options" id="gameOptions"></div>
-        <div class="quiz-solution" id="gameExplain"></div>
-        <div style="text-align:center; margin-top:0.8rem;"><button class="btn-primary" id="gameActionBtn" onclick="nextQuestion()">Bắt đầu ca trực</button></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="exam" class="tab-content">
-    <div class="exam-subtabs">
-      <button class="exam-subbtn active" id="subBtnThpt" onclick="switchExamSub('thpt')">Đề THPT Quốc Gia (28 câu - 50p)</button>
-      <button class="exam-subbtn" id="subBtnMatrix" onclick="switchExamSub('matrix')">Ma Trận & PDF SGK (45p)</button>
-    </div>
-    <div id="subViewThpt">
-      <div class="glass" style="padding:1rem 1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.2rem;">
-        <div><span style="font-weight:800; font-size:1.15rem; color:#fbbf24;" id="examCodeTag">MÃ ĐỀ: 0430</span></div>
-        <div style="display:flex; align-items:center; gap:0.8rem; flex-wrap:wrap;">
-          <div class="exam-timer-box">⏱️ <span id="thptTimerDisplay">50:00</span></div>
-          <button class="btn-primary" id="btnStartThptTimer" onclick="toggleThptTimer()">▶️ Bắt đầu làm bài</button>
-          <button class="btn-secondary" id="btnThptReload" onclick="generateNewExam()">🔄 Đổi đề mới (AI)</button>
-        </div>
-      </div>
-      <div id="examContainer"></div>
-    </div>
-    <div id="subViewMatrix" class="hidden">
-      <div class="glass" style="padding:1.5rem; margin-bottom:1.2rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.2rem;">
-          <div><h3 class="text-emerald">📸 Tạo Đề Theo Ma Trận & SGK</h3></div>
-          <div style="display:flex; align-items:center; gap:0.8rem;">
-            <div class="exam-timer-box matrix-timer" id="matrixTimerBox" style="display:none;">⏱️ <span id="matrixTimerDisplay">45:00</span></div>
-            <button class="btn-primary" id="btnStartMatrixTimer" style="display:none;" onclick="toggleMatrixTimer()">▶️ Bắt đầu làm bài</button>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div>
+        <div class="sidebar-top">
+          <div class="logo">
+            <span>🧬</span>
+            <span class="brand-text">BioQuest</span>
+            <span class="badge brand-text">2026</span>
           </div>
+          <button class="collapse-btn" id="sidebarCollapseBtn" onclick="toggleSidebarCollapse()" title="Collapse">⟨</button>
         </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:1rem; margin-bottom:1rem;">
-          <div style="border:2px dashed var(--glass-border); border-radius:1rem; padding:1.2rem; text-align:center; cursor:pointer;" onclick="if(event.target.tagName!=='BUTTON')document.getElementById('matrixFileInput').click()">
-            <input type="file" id="matrixFileInput" accept="image/*" multiple style="display:none;" onchange="handleMatrixUpload(event)">
-            <strong style="color:#6ee7b7;">1. Upload ảnh Ma trận</strong>
-            <div id="matrixImageCountTag" style="display:none; margin-top:0.4rem; color:#fbbf24; font-size:0.8rem;"></div>
-            <div id="matrixPreviewGallery" class="matrix-gallery"></div>
-            <button type="button" id="btnClearMatrixImages" class="btn-secondary" style="display:none; margin-top:0.5rem;" onclick="clearAllMatrixImages(event)">🗑️ Xóa ảnh</button>
+
+        <nav class="nav-list">
+          <button class="nav-btn active" data-tab="home"><span>🏠</span><span class="nav-label" data-i18n="nav_home">Trang Chủ</span></button>
+          <button class="nav-btn" data-tab="game"><span>🎮</span><span class="nav-label" data-i18n="nav_game">Path of Medicine</span></button>
+          <button class="nav-btn" data-tab="exam"><span>📝</span><span class="nav-label" data-i18n="nav_exam">Ôn Thi & Ma Trận</span></button>
+          <button class="nav-btn" data-tab="library"><span>📚</span><span class="nav-label" data-i18n="nav_library">Thư Viện Đề</span></button>
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="owner-badge-box hidden" id="ownerSidebarBadge">🔒 Chủ sở hữu: phamdinhmaiphuong011001@gmail.com</div>
+        <button class="sidebar-util-btn" onclick="toggleLanguage()"><span>🌐</span><span class="sidebar-footer-label" id="langLabel">Ngôn ngữ: VI</span></button>
+        <button class="sidebar-util-btn" onclick="toggleDarkMode()"><span id="themeIcon">🌙</span><span class="sidebar-footer-label" id="themeLabel">Chế độ Tối</span></button>
+        <button class="sidebar-util-btn" id="apikeyBtn"><span>🔑</span><span class="sidebar-footer-label" data-i18n="btn_apikey">Gemini API Key</span></button>
+        <button class="auth-btn" id="authBtn"><span>👤</span><span class="sidebar-footer-label" id="authBtnLabel">Đăng nhập</span></button>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <main class="main">
+        <!-- HOME -->
+        <section id="home" class="tab-content active">
+          <div class="bento-grid">
+            <div class="glass bento-hero">
+              <h1 data-i18n="hero_title">🧬 BioQuest 2026</h1>
+              <p data-i18n="hero_desc">Nền tảng học tập Sinh học THPT (GDPT 2018) chuyển đổi giao diện và câu hỏi theo 1 ngôn ngữ VI/EN, phân loại thư viện đề theo Đề lớp 10, Đề lớp 11, Đề lớp 12 và Đề thi THPT Quốc gia; bấm vào tên đề sẽ mở đúng file gốc hoặc bộ ảnh gốc.</p>
+              <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                <button class="btn-primary" onclick="switchTab('game')" data-i18n="cta_game">🎮 Vào Path of Medicine</button>
+                <button class="btn-secondary" onclick="switchTab('library')" data-i18n="cta_library">📚 Mở Thư Viện Đề</button>
+                <button class="btn-secondary" onclick="switchTab('exam'); switchExamSub('matrix')" data-i18n="cta_exam">📝 Tạo Đề Từ Tài Liệu</button>
+              </div>
+            </div>
+
+            <div class="glass bento-stats">
+              <div class="stat-pill"><span data-i18n="stat_level">Cấp độ hiện tại</span><strong id="bentoLevel">Lv. 1</strong></div>
+              <div class="stat-pill"><span data-i18n="stat_score">Điểm tích lũy</span><strong id="bentoScore">0</strong></div>
+              <div class="stat-pill"><span data-i18n="stat_assets_count">Số đề trong thư viện</span><strong id="bentoAssetCount">0</strong></div>
+            </div>
+
+            <div class="glass bento-card" onclick="switchTab('game')">
+              <div class="icon">🕹️</div>
+              <h3 data-i18n="card_game_t">Path of Medicine</h3>
+              <p data-i18n="card_game_d">AI tự lấy dữ liệu từ các file đề trong Thư Viện Đề để sinh câu hỏi mới; 200 câu mở bộ mới.</p>
+            </div>
+            <div class="glass bento-card" onclick="switchTab('library')">
+              <div class="icon">📚</div>
+              <h3 data-i18n="card_lib_t">Thư Viện Đề</h3>
+              <p data-i18n="card_lib_d">Chia theo Đề lớp 10, Đề lớp 11, Đề lớp 12 và Đề thi THPT Quốc gia; gộp nhiều ảnh gốc thành 1 đề.</p>
+            </div>
+            <div class="glass bento-card" onclick="switchTab('exam')">
+              <div class="icon">📝</div>
+              <h3 data-i18n="card_exam_t">Đề Thi & Ma Trận</h3>
+              <p data-i18n="card_exam_d">Đề chuẩn 28 câu (50 phút) và Đề Tự Tạo tham khảo trực tiếp dữ liệu từ Thư Viện Đề.</p>
+            </div>
           </div>
-          <div style="border:2px dashed rgba(6,182,212,0.35); border-radius:1rem; padding:1.2rem; text-align:center; cursor:pointer;" onclick="document.getElementById('pdfFileInput').click()">
-            <input type="file" id="pdfFileInput" accept="application/pdf" style="display:none;" onchange="handlePdfUpload(event)">
-            <strong style="color:#38bdf8;">2. Upload PDF SGK</strong>
-            <div id="pdfStatusTag" style="display:none; margin-top:0.5rem; color:#a7f3d0; font-size:0.82rem;"></div>
+        </section>
+
+        <!-- GAME -->
+        <section id="game" class="tab-content">
+          <div class="glass game-char-bar">
+            <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+              <span style="font-size:0.84rem; color:var(--text-muted); font-weight:700;" data-i18n="char_label">Nhân vật (1 người):</span>
+              <button class="exam-subbtn active" id="btnCharGirl" onclick="setGender('female')">👧 <span data-i18n="char_female">Nữ Bác Sĩ</span></button>
+              <button class="exam-subbtn" id="btnCharBoy" onclick="setGender('male')">👦 <span data-i18n="char_male">Nam Bác Sĩ</span></button>
+            </div>
+            <span id="gameBufferBadge" style="font-size:0.76rem; color:var(--accent-text); font-weight:700; padding:0.24rem 0.65rem; border-radius:999px; background:var(--surface-alt); border:1px solid var(--border);">⚡ Buffer: 0</span>
           </div>
-        </div>
-        <textarea id="matrixTextPrompt" rows="3" class="search-box" style="border-radius:0.75rem;" placeholder="Mô tả ma trận / tự luận..."></textarea>
-        <button class="btn-primary" id="btnGenMatrix" style="width:100%; padding:0.85rem;" onclick="generateExamFromMatrix()">🚀 Biên soạn Đề Ngay</button>
-        <div id="matrixResultWrap" style="display:none; margin-top:1.5rem;"><div id="matrixExamContent" class="glass" style="padding:1.4rem;"></div></div>
+
+          <div class="rpg-card">
+            <div class="rpg-stage">
+              <div class="rpg-hud-top">
+                <div class="rpg-hud-left">
+                  <div class="rpg-hud-line1">
+                    <span id="hudLevelTitle">Level 1 - Học Sinh THPT</span>
+                    <span class="rpg-score" id="hudScore">0</span>
+                  </div>
+                  <div class="rpg-hud-line2">
+                    <span id="hudStageTitle">Chặng 1: Lab Sinh Học Phổ Thông</span>
+                    <span class="rpg-timer" id="hudTimer">30s</span>
+                  </div>
+                </div>
+
+                <div class="rpg-hud-right">
+                  <div class="rpg-streak-box">
+                    <div id="hudStreak">Streak: 🔥 0</div>
+                    <div id="hudHearts">❤️❤️❤️</div>
+                  </div>
+                  <div class="rpg-tools">
+                    <button class="rpg-tool-btn" id="life5050" onclick="use5050()">
+                      <span>🧪</span>
+                      <span>50:50</span>
+                    </button>
+                    <button class="rpg-tool-btn" id="lifeTime" onclick="useAdrenaline()">
+                      <span>🔬</span>
+                      <span>Adrenaline</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <canvas id="pixelStageCanvas" width="520" height="380"></canvas>
+            </div>
+
+            <div class="rpg-dialog">
+              <div class="rpg-q" id="gameQuestion" data-i18n="game_start_prompt">Nhấn "Bắt đầu ca trực" để khám phá Path of Medicine!</div>
+              <div class="rpg-opts" id="gameOptions"></div>
+              <div class="rpg-exp" id="gameExplain"></div>
+              <div class="rpg-actions">
+                <button class="btn-primary" id="gameActionBtn" onclick="nextQuestion()" data-i18n="btn_start_game">Bắt đầu ca trực</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- EXAM -->
+        <section id="exam" class="tab-content">
+          <div class="exam-subtabs">
+            <button class="exam-subbtn active" id="subBtnThpt" onclick="switchExamSub('thpt')" data-i18n="sub_thpt">Đề Chuẩn THPT Quốc Gia (28 câu - 50 phút)</button>
+            <button class="exam-subbtn" id="subBtnMatrix" onclick="switchExamSub('matrix')" data-i18n="sub_matrix">Đề Tự Tạo Từ Tài Liệu & Ma Trận (45 phút)</button>
+          </div>
+
+          <div id="subViewThpt">
+            <div class="glass" style="padding:1rem 1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.2rem;">
+              <div>
+                <span style="font-weight:800; font-size:1.12rem; color:var(--amber);" id="examCodeTag">MÃ ĐỀ: 0430</span>
+                <div style="font-size:0.88rem; color:var(--text-muted); margin-top:0.2rem;" data-i18n="exam_desc">18 Trắc nghiệm + 4 Đúng/Sai + 6 Điền số ngắn</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:0.7rem; flex-wrap:wrap;">
+                <div class="exam-timer-box"><span>⏱️</span> <span id="thptTimerDisplay">50:00</span></div>
+                <button class="btn-primary" id="btnStartThptTimer" onclick="toggleThptTimer()" data-i18n="btn_start_timer">▶️ Bắt đầu làm bài</button>
+                <button class="btn-secondary" onclick="generateNewExam()" data-i18n="btn_new_exam">🔄 Đổi đề mới</button>
+              </div>
+            </div>
+            <div id="examContainer"></div>
+          </div>
+
+          <div id="subViewMatrix" class="hidden">
+            <div class="glass" style="padding:1.5rem; margin-bottom:1.2rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.2rem;">
+                <div>
+                  <h3 class="text-emerald" style="margin-bottom:0.3rem;" data-i18n="matrix_title">📝 Đề Tự Tạo Từ Thư Viện Đề & Ma Trận</h3>
+                  <p style="color:var(--text-muted); font-size:0.88rem;" data-i18n="matrix_sub">45 phút • AI tự lấy dữ liệu từ các file đề trong Thư Viện Đề + ảnh tải thêm để tạo đề</p>
+                </div>
+                <div style="display:flex; align-items:center; gap:0.7rem; flex-wrap:wrap;">
+                  <div class="exam-timer-box matrix-timer" id="matrixTimerBox" style="display:none;"><span>⏱️</span> <span id="matrixTimerDisplay">45:00</span></div>
+                  <button class="btn-primary" id="btnStartMatrixTimer" style="display:none;" onclick="toggleMatrixTimer()" data-i18n="btn_start_timer">▶️ Bắt đầu làm bài</button>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-bottom: 1.1rem;">
+                <div style="border:2px dashed var(--border); border-radius:14px; padding:1.1rem; text-align:center; background:var(--surface-alt); cursor:pointer;" onclick="if(event.target.tagName !== 'BUTTON') document.getElementById('matrixFileInput').click()">
+                  <input type="file" id="matrixFileInput" accept="image/*" multiple style="display:none;" onchange="handleMatrixUpload(event)" />
+                  <div style="font-size:1.7rem; margin-bottom:0.25rem;">📷</div>
+                  <strong class="text-emerald" style="font-size:0.95rem;" data-i18n="upload_matrix_img">Tải ảnh Ma trận / Đề bài</strong>
+                  <div id="matrixImageCountTag" style="display:none; margin-top:0.4rem; font-size:0.8rem; color:var(--amber); font-weight:700;"></div>
+                  <div id="matrixPreviewGallery" style="display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:center; margin-top:0.7rem;"></div>
+                  <button type="button" id="btnClearMatrixImages" class="btn-secondary" style="display:none; margin-top:0.6rem; padding:0.28rem 0.8rem; font-size:0.78rem;" onclick="clearAllMatrixImages(event)" data-i18n="btn_clear_imgs">🗑️ Xóa ảnh</button>
+                </div>
+
+                <div class="private-lib-box" style="display:flex; flex-direction:column; justify-content:space-between;">
+                  <div>
+                    <strong class="text-cyan" data-i18n="lib_source_title">📚 Dữ liệu tham khảo từ Thư Viện Đề</strong>
+                    <p id="matrixLibSummary" style="font-size:0.82rem; color:var(--text-muted); margin-top:0.35rem; line-height:1.45;"></p>
+                  </div>
+                  <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:0.75rem; align-items:center;">
+                    <label style="font-size:0.82rem; display:flex; align-items:center; gap:0.35rem; cursor:pointer;">
+                      <input type="checkbox" id="useLibraryContextInMatrix" checked /> <span data-i18n="chk_use_lib_ctx">AI tự dùng dữ liệu từ Thư Viện Đề</span>
+                    </label>
+                    <button type="button" class="btn-secondary" style="padding:0.28rem 0.75rem; font-size:0.78rem;" onclick="switchTab('library')" data-i18n="btn_open_lib">Mở Thư viện ➔</button>
+                  </div>
+                </div>
+              </div>
+
+              <div style="margin-bottom:1.2rem;">
+                <label style="font-size:0.85rem; color:var(--text-muted); display:block; margin-bottom:0.4rem; font-weight:600;" data-i18n="matrix_prompt_label">Yêu cầu / chuyên đề / số lượng câu:</label>
+                <textarea id="matrixTextPrompt" rows="3" class="search-box" style="border-radius:12px;" data-i18n-ph="matrix_prompt_ph" placeholder="Ví dụ: Tạo đề kiểm tra 10 câu Sinh học bám sát các đề trong Thư Viện Đề..."></textarea>
+              </div>
+
+              <button class="btn-primary" id="btnGenMatrix" style="width:100%; padding:0.85rem; font-size:0.98rem;" onclick="generateExamFromMatrix()" data-i18n="btn_gen_matrix">🚀 Tạo Đề Từ Dữ Liệu Thư Viện & Ma Trận</button>
+
+              <div id="matrixResultWrap" style="display:none; margin-top:1.5rem;">
+                <div id="matrixExamContent" class="glass" style="padding:1.4rem; line-height:1.6;"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- LIBRARY -->
+        <section id="library" class="tab-content">
+          <div class="glass" style="padding:1.5rem; margin-bottom:1.2rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.1rem;">
+              <div>
+                <h2 class="text-emerald" style="margin-bottom:0.25rem;" data-i18n="lib_page_title">📚 Thư Viện Đề</h2>
+                <p id="ownerOnlyNotice" class="hidden" style="color:var(--text-muted); font-size:0.88rem;" data-i18n="lib_owner_note">Chỉ mình bạn mới có thể thêm, đổi tên, cập nhật hoặc xóa đề. Ảnh gốc được giữ nguyên và có thể gộp nhiều ảnh vào 1 đề.</p>
+              </div>
+              <div id="ownerUploadToolbar" class="hidden" style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
+                <select id="uploadCategorySelect" class="cat-select" aria-label="Mục phân loại đề">
+                  <option value="grade10" data-i18n="cat_grade10">Đề lớp 10</option>
+                  <option value="grade11" data-i18n="cat_grade11">Đề lớp 11</option>
+                  <option value="grade12" data-i18n="cat_grade12">Đề lớp 12</option>
+                  <option value="thpt" data-i18n="cat_thpt">Đề thi THPT Quốc gia</option>
+                </select>
+                <label class="merge-toggle-pill">
+                  <input type="checkbox" id="mergeUploadImagesChk" checked />
+                  <span data-i18n="chk_merge_imgs">Gộp nhiều ảnh thành 1 đề</span>
+                </label>
+                <button class="btn-primary" onclick="document.getElementById('libFileInput').click()" data-i18n="btn_upload_pdf">📄 Tải File Đề / PDF</button>
+                <button class="btn-secondary" onclick="document.getElementById('libImageInput').click()" data-i18n="btn_upload_img">🖼️ Tải Ảnh Đề</button>
+              </div>
+            </div>
+
+            <input type="file" id="libFileInput" accept="application/pdf,.txt,.md,.doc,.docx" style="display:none;" onchange="handleLibFileUpload(event)" />
+            <input type="file" id="libImageInput" accept="image/*" multiple style="display:none;" onchange="handleLibImageUpload(event)" />
+            <input type="file" id="libAppendImageInput" accept="image/*" multiple style="display:none;" onchange="handleAppendImagesToAsset(event)" />
+            <input type="file" id="libReplaceInput" accept="application/pdf,.txt,.md,.doc,.docx,image/*" multiple style="display:none;" onchange="handleReplaceAsset(event)" />
+
+            <div class="lib-cat-tabs" id="libraryCategoryTabs">
+              <button type="button" class="lib-cat-btn active" data-cat="all" onclick="setLibraryCategory('all')" data-i18n="cat_all">Tất cả</button>
+              <button type="button" class="lib-cat-btn" data-cat="grade10" onclick="setLibraryCategory('grade10')" data-i18n="cat_grade10">Đề lớp 10</button>
+              <button type="button" class="lib-cat-btn" data-cat="grade11" onclick="setLibraryCategory('grade11')" data-i18n="cat_grade11">Đề lớp 11</button>
+              <button type="button" class="lib-cat-btn" data-cat="grade12" onclick="setLibraryCategory('grade12')" data-i18n="cat_grade12">Đề lớp 12</button>
+              <button type="button" class="lib-cat-btn" data-cat="thpt" onclick="setLibraryCategory('thpt')" data-i18n="cat_thpt">Đề thi THPT Quốc gia</button>
+            </div>
+
+            <div class="private-lib-box">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.35rem;">
+                <strong class="text-cyan" data-i18n="assets_shelf_title">📁 Danh Sách Đề (Bấm vào tên đề để xem)</strong>
+                <span id="libraryRoleHint" style="font-size:0.78rem; color:var(--text-soft); font-weight:600;"></span>
+              </div>
+              <div id="privateLibraryList"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- CHATBOT -->
+  <div class="chatbot">
+    <div class="chat-window glass" id="chatWindow">
+      <div class="chat-header">
+        <span>🐦 Dr. Coda</span>
+        <button onclick="toggleChat()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;">×</button>
+      </div>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg bot" id="chatWelcomeMsg">Chào bạn! Tôi là Dr. Coda 🐦. Hãy đặt câu hỏi hoặc dán ảnh bài tập (Ctrl + V).</div>
+      </div>
+      <div class="chat-input-wrap">
+        <input class="chat-input" id="chatInput" data-i18n-ph="ph_chat" placeholder="Nhập câu hỏi..." onkeydown="if(event.key==='Enter')sendChat()" />
+        <button class="chat-send" onclick="sendChat()" data-i18n="btn_send">Gửi</button>
       </div>
     </div>
-  </section>
+    <button class="chat-toggle" onclick="toggleChat()">🐦</button>
+  </div>
 
-  <section id="lab" class="tab-content">
-    <h2 class="text-emerald" style="margin-bottom:0.8rem;">🔬 Phòng Thí Nghiệm Di Truyền Ảo</h2>
-    <div class="lab-modes">
-      <button class="mode-btn active" data-mode="abo">Nhóm Máu ABO</button>
-      <button class="mode-btn" data-mode="mendel">Mendel (Aa × Aa)</button>
-      <button class="mode-btn" data-mode="incomplete">Trội Không Hoàn Toàn</button>
-    </div>
-    <div class="glass" style="padding:1.25rem;">
-      <div id="labDesc" style="color:#cbd5e1; margin-bottom:1rem;"></div>
-      <div class="lab-controls" id="labControls"></div>
-      <button class="btn-primary" onclick="runCross()">⚡ Tiến Hành Phép Lai</button>
-      <canvas id="labVisualCanvas" class="lab-visual-canvas" width="600" height="200"></canvas>
-      <div id="labResult" style="margin-top:1.2rem;"></div>
-    </div>
-  </section>
-
-  <section id="wiki" class="tab-content">
-    <h2 class="text-emerald" style="margin-bottom:0.8rem;">📖 Bio-Wiki & Thẻ Ôn Tập Câu Sai</h2>
-    <input type="text" class="search-box" id="wikiSearch" placeholder="Tìm: DNA, RNA, Codon, Đột biến, Hardy-Weinberg, Phả hệ, ABO..." oninput="searchWiki()">
-    <div id="wikiResults"></div>
-    <h3 class="text-amber" style="margin:1.5rem 0 0.8rem;">🃏 Flashcard Câu Sai</h3>
-    <div class="flash-grid" id="flashGrid"></div>
-    <p id="flashEmpty" style="color:#94a3b8; margin-top:0.8rem;">Chưa có câu sai nào.</p>
-  </section>
-</main>
-
-<div class="chatbot">
-  <div class="chat-window glass" id="chatWindow">
-    <div class="chat-header"><span>🐦 Dr. Coda</span><button onclick="toggleChat()" style="background:none;border:none;color:#fff;font-size:1.3rem;cursor:pointer;">×</button></div>
-    <div class="chat-messages" id="chatMessages"><div class="msg bot">Chào bạn! Dán ảnh (Ctrl+V), chụp ảnh hoặc nhập câu hỏi Sinh học nhé.</div></div>
-    <div class="chat-preview-bar" id="chatPreviewBar"><img id="chatPreviewThumb" class="chat-preview-thumb" alt="preview"><button class="chat-remove-img" onclick="clearChatImage()">×</button></div>
-    <div class="chat-input-wrap">
-      <input type="file" id="chatImageInput" accept="image/*" style="display:none;" onchange="handleChatImageUpload(event)">
-      <input type="file" id="chatCameraInput" accept="image/*" capture="environment" style="display:none;" onchange="handleChatImageUpload(event)">
-      <button type="button" class="chat-tool-btn" onclick="document.getElementById('chatImageInput').click()">🖼️</button>
-      <button type="button" class="chat-tool-btn" onclick="captureScreenForChat()">📷</button>
-      <input class="chat-input" id="chatInput" placeholder="Nhập câu hỏi..." onkeydown="if(event.key==='Enter')sendChat()">
-      <button class="chat-send" onclick="sendChat()">Gửi</button>
+  <!-- API MODAL -->
+  <div class="modal-overlay" id="apiKeyModal">
+    <div class="glass" style="max-width:440px; width:100%; padding:1.5rem;">
+      <h3 class="text-emerald" style="margin-bottom:0.5rem;">🔑 Gemini API Key</h3>
+      <input type="text" id="apiKeyInput" class="search-box" placeholder="Gemini API Key" style="margin-bottom:1rem;" />
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+        <button class="btn-secondary" onclick="closeApiKeyModal()" data-i18n="btn_close">Đóng</button>
+        <button class="btn-primary" onclick="saveApiKey()" data-i18n="btn_save">Lưu</button>
+      </div>
     </div>
   </div>
-  <button class="chat-toggle" onclick="toggleChat()">🐦</button>
-</div>
 
-<div class="modal-overlay" id="apiKeyModal">
-  <div class="glass" style="max-width:440px; width:100%; padding:1.5rem;">
-    <h3 class="text-emerald" style="margin-bottom:0.5rem;">🔑 Gemini API Key</h3>
-    <input type="text" id="apiKeyInput" class="search-box" placeholder="Dán API Key">
-    <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
-      <button class="btn-secondary" onclick="closeApiKeyModal()">Đóng</button>
-      <button class="btn-primary" onclick="saveApiKey()">Lưu</button>
+  <!-- CELEBRATION MODAL -->
+  <div class="modal-overlay" id="celebrationModal">
+    <div class="glass cert-card">
+      <div style="font-size:3rem; margin-bottom:0.5rem;">🏆</div>
+      <h3 style="color:var(--amber); margin-bottom:0.8rem;" data-i18n="cert_title">HOÀN THÀNH 200 CÂU</h3>
+      <p style="font-size:0.95rem; line-height:1.6; margin-bottom:1.2rem;"><strong class="text-amber" id="certScore">0</strong></p>
+      <button class="btn-primary" onclick="startNewGamePlus()" data-i18n="btn_new_cycle">🌟 TẠO BỘ CÂU HỎI MỚI</button>
     </div>
   </div>
-</div>
 
-<div class="modal-overlay" id="celebrationModal">
-  <div class="glass cert-card">
-    <div style="font-size:3rem;">🏆</div>
-    <h3 style="color:#fbbf24; margin:0.6rem 0;">CHỨNG CHỈ Y SINH</h3>
-    <p style="margin-bottom:1rem;"><strong id="certPlayerName">Bác Sĩ</strong> • Điểm: <strong id="certScore">0</strong></p>
-    <button class="btn-primary" onclick="startNewGamePlus()">🌟 Tạo tiếp bộ câu hỏi mới</button>
-  </div>
-</div>
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
 
-<script>
-const escapeHtml = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-function showToast(t, err=false){
-  const el=document.createElement('div'); el.className='toast-msg'+(err?' error':'');
-  el.innerHTML=`<span>${err?'⚠️':'✨'}</span><span>${escapeHtml(t)}</span>`;
-  document.getElementById('toastContainer').appendChild(el);
-  setTimeout(()=>el.remove(),3200);
-}
-function formatMarkdown(t){
-  return escapeHtml(t).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
-}
+    const LANG_STORAGE_KEY = 'bioquest_lang_single_v1';
+    const THEME_STORAGE_KEY = 'bioquest_theme_mode_v1';
+    const OWNER_EMAIL = 'phamdinhmaiphuong011001@gmail.com';
+    const IDB_NAME = 'bioquest_library_db_v1';
+    const IDB_STORE = 'assets';
 
-document.getElementById('themeToggle').onclick = () => {
-  document.body.classList.toggle('light-theme');
-  localStorage.setItem('bioquest_theme', document.body.classList.contains('light-theme')?'light':'dark');
-};
-if(localStorage.getItem('bioquest_theme')==='light') document.body.classList.add('light-theme');
+    const CATEGORY_LABELS = {
+      grade10: { vi: 'Đề lớp 10', en: 'Grade 10 Exams' },
+      grade11: { vi: 'Đề lớp 11', en: 'Grade 11 Exams' },
+      grade12: { vi: 'Đề lớp 12', en: 'Grade 12 Exams' },
+      thpt: { vi: 'Đề thi THPT Quốc gia', en: 'National High School Exams' }
+    };
 
-/* Firebase & Gemini */
-const firebaseConfig = { apiKey:"AIzaSyDlT5iWvKa6YR5dqQb8EOwfJOKgIVCm9ow", authDomain:"bioquest-483d1.firebaseapp.com", projectId:"bioquest-483d1", storageBucket:"bioquest-483d1.firebasestorage.app", messagingSenderId:"392156835436", appId:"1:392156835436:web:892b0cac5478f419717249" };
-let auth=null, db=null, currentUser=null;
-try{ firebase.initializeApp(firebaseConfig); auth=firebase.auth(); db=firebase.firestore(); }catch(e){}
-let GEMINI_API_KEY=(localStorage.getItem('bioquest_gemini_key')||'').trim();
+    const I18N = {
+      vi: {
+        nav_home: 'Trang Chủ', nav_game: 'Path of Medicine', nav_exam: 'Ôn Thi & Ma Trận', nav_library: 'Thư Viện Đề',
+        btn_apikey: 'Gemini API Key',
+        hero_title: '🧬 BioQuest 2026',
+        hero_desc: 'Nền tảng học tập Sinh học THPT (GDPT 2018) chuyển đổi giao diện và câu hỏi theo 1 ngôn ngữ VI/EN, phân loại thư viện đề theo Đề lớp 10, Đề lớp 11, Đề lớp 12 và Đề thi THPT Quốc gia.',
+        cta_game: '🎮 Vào Path of Medicine', cta_library: '📚 Mở Thư Viện Đề', cta_exam: '📝 Tạo Đề Từ Tài Liệu',
+        stat_level: 'Cấp độ hiện tại', stat_score: 'Điểm tích lũy', stat_assets_count: 'Số đề trong thư viện',
+        card_game_t: 'Path of Medicine', card_game_d: 'AI tự lấy dữ liệu từ Thư Viện Đề để sinh câu hỏi mới; 200 câu mở bộ mới.',
+        card_lib_t: 'Thư Viện Đề', card_lib_d: 'Lưu ảnh gốc trong IndexedDB, gộp nhiều ảnh vào 1 đề, mở/tải ảnh gốc ổn định.',
+        card_exam_t: 'Đề Thi & Ma Trận', card_exam_d: 'Đề chuẩn 28 câu (50 phút) và Đề Tự Tạo tham khảo trực tiếp dữ liệu từ Thư Viện Đề.',
+        char_label: 'Nhân vật (1 người):', char_female: 'Nữ Bác Sĩ', char_male: 'Nam Bác Sĩ',
+        game_start_prompt: 'Nhấn "Bắt đầu ca trực" để khám phá Path of Medicine!', btn_start_game: 'Bắt đầu ca trực',
+        sub_thpt: 'Đề Chuẩn THPT Quốc Gia (28 câu - 50 phút)', sub_matrix: 'Đề Tự Tạo Từ Tài Liệu & Ma Trận (45 phút)',
+        exam_desc: '18 Trắc nghiệm + 4 Đúng/Sai + 6 Điền số ngắn', btn_start_timer: '▶️ Bắt đầu làm bài', btn_new_exam: '🔄 Đổi đề mới',
+        matrix_title: '📝 Đề Tự Tạo Từ Thư Viện Đề & Ma Trận', matrix_sub: '45 phút • AI tự lấy dữ liệu từ Thư Viện Đề + ảnh tải thêm',
+        upload_matrix_img: 'Tải ảnh Ma trận / Đề bài', btn_clear_imgs: '🗑️ Xóa ảnh',
+        lib_source_title: '📚 Dữ liệu tham khảo từ Thư Viện Đề', chk_use_lib_ctx: 'AI tự dùng dữ liệu từ Thư Viện Đề', btn_open_lib: 'Mở Thư viện ➔',
+        matrix_prompt_label: 'Yêu cầu / chuyên đề / số lượng câu:', matrix_prompt_ph: 'Ví dụ: Tạo đề kiểm tra 10 câu Sinh học bám sát các đề trong Thư Viện Đề...',
+        btn_gen_matrix: '🚀 Tạo Đề Từ Dữ Liệu Thư Viện & Ma Trận',
+        lib_page_title: '📚 Thư Viện Đề',
+        lib_owner_note: 'Ảnh gốc được lưu bằng Blob/IndexedDB để mở tab mới và tải về không bị trình duyệt chặn.',
+        cat_all: 'Tất cả', cat_grade10: 'Đề lớp 10', cat_grade11: 'Đề lớp 11', cat_grade12: 'Đề lớp 12', cat_thpt: 'Đề thi THPT Quốc gia',
+        chk_merge_imgs: 'Gộp nhiều ảnh thành 1 đề', btn_upload_pdf: '📄 Tải File Đề / PDF', btn_upload_img: '🖼️ Tải Ảnh Đề',
+        assets_shelf_title: '📁 Danh Sách Đề (Bấm vào tên đề để xem)',
+        ph_chat: 'Nhập câu hỏi...', btn_send: 'Gửi', btn_close: 'Đóng', btn_save: 'Lưu',
+        cert_title: 'HOÀN THÀNH 200 CÂU', btn_new_cycle: '🌟 TẠO BỘ CÂU HỎI MỚI',
+        chat_welcome: 'Chào bạn! Tôi là Dr. Coda 🐦. Hãy đặt câu hỏi về Sinh học.'
+      },
+      en: {
+        nav_home: 'Home', nav_game: 'Path of Medicine', nav_exam: 'Exams & Custom Builder', nav_library: 'Exam Library',
+        btn_apikey: 'Gemini API Key',
+        hero_title: '🧬 BioQuest 2026',
+        hero_desc: 'High School Biology platform switching UI and questions to one language (VI/EN), organized into Grade 10, 11, 12, and National High School Exams.',
+        cta_game: '🎮 Play Path of Medicine', cta_library: '📚 Open Exam Library', cta_exam: '📝 Build Custom Exam',
+        stat_level: 'Current Level', stat_score: 'Total Score', stat_assets_count: 'Exams in Library',
+        card_game_t: 'Path of Medicine', card_game_d: 'AI pulls data from Exam Library to generate fresh questions.',
+        card_lib_t: 'Exam Library', card_lib_d: 'Stores original images in IndexedDB, merges multiple pages into 1 exam, reliable open/download.',
+        card_exam_t: 'Exams & Custom Builder', card_exam_d: '28-question exam (50 min) and Custom Exams referencing Exam Library data.',
+        char_label: 'Character (single):', char_female: 'Female Doctor', char_male: 'Male Doctor',
+        game_start_prompt: 'Click "Start Shift" to begin Path of Medicine!', btn_start_game: 'Start Shift',
+        sub_thpt: 'National Exam Format (28 Qs - 50 min)', sub_matrix: 'Custom Exam From Library & Matrix (45 min)',
+        exam_desc: '18 Multiple Choice + 4 True/False + 6 Short Answer', btn_start_timer: '▶️ Start Exam', btn_new_exam: '🔄 New Exam',
+        matrix_title: '📝 Custom Exam From Library & Matrix', matrix_sub: '45 min • AI uses data from Exam Library + extra uploaded images',
+        upload_matrix_img: 'Upload Matrix / Exam Images', btn_clear_imgs: '🗑️ Clear Images',
+        lib_source_title: '📚 Reference Data From Exam Library', chk_use_lib_ctx: 'Use Exam Library data automatically', btn_open_lib: 'Open Library ➔',
+        matrix_prompt_label: 'Requirements / topics / question count:', matrix_prompt_ph: 'Example: Create a 10-question Biology test based on exams in Exam Library...',
+        btn_gen_matrix: '🚀 Generate Exam From Library & Matrix Data',
+        lib_page_title: '📚 Exam Library',
+        lib_owner_note: 'Original images are stored via Blob/IndexedDB so opening and downloading are never blocked.',
+        cat_all: 'All', cat_grade10: 'Grade 10 Exams', cat_grade11: 'Grade 11 Exams', cat_grade12: 'Grade 12 Exams', cat_thpt: 'National High School Exams',
+        chk_merge_imgs: 'Merge multiple images into 1 exam', btn_upload_pdf: '📄 Upload Exam File / PDF', btn_upload_img: '🖼️ Upload Exam Images',
+        assets_shelf_title: '📁 Exam List (Click a title to view)',
+        ph_chat: 'Ask a question...', btn_send: 'Send', btn_close: 'Close', btn_save: 'Save',
+        cert_title: '200 QUESTIONS COMPLETED', btn_new_cycle: '🌟 GENERATE NEW QUESTION SET',
+        chat_welcome: "Hi! I'm Dr. Coda 🐦. Ask any biology question."
+      }
+    };
 
-let soundEnabled=true, audioCtx=null;
-function playSound(type){
-  if(!soundEnabled) return;
-  try{
-    audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-    const o=audioCtx.createOscillator(), g=audioCtx.createGain(); o.connect(g); g.connect(audioCtx.destination);
-    const n=audioCtx.currentTime;
-    o.type=type==='wrong'?'sawtooth':'triangle';
-    o.frequency.setValueAtTime(type==='wrong'?150:587,n);
-    g.gain.setValueAtTime(0.15,n); g.gain.exponentialRampToValueAtTime(0.001,n+0.25);
-    o.start(n); o.stop(n+0.25);
-  }catch(e){}
-}
-document.getElementById('soundToggle').onclick=function(){ soundEnabled=!soundEnabled; this.textContent=soundEnabled?'🔊 SFX':'🔇 Tắt'; };
+    let currentLang = 'vi', currentUser = null, auth = null, db = null;
+    let uploadedContextText = '', replacingAssetIndex = null, appendingAssetIndex = null, activeLibraryCategory = 'all';
+    const blobUrlCache = new Map();
 
-async function callGeminiAPI(contents,isChat=false,maxTokens=1200,isJson=false){
-  const key=(GEMINI_API_KEY||'').trim();
-  if(!key) throw new Error('Chưa nhập API Key (bấm 🔑 Key).');
-  const models=['gemini-flash-lite-latest','gemini-2.5-flash','gemini-2.0-flash'];
-  const payload={ contents:isChat?contents:[{parts:contents}], generationConfig:{maxOutputTokens:maxTokens,temperature:0.45} };
-  if(isJson) payload.generationConfig.responseMimeType='application/json';
-  let lastErr=null;
-  for(const m of models){
-    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-    if(r.ok){ const d=await r.json(); const txt=d.candidates?.[0]?.content?.parts?.[0]?.text; if(txt) return txt; }
-    lastErr=new Error(`HTTP ${r.status}`);
-  }
-  throw lastErr;
-}
+    const escapeHtml = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    const formatMarkdown = (t) => escapeHtml(t || '').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
 
-/* Lab Di Truyền đầy đủ (Bảng Punnett + Canvas) */
-const ALLELE_MAP = {
-  abo: {
-    IAIB: ['IA','IB'], IAIO: ['IA','IO'], IBIO: ['IB','IO'], IOIO: ['IO','IO']
-  },
-  mendel: { AA:['A','A'], Aa:['A','a'], aa:['a','a'] },
-  incomplete: { AA:['A','A'], Aa:['A','a'], aa:['a','a'] }
-};
-const PHENO_MAP = {
-  abo: g => {
-    const s = [...g].sort().join('');
-    if(s==='IAIB') return 'Nhóm AB';
-    if(s==='IOIO') return 'Nhóm O';
-    if(s.includes('IA')) return 'Nhóm A';
-    return 'Nhóm B';
-  },
-  mendel: g => g.includes('A') ? 'Hoa đỏ (trội)' : 'Hoa trắng (lặn)',
-  incomplete: g => g.includes('A') && g.includes('a') ? 'Hoa hồng (trung gian)' : (g.includes('A') ? 'Hoa đỏ' : 'Hoa trắng')
-};
-let currentLabMode='abo';
-document.querySelectorAll('.mode-btn').forEach(b=>b.addEventListener('click',()=>{
-  document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active'); initLab(b.dataset.mode);
-}));
-function initLab(mode){
-  currentLabMode=mode;
-  const opts = mode==='abo'
-    ? [['IAIB','IᴬIᴮ'],['IAIO','IᴬIᴼ'],['IBIO','IᴮIᴼ'],['IOIO','IᴼIᴼ']]
-    : [['AA','AA'],['Aa','Aa'],['aa','aa']];
-  const selHtml = list => list.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
-  document.getElementById('labDesc').textContent = mode==='abo' ? 'Mô phỏng di truyền nhóm máu ABO.' : mode==='mendel' ? 'Phép lai trội hoàn toàn (Mendel).' : 'Phép lai trội không hoàn toàn.';
-  document.getElementById('labControls').innerHTML = `<div><label>P₁</label><select id="p1" onchange="runCross()">${selHtml(opts)}</select></div><div><label>P₂</label><select id="p2" onchange="runCross()">${selHtml(opts)}</select></div>`;
-  runCross();
-}
-function runCross(){
-  const p1=document.getElementById('p1')?.value||'IAIB', p2=document.getElementById('p2')?.value||'IOIO';
-  const map=ALLELE_MAP[currentLabMode]||ALLELE_MAP.mendel;
-  const g1=map[p1]||['A','a'], g2=map[p2]||['A','a'];
-  const counts={};
-  let rows=`<table class="punnett"><tr><th>${escapeHtml(p1)} \\ ${escapeHtml(p2)}</th>${g2.map(a=>`<th>${escapeHtml(a)}</th>`).join('')}</tr>`;
-  g1.forEach(a1=>{
-    rows+=`<tr><th>${escapeHtml(a1)}</th>`;
-    g2.forEach(a2=>{
-      const pair=[a1,a2];
-      const ph=PHENO_MAP[currentLabMode](pair);
-      counts[ph]=(counts[ph]||0)+1;
-      rows+=`<td><strong>${escapeHtml(pair.join(''))}</strong><br><small class="text-cyan">${escapeHtml(ph)}</small></td>`;
+    function showToast(text, isError = false) {
+      const c = document.getElementById('toastContainer');
+      if (!c) return;
+      const d = document.createElement('div');
+      d.className = 'toast-msg' + (isError ? ' error' : '');
+      d.innerHTML = `<span>${isError ? '⚠️' : '✨'}</span><span>${escapeHtml(text)}</span>`;
+      c.appendChild(d);
+      setTimeout(() => d.remove(), 3200);
+    }
+
+    // ===== INDEXEDDB FOR ORIGINAL BLOBS (FIXES OPEN & DOWNLOAD) =====
+    function openLibraryDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const idb = req.result;
+          if (!idb.objectStoreNames.contains(IDB_STORE)) {
+            idb.createObjectStore(IDB_STORE, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbPutAsset(asset) {
+      const idb = await openLibraryDB();
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(asset);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function idbDeleteAsset(id) {
+      const idb = await openLibraryDB();
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(id);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function idbGetAllAssets() {
+      const idb = await openLibraryDB();
+      return new Promise((resolve, reject) => {
+        const tx = idb.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function getBlobUrl(key, blob) {
+      if (!blob) return '';
+      if (blobUrlCache.has(key)) return blobUrlCache.get(key);
+      const url = URL.createObjectURL(blob);
+      blobUrlCache.set(key, url);
+      return url;
+    }
+
+    function revokeAssetUrls(assetId) {
+      for (const [k, url] of blobUrlCache.entries()) {
+        if (k.startsWith(assetId + '_')) {
+          URL.revokeObjectURL(url);
+          blobUrlCache.delete(k);
+        }
+      }
+    }
+
+    async function openAssetPage(assetId, pageIdx, fileName) {
+      const asset = privateAssets.find((a) => a.id === assetId);
+      if (!asset) return;
+      const blob = asset.type === 'image' ? asset.blobs?.[pageIdx] : asset.fileBlob;
+      if (!blob) return;
+      const url = getBlobUrl(`${assetId}_${pageIdx}`, blob);
+      const win = window.open(url, '_blank', 'noopener');
+      if (!win) {
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName || asset.title;
+        a.click();
+      }
+    }
+
+    async function downloadAssetPage(assetId, pageIdx, fileName) {
+      const asset = privateAssets.find((a) => a.id === assetId);
+      if (!asset) return;
+      const blob = asset.type === 'image' ? asset.blobs?.[pageIdx] : asset.fileBlob;
+      if (!blob) return;
+      const url = getBlobUrl(`${assetId}_${pageIdx}`, blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName || asset.title;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    // ===== LIBRARY STATE =====
+    let privateAssets = [];
+    const normalizeCategory = (c) => (['grade10','grade11','grade12','thpt'].includes(c) ? c : 'grade11');
+    const getCategoryLabel = (c) => CATEGORY_LABELS[normalizeCategory(c)][currentLang];
+    const isOwner = () => Boolean(currentUser?.email && currentUser.email.trim().toLowerCase() === OWNER_EMAIL.toLowerCase());
+
+    function syncOwnerVisibilityUI() {
+      const owner = isOwner();
+      document.getElementById('ownerSidebarBadge').classList.toggle('hidden', !owner);
+      document.getElementById('ownerOnlyNotice').classList.toggle('hidden', !owner);
+      document.getElementById('ownerUploadToolbar').classList.toggle('hidden', !owner);
+      document.getElementById('libraryRoleHint').textContent = owner
+        ? (currentLang === 'en' ? `Owner: ${OWNER_EMAIL}` : `Chủ sở hữu: ${OWNER_EMAIL}`)
+        : (currentLang === 'en' ? 'Click any exam title to view / open / download' : 'Bấm vào tên đề để xem / mở / tải ảnh gốc');
+    }
+
+    function rebuildUploadedContext() {
+      uploadedContextText = privateAssets
+        .filter((a) => a.type === 'file' && a.extractedText)
+        .map((a) => `[${getCategoryLabel(a.category)} - ${a.title}]\n${a.extractedText}`)
+        .join('\n\n').slice(0, 14000);
+    }
+
+    async function loadPrivateAssets() {
+      try {
+        const items = await idbGetAllAssets();
+        privateAssets = items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      } catch (_) { privateAssets = []; }
+      rebuildUploadedContext();
+      updateBentoStats();
+    }
+
+    async function extractFileContent(file) {
+      if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+        if (!window.pdfjsLib) return '';
+        const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
+        let text = '';
+        for (let i = 1; i <= Math.min(pdf.numPages, 15); i++) {
+          const tc = await (await pdf.getPage(i)).getTextContent();
+          text += '\n' + tc.items.map((it) => it.str).join(' ');
+        }
+        return text.replace(/\s+/g, ' ').trim().slice(0, 9000);
+      }
+      return (await file.text()).replace(/\s+/g, ' ').trim().slice(0, 9000);
+    }
+
+    function setLibraryCategory(cat) {
+      activeLibraryCategory = cat;
+      document.querySelectorAll('#libraryCategoryTabs .lib-cat-btn').forEach((b) => b.classList.toggle('active', b.dataset.cat === cat));
+      renderPrivateLibraryUI();
+    }
+
+    const getSelectedUploadCategory = () => normalizeCategory(document.getElementById('uploadCategorySelect')?.value || activeLibraryCategory);
+
+    async function handleLibFileUpload(event) {
+      if (!isOwner()) { event.target.value = ''; return showToast('Chỉ chủ sở hữu mới được tải đề.', true); }
+      const file = event.target.files[0];
+      if (!file) return;
+      const asset = {
+        id: 'file_' + Date.now(), type: 'file', category: getSelectedUploadCategory(),
+        title: file.name, mimeType: file.type || 'application/octet-stream',
+        fileBlob: file, extractedText: await extractFileContent(file), createdAt: Date.now()
+      };
+      await idbPutAsset(asset);
+      privateAssets.unshift(asset);
+      rebuildUploadedContext(); updateBentoStats(); renderPrivateLibraryUI();
+      showToast(`Đã thêm ${file.name}`);
+      event.target.value = '';
+    }
+
+    async function handleLibImageUpload(event) {
+      if (!isOwner()) { event.target.value = ''; return showToast('Chỉ chủ sở hữu mới được tải ảnh.', true); }
+      const files = Array.from(event.target.files || []);
+      if (!files.length) return;
+      const category = getSelectedUploadCategory();
+      const mergeMode = document.getElementById('mergeUploadImagesChk')?.checked !== false;
+
+      if (!mergeMode) {
+        for (const f of files) {
+          const asset = { id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2,6), type: 'image', category, title: f.name, blobs: [f], names: [f.name], createdAt: Date.now() };
+          await idbPutAsset(asset);
+          privateAssets.unshift(asset);
+        }
+      } else {
+        const base = files[0].name.replace(/\.[^.]+$/, '');
+        const def = files.length === 1 ? files[0].name : `${base} (${files.length} ảnh)`;
+        const title = files.length > 1 ? (prompt('Nhập tên đề gộp nhiều ảnh:', def) || def).trim() : files[0].name;
+        const asset = { id: 'img_' + Date.now(), type: 'image', category, title, blobs: files, names: files.map((f) => f.name), createdAt: Date.now() };
+        await idbPutAsset(asset);
+        privateAssets.unshift(asset);
+      }
+      updateBentoStats(); renderPrivateLibraryUI();
+      showToast('Đã lưu ảnh gốc vào Thư Viện Đề');
+      event.target.value = '';
+    }
+
+    function triggerAppendImages(e, idx) { e.stopPropagation(); if (!isOwner()) return; appendingAssetIndex = idx; document.getElementById('libAppendImageInput').click(); }
+    async function handleAppendImagesToAsset(event) {
+      const files = Array.from(event.target.files || []);
+      const idx = appendingAssetIndex; appendingAssetIndex = null; event.target.value = '';
+      if (!isOwner() || idx === null || !privateAssets[idx] || !files.length) return;
+      const asset = privateAssets[idx];
+      revokeAssetUrls(asset.id);
+      asset.blobs = [...(asset.blobs || []), ...files];
+      asset.names = [...(asset.names || []), ...files.map((f) => f.name)];
+      await idbPutAsset(asset);
+      renderPrivateLibraryUI();
+      showToast(`Đã gộp thêm ${files.length} ảnh`);
+    }
+
+    async function moveAssetImage(idx, imgIdx, delta) {
+      if (!isOwner()) return;
+      const asset = privateAssets[idx];
+      const target = imgIdx + delta;
+      if (!asset?.blobs || target < 0 || target >= asset.blobs.length) return;
+      revokeAssetUrls(asset.id);
+      const [mBlob] = asset.blobs.splice(imgIdx, 1); asset.blobs.splice(target, 0, mBlob);
+      const [mName] = (asset.names || []).splice(imgIdx, 1); (asset.names = asset.names || []).splice(target, 0, mName || `page_${target + 1}.png`);
+      await idbPutAsset(asset);
+      renderPrivateLibraryUI();
+    }
+
+    async function removeAssetImage(idx, imgIdx) {
+      if (!isOwner()) return;
+      const asset = privateAssets[idx];
+      if (!asset?.blobs || asset.blobs.length <= 1) return showToast('Cần giữ ít nhất 1 ảnh.', true);
+      revokeAssetUrls(asset.id);
+      asset.blobs.splice(imgIdx, 1);
+      asset.names?.splice(imgIdx, 1);
+      await idbPutAsset(asset);
+      renderPrivateLibraryUI();
+    }
+
+    async function changeAssetCategory(idx, newCat) {
+      if (!isOwner() || !privateAssets[idx]) return;
+      privateAssets[idx].category = normalizeCategory(newCat);
+      await idbPutAsset(privateAssets[idx]);
+      rebuildUploadedContext(); renderPrivateLibraryUI();
+    }
+
+    async function renamePrivateAsset(e, idx) {
+      e.stopPropagation();
+      if (!isOwner() || !privateAssets[idx]) return;
+      const next = prompt('Tên mới:', privateAssets[idx].title);
+      if (next?.trim()) {
+        privateAssets[idx].title = next.trim();
+        await idbPutAsset(privateAssets[idx]);
+        rebuildUploadedContext(); renderPrivateLibraryUI();
+      }
+    }
+
+    function triggerReplaceAsset(e, idx) {
+      e.stopPropagation();
+      if (!isOwner()) return;
+      replacingAssetIndex = idx;
+      const input = document.getElementById('libReplaceInput');
+      input.accept = privateAssets[idx]?.type === 'image' ? 'image/*' : 'application/pdf,.txt,.md,.doc,.docx';
+      input.click();
+    }
+
+    async function handleReplaceAsset(event) {
+      const files = Array.from(event.target.files || []);
+      const idx = replacingAssetIndex; replacingAssetIndex = null; event.target.value = '';
+      if (!isOwner() || idx === null || !privateAssets[idx] || !files.length) return;
+      const cur = privateAssets[idx];
+      revokeAssetUrls(cur.id);
+      if (files.every((f) => f.type.startsWith('image/'))) {
+        cur.type = 'image'; cur.blobs = files; cur.names = files.map((f) => f.name); cur.extractedText = '';
+      } else {
+        const f = files[0];
+        cur.type = 'file'; cur.fileBlob = f; cur.mimeType = f.type || 'application/octet-stream'; cur.extractedText = await extractFileContent(f);
+      }
+      await idbPutAsset(cur);
+      rebuildUploadedContext(); renderPrivateLibraryUI();
+    }
+
+    async function deletePrivateAsset(e, idx) {
+      e.stopPropagation();
+      if (!isOwner()) return;
+      const removed = privateAssets[idx];
+      if (!removed) return;
+      revokeAssetUrls(removed.id);
+      await idbDeleteAsset(removed.id);
+      privateAssets.splice(idx, 1);
+      rebuildUploadedContext(); updateBentoStats(); renderPrivateLibraryUI();
+    }
+
+    const toggleExamRow = (idx) => document.getElementById(`examRow_${idx}`)?.classList.toggle('expanded');
+
+    function renderPrivateLibraryUI() {
+      syncOwnerVisibilityUI();
+      const owner = isOwner();
+      const listEl = document.getElementById('privateLibraryList');
+      const summaryEl = document.getElementById('matrixLibSummary');
+      const fileCount = privateAssets.filter((a) => a.type === 'file').length;
+      const imgCount = privateAssets.filter((a) => a.type === 'image').length;
+      if (summaryEl) {
+        summaryEl.textContent = currentLang === 'en'
+          ? `${fileCount} file(s) as AI context • ${imgCount} merged original image set(s).`
+          : `${fileCount} file tài liệu làm dữ liệu AI • ${imgCount} bộ ảnh gốc.`;
+      }
+      if (!listEl) return;
+
+      const entries = privateAssets
+        .map((asset, realIdx) => ({ asset, realIdx }))
+        .filter(({ asset }) => activeLibraryCategory === 'all' || normalizeCategory(asset.category) === activeLibraryCategory);
+
+      if (!entries.length) {
+        listEl.innerHTML = `<div style="color:var(--text-soft); font-size:0.84rem; padding:0.45rem 0;">${currentLang === 'en' ? 'No exams in this category.' : 'Chưa có đề nào trong mục này.'}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = entries.map(({ asset, realIdx }) => {
+        const cat = normalizeCategory(asset.category);
+        let body = '';
+        let pagePill = '';
+
+        if (asset.type === 'image') {
+          const blobs = asset.blobs || [];
+          pagePill = `<span class="cat-pill">${blobs.length} ảnh</span>`;
+          body = `<div class="exam-raw-images">${blobs.map((blob, i) => {
+            const url = getBlobUrl(`${asset.id}_${i}`, blob);
+            const fname = asset.names?.[i] || `${asset.title}_page_${i + 1}.png`;
+            return `<div>
+              <div class="exam-raw-img-bar">
+                <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                  <button type="button" class="raw-open-link" onclick="openAssetPage('${asset.id}', ${i}, '${escapeHtml(fname)}')">Mở ảnh gốc #${i + 1} ↗</button>
+                  <button type="button" class="raw-open-link" onclick="downloadAssetPage('${asset.id}', ${i}, '${escapeHtml(fname)}')">⬇ Tải ảnh #${i + 1}</button>
+                </div>
+                ${owner && blobs.length > 1 ? `<div style="display:flex; gap:0.3rem;">
+                  <button type="button" class="btn-secondary" style="padding:0.2rem 0.55rem; font-size:0.75rem;" ${i===0?'disabled':''} onclick="moveAssetImage(${realIdx},${i},-1)">▲</button>
+                  <button type="button" class="btn-secondary" style="padding:0.2rem 0.55rem; font-size:0.75rem;" ${i===blobs.length-1?'disabled':''} onclick="moveAssetImage(${realIdx},${i},1)">▼</button>
+                  <button type="button" class="btn-secondary" style="padding:0.2rem 0.55rem; font-size:0.75rem; color:var(--rose);" onclick="removeAssetImage(${realIdx},${i})">×</button>
+                </div>` : ''}
+              </div>
+              <img src="${url}" class="exam-raw-img" alt="${escapeHtml(fname)}" />
+            </div>`;
+          }).join('')}</div>`;
+        } else {
+          const url = getBlobUrl(`${asset.id}_file`, asset.fileBlob);
+          body = `<div style="display:flex; gap:0.4rem; margin-bottom:0.6rem;">
+            <button type="button" class="raw-open-link" onclick="openAssetPage('${asset.id}', 'file', '${escapeHtml(asset.title)}')">Mở file gốc ↗</button>
+            <button type="button" class="raw-open-link" onclick="downloadAssetPage('${asset.id}', 'file', '${escapeHtml(asset.title)}')">⬇ Tải file gốc</button>
+          </div>
+          <iframe src="${url}" class="exam-raw-file-frame" title="${escapeHtml(asset.title)}"></iframe>`;
+        }
+
+        const actions = owner ? `<div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;" onclick="event.stopPropagation()">
+          <select class="cat-select" style="padding:0.22rem 0.55rem; font-size:0.76rem;" onchange="changeAssetCategory(${realIdx}, this.value)">
+            ${Object.keys(CATEGORY_LABELS).map((k) => `<option value="${k}" ${cat===k?'selected':''}>${escapeHtml(CATEGORY_LABELS[k][currentLang])}</option>`).join('')}
+          </select>
+          ${asset.type === 'image' ? `<button type="button" class="btn-secondary" style="padding:0.24rem 0.65rem; font-size:0.76rem;" onclick="triggerAppendImages(event,${realIdx})">+ Thêm ảnh</button>` : ''}
+          <button type="button" class="btn-secondary" style="padding:0.24rem 0.65rem; font-size:0.76rem;" onclick="renamePrivateAsset(event,${realIdx})">Đổi tên</button>
+          <button type="button" class="btn-secondary" style="padding:0.24rem 0.65rem; font-size:0.76rem;" onclick="triggerReplaceAsset(event,${realIdx})">Cập nhật</button>
+          <button type="button" class="btn-secondary" style="padding:0.24rem 0.65rem; font-size:0.76rem; color:var(--rose);" onclick="deletePrivateAsset(event,${realIdx})">Xóa</button>
+        </div>` : `<span style="font-size:0.78rem; color:var(--text-soft);">▾</span>`;
+
+        return `<div class="exam-row-card" id="examRow_${realIdx}">
+          <div class="exam-row-header" onclick="toggleExamRow(${realIdx})">
+            <div style="display:flex; align-items:center; gap:0.55rem; min-width:0;">
+              <span>${asset.type === 'image' ? '🖼️' : '📄'}</span>
+              <strong style="font-size:0.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(asset.title)}</strong>
+              <span class="cat-pill">${escapeHtml(getCategoryLabel(cat))}</span>
+              ${pagePill}
+            </div>
+            ${actions}
+          </div>
+          <div class="exam-row-body">${body}</div>
+        </div>`;
+      }).join('');
+    }
+
+    // ===== RPG SPRITE RENDERER (SINGLE DOCTOR + CLEAN PIXEL SCENE) =====
+    let gameLevel = 1, gameScore = 0, gameStreak = 0, gameHearts = 3, playerGender = 'female';
+    let gameTimerInterval = null, currentRemainingTime = 35, remain5050 = 2, remainAdrenaline = 2;
+    let isAnswered = false, gameCycleCount = 1, questionQueue = [], lastDisplayedGameQuestion = null, isPrefetching = false;
+
+    const STAGE_CONFIG = [
+      { stage: 1, name: 'Học Sinh THPT', nameEn: 'High Schooler', location: 'Lab Sinh Học Phổ Thông', locationEn: 'High School Bio Lab', minLv: 1, maxLv: 40, time: 30, topic: 'Sinh học tế bào, trao đổi nước ở thực vật, DNA nhân đôi' },
+      { stage: 2, name: 'Sinh Viên Y Khoa', nameEn: 'Medical Student', location: 'Giảng Đường Y Khoa', locationEn: 'Medical Hall', minLv: 41, maxLv: 80, time: 35, topic: 'Tuần hoàn, điện thế hoạt động, phiên mã và dịch mã' },
+      { stage: 3, name: 'Bác Sĩ Tập Sự', nameEn: 'Medical Intern', location: 'Phòng Cấp Cứu', locationEn: 'Emergency Ward', minLv: 81, maxLv: 120, time: 40, topic: 'Menđen, liên kết & hoán vị gen, đột biến NST' },
+      { stage: 4, name: 'Bác Sĩ Lành Nghề', nameEn: 'Attending Physician', location: 'Phòng Phẫu Thuật & Viện Sinh Học', locationEn: 'Surgery & Bio Institute', minLv: 121, maxLv: 160, time: 45, topic: 'Di truyền quần thể, phả hệ y học, cắt nối luân phiên exon' },
+      { stage: 5, name: 'Bác Sĩ Huyền Thoại', nameEn: 'Legendary Surgeon', location: 'Viện Y Sinh Cao Cấp', locationEn: 'Biomedical Institute', minLv: 161, maxLv: 200, time: 50, topic: 'Tiến hóa, chọn lọc tự nhiên, sinh thái học và công nghệ gen' }
+    ];
+    const FALLBACK_GAME_Q = { q: 'Ở thực vật trên cạn, nước và ion khoáng đi vào mạch gỗ qua tế bào nội bì được kiểm soát nhờ cấu trúc nào?', opts: ['Đai Caspary thấm suberin', 'Không bào trung tâm', 'Thành sơ cấp của tế bào biểu bì', 'Lỗ khí ở mặt dưới lá'], ans: 0, exp: 'Đai Caspary ngăn cản dòng gian bào, buộc nước và khoáng đi qua tế bào chất để chọn lọc.' };
+    const getCurrentStageInfo = (lv) => STAGE_CONFIG.find((s) => lv >= s.minLv && lv <= s.maxLv) || STAGE_CONFIG[4];
+    const updateBufferBadge = () => { document.getElementById('gameBufferBadge').textContent = `⚡ Buffer: ${questionQueue.length}`; };
+
+    function setGender(g) {
+      playerGender = g === 'male' ? 'male' : 'female';
+      document.getElementById('btnCharGirl').classList.toggle('active', playerGender === 'female');
+      document.getElementById('btnCharBoy').classList.toggle('active', playerGender === 'male');
+      saveLocalProgress();
+    }
+
+    function updateBentoStats() {
+      document.getElementById('bentoLevel').textContent = `Lv. ${gameLevel}`;
+      document.getElementById('bentoScore').textContent = String(gameScore);
+      document.getElementById('bentoAssetCount').textContent = String(privateAssets.length);
+    }
+
+    function saveLocalProgress() {
+      try { localStorage.setItem('bioquest_progress_v3', JSON.stringify({ gameLevel, gameScore, gameStreak, gameHearts, remain5050, remainAdrenaline, playerGender, gameCycleCount })); } catch (_) {}
+      updateBentoStats();
+    }
+
+    function loadLocalProgress() {
+      try {
+        const raw = JSON.parse(localStorage.getItem('bioquest_progress_v3') || 'null');
+        if (!raw) return;
+        gameLevel = raw.gameLevel || 1; gameScore = raw.gameScore || 0; gameStreak = raw.gameStreak || 0;
+        gameHearts = raw.gameHearts ?? 3; remain5050 = raw.remain5050 ?? 2; remainAdrenaline = raw.remainAdrenaline ?? 2;
+        if (raw.playerGender) playerGender = raw.playerGender === 'male' ? 'male' : 'female';
+        if (raw.gameCycleCount) gameCycleCount = raw.gameCycleCount;
+      } catch (_) {}
+    }
+
+    const pCanvas = document.getElementById('pixelStageCanvas');
+    const pCtx = pCanvas.getContext('2d');
+    const doctorSpriteImgs = { female: new Image(), male: new Image() };
+
+    function makeDoctorSvgDataUrl(gender) {
+      const isFemale = gender === 'female';
+      const hair = isFemale ? '#6b341c' : '#1f2937';
+      const accent = isFemale ? '#0f766e' : '#0284c7';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="128" viewBox="0 0 24 32" shape-rendering="crispEdges">
+        <ellipse cx="12" cy="30" rx="8" ry="2" fill="rgba(15,23,42,0.28)"/>
+        <rect x="8" y="23" width="3" height="6" fill="${isFemale ? '#334155' : '#1e3a8a'}"/>
+        <rect x="13" y="23" width="3" height="6" fill="${isFemale ? '#334155' : '#1e3a8a'}"/>
+        <rect x="7" y="28" width="4" height="2" fill="#451a03"/>
+        <rect x="13" y="28" width="4" height="2" fill="#451a03"/>
+        <rect x="6" y="17" width="12" height="8" rx="1" fill="#f8fafc" stroke="#1e293b" stroke-width="1"/>
+        <rect x="10" y="18" width="4" height="7" fill="${accent}"/>
+        ${isFemale ? `
+          <rect x="17" y="8" width="5" height="11" fill="${hair}"/>
+          <rect x="18" y="6" width="4" height="3" fill="#ef4444"/>
+          <rect x="3" y="20" width="4" height="5" fill="#0d9488"/>
+        ` : ''}
+        <circle cx="12" cy="11" r="7" fill="#fde68a" stroke="#1e293b" stroke-width="1.2"/>
+        <path d="M5 10 Q12 2 19 10 L18 7 L6 7 Z" fill="${hair}"/>
+        ${!isFemale ? `
+          <rect x="7" y="10" width="4" height="3" fill="#e0f2fe" stroke="#1e293b" stroke-width="0.9"/>
+          <rect x="13" y="10" width="4" height="3" fill="#e0f2fe" stroke="#1e293b" stroke-width="0.9"/>
+          <line x1="11" y1="11" x2="13" y2="11" stroke="#1e293b" stroke-width="1"/>
+        ` : `
+          <circle cx="9" cy="11" r="1.2" fill="#0f172a"/>
+          <circle cx="15" cy="11" r="1.2" fill="#0f172a"/>
+          <rect x="7" y="13" width="2" height="1" fill="#fda4af"/>
+          <rect x="15" y="13" width="2" height="1" fill="#fda4af"/>
+        `}
+      </svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+    doctorSpriteImgs.female.src = makeDoctorSvgDataUrl('female');
+    doctorSpriteImgs.male.src = makeDoctorSvgDataUrl('male');
+
+    let pTimer = 0;
+    function drawPixelArtScene() {
+      pTimer += 0.04;
+      const w = pCanvas.width, h = pCanvas.height;
+      pCtx.clearRect(0, 0, w, h);
+
+      // Garden & pond layers
+      pCtx.fillStyle = '#4ade80'; pCtx.fillRect(0, 0, w, 132);
+      pCtx.fillStyle = '#22c55e'; pCtx.fillRect(0, 116, w, 24);
+      const wg = pCtx.createLinearGradient(0, 132, 0, h);
+      wg.addColorStop(0, '#38bdf8'); wg.addColorStop(0.5, '#0ea5e9'); wg.addColorStop(1, '#0369a1');
+      pCtx.fillStyle = wg; pCtx.fillRect(0, 132, w, h - 132);
+
+      // Trees & bench
+      [[64, 78, 52], [442, 86, 46]].forEach(([cx, cy, r]) => {
+        pCtx.fillStyle = '#6b3e26'; pCtx.fillRect(cx - 8, cy + r - 8, 16, 44);
+        pCtx.fillStyle = '#166534'; pCtx.beginPath(); pCtx.arc(cx, cy + 4, r, 0, Math.PI * 2); pCtx.fill();
+        pCtx.fillStyle = '#22c55e'; pCtx.beginPath(); pCtx.arc(cx - 4, cy - 4, r * 0.88, 0, Math.PI * 2); pCtx.fill();
+        pCtx.fillStyle = '#86efac'; pCtx.beginPath(); pCtx.arc(cx - 12, cy - 14, r * 0.45, 0, Math.PI * 2); pCtx.fill();
+      });
+      pCtx.fillStyle = '#b45309'; pCtx.fillRect(306, 98, 86, 8);
+      pCtx.fillStyle = '#d97706'; pCtx.fillRect(306, 112, 86, 10);
+
+      // Lily pads
+      [[92, 286], [148, 316], [412, 294], [462, 330]].forEach(([lx, ly], i) => {
+        pCtx.fillStyle = '#15803d'; pCtx.beginPath(); pCtx.ellipse(lx, ly, 24, 11, 0, 0, Math.PI * 2); pCtx.fill();
+        pCtx.fillStyle = '#4ade80'; pCtx.beginPath(); pCtx.ellipse(lx - 2, ly - 1, 18, 7, 0, 0, Math.PI * 2); pCtx.fill();
+        if (i % 2 === 0) { pCtx.fillStyle = '#f472b6'; pCtx.beginPath(); pCtx.arc(lx, ly - 3, 6, 0, Math.PI * 2); pCtx.fill(); }
+      });
+
+      // Wooden bridge
+      pCtx.save();
+      pCtx.translate(260, 212);
+      pCtx.rotate(-0.34);
+      pCtx.fillStyle = '#78350f'; pCtx.fillRect(-175, -24, 350, 56);
+      for (let i = -170; i < 170; i += 18) {
+        pCtx.fillStyle = (i / 18) % 2 === 0 ? '#c27838' : '#d98a43';
+        pCtx.fillRect(i, -22, 16, 48);
+      }
+      pCtx.fillStyle = '#fef08a'; pCtx.fillRect(-170, -28, 340, 3);
+      pCtx.restore();
+
+      // Black cat
+      const wag = Math.sin(pTimer * 4) * 5;
+      pCtx.fillStyle = '#0f172a';
+      pCtx.beginPath(); pCtx.ellipse(358, 174, 18, 12, 0, 0, Math.PI * 2); pCtx.fill();
+      pCtx.beginPath(); pCtx.arc(374, 162, 10, 0, Math.PI * 2); pCtx.fill();
+      pCtx.fillStyle = '#facc15'; pCtx.fillRect(378, 160, 3, 3);
+      pCtx.strokeStyle = '#0f172a'; pCtx.lineWidth = 4;
+      pCtx.beginPath(); pCtx.moveTo(342, 172); pCtx.quadraticCurveTo(328, 160 + wag, 324, 148 + wag); pCtx.stroke();
+
+      // ONLY 1 DOCTOR CHARACTER
+      const bob = Math.sin(pTimer * 2.6) * 4;
+      const sprite = doctorSpriteImgs[playerGender];
+      if (sprite && sprite.complete) {
+        pCtx.drawImage(sprite, 218, 118 + bob, 96, 128);
+      }
+
+      requestAnimationFrame(drawPixelArtScene);
+    }
+
+    // ===== AI & EXAM / CHAT =====
+    let GEMINI_API_KEY = (localStorage.getItem('bioquest_gemini_key') || '').trim();
+    const looksVietnamese = (t = '') => /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(String(t));
+
+    function parseRobustJson(rawText) {
+      let text = String(rawText || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+      const c = [text.indexOf('{'), text.indexOf('[')].filter((i) => i !== -1);
+      if (!c.length) throw new Error('Invalid JSON');
+      text = text.slice(Math.min(...c), Math.max(text.lastIndexOf('}'), text.lastIndexOf(']')) + 1);
+      try { return JSON.parse(text); } catch (_) { return JSON.parse(text.replace(/,\s*([}\]])/g, '$1')); }
+    }
+
+    async function callGeminiAPI(contents, isChat = false, maxTokens = 1400, isJson = false) {
+      const key = (GEMINI_API_KEY || '').trim();
+      if (!key) throw new Error(currentLang === 'en' ? 'Set Gemini API Key first.' : 'Vui lòng nhập Gemini API Key trước.');
+      const models = ['gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
+      const payload = {
+        contents: isChat ? contents : [{ parts: contents }],
+        generationConfig: { maxOutputTokens: isChat ? 1600 : maxTokens, temperature: 0.45, ...(isJson ? { responseMimeType: 'application/json' } : {}) }
+      };
+      if (isChat) payload.systemInstruction = { parts: [{ text: currentLang === 'en' ? 'Reply strictly in English.' : 'Chỉ trả lời bằng tiếng Việt.' }] };
+      let lastErr = null;
+      for (const m of models) {
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`, {
+            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+          });
+          if (r.ok) { const j = await r.json(); const txt = j.candidates?.[0]?.content?.parts?.[0]?.text; if (txt) return txt; }
+          else lastErr = new Error(`HTTP ${r.status}`);
+        } catch (e) { lastErr = e; }
+      }
+      throw lastErr || new Error('AI error');
+    }
+
+    async function translateSingleMcq(qObj, targetLang) {
+      if (!qObj?.q) return qObj;
+      const isVi = looksVietnamese(qObj.q);
+      if ((targetLang === 'en' && !isVi) || (targetLang === 'vi' && isVi)) return qObj;
+      try {
+        const prompt = targetLang === 'en'
+          ? `Translate to English only. Keep ans ${qObj.ans}. JSON: {"q":"...","opts":["..."],"exp":"..."} ${JSON.stringify(qObj)}`
+          : `Dịch sang tiếng Việt. Giữ ans ${qObj.ans}. JSON: {"q":"...","opts":["..."],"exp":"..."} ${JSON.stringify(qObj)}`;
+        const p = parseRobustJson(await callGeminiAPI([{ text: prompt }], false, 900, true));
+        if (p?.q && Array.isArray(p.opts)) return { ...qObj, q: p.q, opts: p.opts, exp: p.exp || qObj.exp };
+      } catch (_) {}
+      return qObj;
+    }
+
+    async function generateAiQuestionsFromLibrary(topic, count = 6) {
+      const langReq = currentLang === 'en' ? 'in English only' : 'bằng tiếng Việt';
+      const ref = uploadedContextText ? `\nTham khảo:\n${uploadedContextText.slice(0, 4500)}` : '';
+      const raw = await callGeminiAPI([{ text: `Tạo ${count} câu trắc nghiệm Sinh học THPT ${langReq} về "${topic}"${ref}. JSON [{"q":"...","opts":["...","...","...","..."],"ans":0,"exp":"..."}]` }], false, 2400, true);
+      const p = parseRobustJson(raw);
+      return Array.isArray(p) ? p.filter((x) => x?.q && Array.isArray(x.opts) && x.opts.length >= 2) : [];
+    }
+
+    function ensureGameBuffer(stage) {
+      if (!GEMINI_API_KEY || isPrefetching || questionQueue.length > 3) return;
+      isPrefetching = true;
+      generateAiQuestionsFromLibrary(stage.topic, 6).then((list) => { questionQueue.push(...list); updateBufferBadge(); }).catch(() => {}).finally(() => { isPrefetching = false; });
+    }
+
+    function shuffleArray(arr) { const c = [...arr]; for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; }
+
+    async function renderGameQuestionCard(qObj, keepTimer = false) {
+      document.getElementById('gameQuestion').innerHTML = `<span class="rpg-q-num">${currentLang === 'en' ? 'Q' : 'Câu'} ${gameLevel}:</span>${escapeHtml(qObj.q)}`;
+      const box = document.getElementById('gameOptions'); box.innerHTML = '';
+      shuffleArray((qObj.opts || []).map((t, i) => ({ t, ok: i === qObj.ans }))).forEach((o, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'rpg-opt'; btn.dataset.correct = o.ok ? '1' : '0';
+        btn.innerHTML = `<span class="rpg-key">${String.fromCharCode(65 + i)}</span><span>${escapeHtml(o.t)}</span>`;
+        btn.onclick = () => answerQuestion(btn, o.ok, qObj);
+        box.appendChild(btn);
+      });
+      if (!keepTimer) {
+        const stage = getCurrentStageInfo(gameLevel);
+        clearInterval(gameTimerInterval);
+        currentRemainingTime = stage.time;
+        const el = document.getElementById('hudTimer'); el.textContent = currentRemainingTime + 's';
+        gameTimerInterval = setInterval(() => {
+          currentRemainingTime--; el.textContent = currentRemainingTime + 's';
+          if (currentRemainingTime <= 0) { clearInterval(gameTimerInterval); timeoutQuestion(qObj); }
+        }, 1000);
+      }
+    }
+
+    async function nextQuestion() {
+      if (gameHearts <= 0) { gameHearts = 3; gameLevel = 1; gameStreak = 0; updateHud(); saveLocalProgress(); }
+      if (gameLevel > 200) return document.getElementById('celebrationModal').classList.add('open');
+      isAnswered = false;
+      document.getElementById('gameActionBtn').classList.add('hidden');
+      document.getElementById('gameExplain').style.display = 'none';
+      const stage = getCurrentStageInfo(gameLevel);
+      ensureGameBuffer(stage);
+      if (!questionQueue.length && GEMINI_API_KEY) { try { questionQueue.push(...await generateAiQuestionsFromLibrary(stage.topic, 6)); } catch (_) {} }
+      const next = questionQueue.length ? questionQueue.shift() : FALLBACK_GAME_Q;
+      updateBufferBadge(); updateHud();
+      lastDisplayedGameQuestion = await translateSingleMcq(next, currentLang);
+      await renderGameQuestionCard(lastDisplayedGameQuestion, false);
+    }
+
+    function answerQuestion(btn, ok, qObj) {
+      if (isAnswered) return; isAnswered = true; clearInterval(gameTimerInterval);
+      document.querySelectorAll('#gameOptions .rpg-opt').forEach((b) => (b.disabled = true));
+      const exp = document.getElementById('gameExplain'); exp.style.display = 'block';
+      if (ok) { btn.classList.add('correct'); const g = 10 + Math.floor(currentRemainingTime / 2); gameScore += g; gameStreak++; exp.innerHTML = `<strong class="text-emerald">✓</strong> ${escapeHtml(qObj.exp || '')}`; showToast(`+${g}`); }
+      else { btn.classList.add('wrong'); gameStreak = 0; gameHearts--; exp.innerHTML = `<strong class="text-rose">✗</strong> ${escapeHtml(qObj.exp || '')}`; }
+      gameLevel++; updateHud(); saveLocalProgress();
+      const act = document.getElementById('gameActionBtn'); act.classList.remove('hidden'); act.textContent = currentLang === 'en' ? 'Next Question ➔' : 'Câu Tiếp Theo ➔';
+    }
+
+    function timeoutQuestion(qObj) {
+      if (isAnswered) return; isAnswered = true; gameHearts--; gameStreak = 0; updateHud(); saveLocalProgress();
+      const exp = document.getElementById('gameExplain'); exp.style.display = 'block'; exp.innerHTML = `<strong class="text-rose">⏰</strong> ${escapeHtml(qObj.exp || '')}`;
+      const act = document.getElementById('gameActionBtn'); act.classList.remove('hidden'); act.textContent = currentLang === 'en' ? 'Next Question ➔' : 'Câu Tiếp Theo ➔';
+    }
+
+    function use5050() { if (remain5050 <= 0 || isAnswered) return; remain5050--; updateHud(); saveLocalProgress(); Array.from(document.querySelectorAll('#gameOptions .rpg-opt')).filter((b) => b.dataset.correct !== '1').slice(0, 2).forEach((b) => b.classList.add('eliminated')); }
+    function useAdrenaline() { if (remainAdrenaline <= 0 || isAnswered) return; remainAdrenaline--; currentRemainingTime += 15; document.getElementById('hudTimer').textContent = currentRemainingTime + 's'; updateHud(); saveLocalProgress(); }
+    async function startNewGamePlus() { document.getElementById('celebrationModal').classList.remove('open'); gameCycleCount++; gameLevel = 1; gameHearts = 3; questionQueue = []; saveLocalProgress(); await nextQuestion(); }
+
+    function updateHud() {
+      const s = getCurrentStageInfo(gameLevel);
+      document.getElementById('hudLevelTitle').textContent = `Level ${gameLevel} - ${currentLang === 'en' ? s.nameEn : s.name}`;
+      document.getElementById('hudStageTitle').textContent = `${currentLang === 'en' ? 'Stage' : 'Chặng'} ${s.stage}: ${currentLang === 'en' ? s.locationEn : s.location}`;
+      document.getElementById('hudScore').textContent = String(gameScore);
+      document.getElementById('hudStreak').textContent = `Streak: 🔥 ${gameStreak}`;
+      document.getElementById('hudHearts').textContent = '❤️'.repeat(Math.max(0, gameHearts)) + '🖤'.repeat(Math.max(0, 3 - gameHearts));
+      document.getElementById('life5050').disabled = remain5050 <= 0;
+      document.getElementById('lifeTime').disabled = remainAdrenaline <= 0;
+    }
+
+    // Exam & Matrix minimal intact helpers
+    let currentExamSeed = 430, activeExamMCQ = [], activeExamTF = [], activeExamShort = [];
+    let thptTimerSeconds = 50 * 60, thptTimerInterval = null, isThptRunning = false, isThptSubmitted = false;
+    const OFFICIAL_28_MCQ = [{ id: 1, q: 'Trong thí nghiệm tách chiết DNA, protease có vai trò trực tiếp là gì?', opts: ['Thủy phân protein histone và enzyme nội bào liên kết với DNA', 'Phá vỡ liên kết hydro giữa 2 mạch đơn DNA', 'Cắt DNA thành các đoạn bằng nhau', 'Trung hòa điện tích âm của nhóm phosphate'], ans: 0, sol: 'Protease thủy phân protein histone và nuclease.' }];
+    const OFFICIAL_28_TF = [{ id: 1, lead: 'Gene ở sinh vật nhân thực có các đoạn exon và intron.', items: [{ text: 'a) Cắt nối luân phiên tạo nhiều mRNA trưởng thành.', correct: true, sol: 'Đúng.' }] }];
+    const OFFICIAL_28_SHORT = [{ id: 1, q: 'DNA có 1200 cặp nucleotide. Chiều dài (nm)?', ans: 408, sol: '1200 * 0.34 = 408 nm.' }];
+
+    function switchExamSub(tab) {
+      document.getElementById('subBtnThpt').classList.toggle('active', tab === 'thpt');
+      document.getElementById('subBtnMatrix').classList.toggle('active', tab === 'matrix');
+      document.getElementById('subViewThpt').classList.toggle('hidden', tab !== 'thpt');
+      document.getElementById('subViewMatrix').classList.toggle('hidden', tab !== 'matrix');
+      renderPrivateLibraryUI();
+    }
+    function resetThptTimer() { clearInterval(thptTimerInterval); isThptRunning = false; isThptSubmitted = false; thptTimerSeconds = 50 * 60; document.getElementById('thptTimerDisplay').textContent = '50:00'; document.getElementById('btnStartThptTimer').textContent = I18N[currentLang].btn_start_timer; }
+    function toggleThptTimer() {
+      if (isThptSubmitted) return;
+      const b = document.getElementById('btnStartThptTimer');
+      if (isThptRunning) { clearInterval(thptTimerInterval); isThptRunning = false; b.textContent = '▶️ Tiếp tục'; }
+      else { isThptRunning = true; b.textContent = '⏸️ Tạm dừng'; thptTimerInterval = setInterval(() => { thptTimerSeconds--; document.getElementById('thptTimerDisplay').textContent = `${String(Math.floor(thptTimerSeconds/60)).padStart(2,'0')}:${String(thptTimerSeconds%60).padStart(2,'0')}`; if (thptTimerSeconds<=0) submitExam(); }, 1000); }
+    }
+    async function generateNewExam() { currentExamSeed = Math.floor(Math.random()*899)+100; activeExamMCQ=[...OFFICIAL_28_MCQ]; activeExamTF=[...OFFICIAL_28_TF]; activeExamShort=[...OFFICIAL_28_SHORT]; renderExam(); resetThptTimer(); }
+    function renderExam() {
+      if (!activeExamMCQ.length) { activeExamMCQ=[...OFFICIAL_28_MCQ]; activeExamTF=[...OFFICIAL_28_TF]; activeExamShort=[...OFFICIAL_28_SHORT]; }
+      document.getElementById('examCodeTag').textContent = `MÃ ĐỀ: 0${currentExamSeed}`;
+      let html = `<h3 class="text-emerald" style="margin:1rem 0 0.6rem;">PHẦN I. Trắc nghiệm</h3>` + activeExamMCQ.map((q,i)=>`<div class="glass question-item"><h4>${i+1}. ${escapeHtml(q.q)}</h4><div class="mcq-opts">${shuffleArray(q.opts.map((t,idx)=>({t,ok:idx===q.ans}))).map((o,oi)=>`<label><input type="radio" name="mcq_${i}" value="${o.ok?1:0}"/> <strong>${String.fromCharCode(65+oi)}.</strong> ${escapeHtml(o.t)}</label>`).join('')}</div><div class="exam-solution-box" id="sol_mcq_${i}">💡 ${escapeHtml(q.sol||'')}</div></div>`).join('');
+      html += `<button class="submit-exam-btn" onclick="submitExam()">NỘP BÀI THI</button>`;
+      document.getElementById('examContainer').innerHTML = html;
+    }
+    function submitExam() { isThptSubmitted = true; clearInterval(thptTimerInterval); let ok = 0; activeExamMCQ.forEach((_,i)=>{ if(document.querySelector(`input[name="mcq_${i}"]:checked`)?.value==='1') ok++; document.getElementById(`sol_mcq_${i}`).style.display='block'; }); showToast(`🎯 ${ok}/${activeExamMCQ.length}`); }
+
+    let matrixBase64Images = [], matrixTimerSeconds = 45*60, matrixTimerInterval = null, isMatrixRunning = false;
+    function renderMatrixGallery() {
+      const g = document.getElementById('matrixPreviewGallery'), tag = document.getElementById('matrixImageCountTag'), btn = document.getElementById('btnClearMatrixImages');
+      if (!matrixBase64Images.length) { g.innerHTML=''; tag.style.display='none'; btn.style.display='none'; return; }
+      tag.style.display='block'; tag.textContent=String(matrixBase64Images.length); btn.style.display='inline-block';
+      g.innerHTML = matrixBase64Images.map((it,i)=>`<div style="position:relative;width:68px;height:68px;border-radius:8px;overflow:hidden;border:1.5px solid var(--emerald);"><img src="${it.dataUrl}" style="width:100%;height:100%;object-fit:cover;"/><button type="button" onclick="removeMatrixImage(event,${i})" style="position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:var(--rose);color:#fff;border:none;cursor:pointer;">×</button></div>`).join('');
+    }
+    function removeMatrixImage(e,i){ e?.stopPropagation(); matrixBase64Images.splice(i,1); renderMatrixGallery(); }
+    function clearAllMatrixImages(e){ e?.stopPropagation(); matrixBase64Images=[]; renderMatrixGallery(); }
+    async function handleMatrixUpload(ev){ for(const f of Array.from(ev.target.files||[])){ const r=new FileReader(); const dataUrl=await new Promise(res=>{r.onload=x=>res(x.target.result);r.readAsDataURL(f);}); matrixBase64Images.push({dataUrl,base64:dataUrl.split(',')[1],mimeType:f.type||'image/jpeg'}); } renderMatrixGallery(); ev.target.value=''; }
+    function toggleMatrixTimer(){ const b=document.getElementById('btnStartMatrixTimer'); if(isMatrixRunning){clearInterval(matrixTimerInterval);isMatrixRunning=false;b.textContent='▶️ Tiếp tục';}else{isMatrixRunning=true;b.textContent='⏸️ Tạm dừng';matrixTimerInterval=setInterval(()=>{matrixTimerSeconds--;document.getElementById('matrixTimerDisplay').textContent=`${String(Math.floor(matrixTimerSeconds/60)).padStart(2,'0')}:${String(matrixTimerSeconds%60).padStart(2,'0')}`;},1000);} }
+    async function generateExamFromMatrix(){
+      const btn=document.getElementById('btnGenMatrix'); btn.disabled=true;
+      const wrap=document.getElementById('matrixResultWrap'), box=document.getElementById('matrixExamContent');
+      wrap.style.display='block'; box.innerHTML='<p class="text-emerald">Đang tạo đề...</p>';
+      let qs=[];
+      try{
+        const parts=[{text:`Tạo 6 câu trắc nghiệm Sinh học THPT bám sát: "${document.getElementById('matrixTextPrompt').value||'Sinh học THPT'}". JSON [{"q":"...","opts":["...","...","...","..."],"ans":0,"exp":"..."}]`}];
+        matrixBase64Images.forEach(im=>parts.push({inline_data:{mime_type:im.mimeType,data:im.base64}}));
+        qs=parseRobustJson(await callGeminiAPI(parts,false,2400,true));
+      }catch(_){}
+      if(!Array.isArray(qs)||!qs.length) qs=[FALLBACK_GAME_Q];
+      document.getElementById('matrixTimerBox').style.display='flex'; document.getElementById('btnStartMatrixTimer').style.display='inline-block';
+      box.innerHTML = qs.map((q,idx)=>`<div class="glass question-item"><h4>${idx+1}. ${escapeHtml(q.q)}</h4><div class="mcq-opts">${q.opts.map((t,i)=>`<label><input type="radio" name="mx_${idx}" value="${i===q.ans?1:0}"/> ${escapeHtml(t)}</label>`).join('')}</div><div class="exam-solution-box" id="mxsol_${idx}">💡 ${escapeHtml(q.exp||'')}</div></div>`).join('') + `<button class="submit-exam-btn" onclick="gradeMatrix(${qs.length})">NỘP ĐỀ</button>`;
+      btn.disabled=false;
+    }
+    function gradeMatrix(n){ let c=0; for(let i=0;i<n;i++){ if(document.querySelector(`input[name="mx_${i}"]:checked`)?.value==='1')c++; document.getElementById(`mxsol_${i}`).style.display='block'; } showToast(`🎯 ${c}/${n}`); }
+
+    let chatHistory = [];
+    const toggleChat = () => document.getElementById('chatWindow').classList.toggle('open');
+    async function sendChat(){
+      const inp=document.getElementById('chatInput'), txt=inp.value.trim(); if(!txt)return;
+      const msgs=document.getElementById('chatMessages'); msgs.innerHTML+=`<div class="msg user">${escapeHtml(txt)}</div>`; inp.value='';
+      const b=document.createElement('div'); b.className='msg bot'; b.textContent='...'; msgs.appendChild(b);
+      chatHistory.push({role:'user',parts:[{text:txt}]});
+      try{ const r=await callGeminiAPI(chatHistory.slice(-6),true); chatHistory.push({role:'model',parts:[{text:r}]}); b.innerHTML=formatMarkdown(r); }catch(e){ b.textContent=e.message; }
+      msgs.scrollTop=msgs.scrollHeight;
+    }
+
+    const firebaseConfig = { apiKey:'AIzaSyDlT5iWvKa6YR5dqQb8EOwfJOKgIVCm9ow', authDomain:'bioquest-483d1.firebaseapp.com', projectId:'bioquest-483d1', storageBucket:'bioquest-483d1.firebasestorage.app', messagingSenderId:'392156835436', appId:'1:392156835436:web:892b0cac5478f419717249' };
+    try{ if(window.firebase && !firebase.apps.length) firebase.initializeApp(firebaseConfig); auth=firebase.auth(); db=firebase.firestore(); }catch(_){}
+
+    document.getElementById('apikeyBtn').addEventListener('click',()=>{ document.getElementById('apiKeyInput').value=GEMINI_API_KEY; document.getElementById('apiKeyModal').classList.add('open'); });
+    const closeApiKeyModal=()=>document.getElementById('apiKeyModal').classList.remove('open');
+    function saveApiKey(){ const v=document.getElementById('apiKeyInput').value.trim(); if(v){ GEMINI_API_KEY=v; localStorage.setItem('bioquest_gemini_key',v); closeApiKeyModal(); showToast('Đã lưu API Key'); } }
+    document.getElementById('authBtn').addEventListener('click',async()=>{ if(!auth)return; try{ if(currentUser) await auth.signOut(); else await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }catch(e){ showToast(e.message,true); } });
+
+    function switchTab(id){
+      document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(e=>e.classList.remove('active'));
+      document.getElementById(id)?.classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${id}"]`)?.classList.add('active');
+      document.getElementById('sidebar').classList.remove('mobile-open');
+      if(id==='library') renderPrivateLibraryUI();
+      if(id==='exam') { renderExam(); renderPrivateLibraryUI(); }
+      if(id==='game') { updateBufferBadge(); ensureGameBuffer(getCurrentStageInfo(gameLevel)); }
+    }
+    document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+
+    async function applyLanguage(lang){
+      currentLang = lang==='en'?'en':'vi';
+      const d = I18N[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el=>{ const k=el.getAttribute('data-i18n'); if(d[k]) el.textContent=d[k]; });
+      document.querySelectorAll('[data-i18n-ph]').forEach(el=>{ const k=el.getAttribute('data-i18n-ph'); if(d[k]) el.placeholder=d[k]; });
+      document.getElementById('langLabel').textContent = currentLang==='en'?'Language: EN':'Ngôn ngữ: VI';
+      document.getElementById('chatWelcomeMsg').textContent = d.chat_welcome;
+      localStorage.setItem(LANG_STORAGE_KEY, currentLang);
+      updateHud(); updateBentoStats(); renderPrivateLibraryUI();
+    }
+    async function toggleLanguage(){ await applyLanguage(currentLang==='vi'?'en':'vi'); }
+    function applyTheme(m){ const dark=m==='dark'; document.body.classList.toggle('dark-mode',dark); document.getElementById('themeIcon').textContent=dark?'☀️':'🌙'; localStorage.setItem(THEME_STORAGE_KEY,dark?'dark':'light'); }
+    const toggleDarkMode=()=>applyTheme(document.body.classList.contains('dark-mode')?'light':'dark');
+    const toggleSidebarCollapse=()=>{ const s=document.getElementById('sidebar'); s.classList.toggle('collapsed'); document.getElementById('sidebarCollapseBtn').textContent=s.classList.contains('collapsed')?'⟩':'⟨'; };
+    const toggleMobileSidebar=()=>document.getElementById('sidebar').classList.toggle('mobile-open');
+
+    if(auth){ auth.onAuthStateChanged(u=>{ currentUser=u; document.getElementById('authBtnLabel').textContent=u?(u.displayName?.split(' ')[0]||u.email):'Đăng nhập'; renderPrivateLibraryUI(); }); }
+
+    window.addEventListener('DOMContentLoaded', async ()=>{
+      loadLocalProgress();
+      await loadPrivateAssets();
+      setGender(playerGender);
+      applyTheme(localStorage.getItem(THEME_STORAGE_KEY)||'light');
+      await applyLanguage(localStorage.getItem(LANG_STORAGE_KEY)||'vi');
+      renderExam(); resetThptTimer(); updateHud(); updateBentoStats(); updateBufferBadge();
+      drawPixelArtScene();
     });
-    rows+='</tr>';
-  });
-  rows+='</table>';
-  const ratio=Object.entries(counts).map(([k,v])=>`${escapeHtml(k)}: ${v}/${g1.length*g2.length}`).join(' • ');
-  document.getElementById('labResult').innerHTML=`<div class="text-emerald" style="font-weight:700;">Tỉ lệ kiểu hình: ${ratio}</div>${rows}`;
-  drawLabCanvas(counts, g1.length*g2.length);
-}
-function drawLabCanvas(counts, total){
-  const c=document.getElementById('labVisualCanvas'), ctx=c.getContext('2d');
-  ctx.clearRect(0,0,c.width,c.height);
-  const colors=['#10b981','#38bdf8','#fbbf24','#f43f5e'];
-  const entries=Object.entries(counts);
-  const barW=Math.min(110,(c.width-80)/Math.max(1,entries.length));
-  entries.forEach(([label,val],i)=>{
-    const h=(val/total)*125;
-    const x=40+i*(barW+24), y=160-h;
-    ctx.fillStyle=colors[i%colors.length];
-    ctx.fillRect(x,y,barW,h);
-    ctx.fillStyle='#e2e8f0'; ctx.font='12px sans-serif';
-    ctx.fillText(`${label} (${Math.round(val/total*100)}%)`,x,182);
-  });
-}
-
-/* Wiki mở rộng */
-const WIKI_ITEMS={
-  "dna":"DNA: Lưu trữ thông tin di truyền theo nguyên tắc bổ sung (A–T, G–X).",
-  "rna":"RNA: Gồm mRNA, tRNA, rRNA; tham gia phiên mã và dịch mã.",
-  "codon":"Codon: Bộ 3 nucleotide trên mRNA mã hóa amino acid hoặc tín hiệu kết thúc.",
-  "đột biến":"Đột biến: Biến đổi vật chất di truyền (gen hoặc NST), là nguồn nguyên liệu sơ cấp.",
-  "hardy-weinberg":"Hardy-Weinberg: p² + 2pq + q² = 1 trong quần thể ngẫu phối cân bằng.",
-  "phả hệ":"Phả hệ: Sơ đồ theo dõi sự di truyền tính trạng qua nhiều thế hệ."
-};
-function searchWiki(){
-  const q=document.getElementById('wikiSearch').value.trim().toLowerCase();
-  const box=document.getElementById('wikiResults');
-  if(!q){box.innerHTML='';return;}
-  const hits=Object.entries(WIKI_ITEMS).filter(([k,v])=>k.includes(q)||v.toLowerCase().includes(q));
-  box.innerHTML=hits.length?hits.map(([k,v])=>`<div class="glass" style="padding:0.9rem;margin-bottom:0.6rem;"><strong class="text-emerald">${escapeHtml(k.toUpperCase())}</strong>: ${escapeHtml(v)}</div>`).join(''):'<div style="color:#94a3b8;">Không tìm thấy.</div>';
-}
-
-/* Confetti thật */
-function triggerConfetti(){
-  const c=document.getElementById('confettiCanvas'), ctx=c.getContext('2d');
-  c.style.display='block'; c.width=innerWidth; c.height=innerHeight;
-  const parts=Array.from({length:90},()=>({x:Math.random()*c.width,y:-20-Math.random()*200,r:4+Math.random()*5,vy:2+Math.random()*4,col:['#10b981','#38bdf8','#fbbf24','#f43f5e'][Math.floor(Math.random()*4)]}));
-  let frames=0;
-  (function step(){
-    ctx.clearRect(0,0,c.width,c.height);
-    parts.forEach(p=>{p.y+=p.vy;ctx.fillStyle=p.col;ctx.fillRect(p.x,p.y,p.r,p.r*0.7);});
-    if(++frames<150) requestAnimationFrame(step); else {c.style.display='none';ctx.clearRect(0,0,c.width,c.height);}
-  })();
-}
-
-/* Game & 50:50 chuẩn */
-let gameLevel=1,gameScore=0,gameStreak=0,gameHearts=3,remain5050=2,remainAdrenaline=2,isAnswered=false,playerGender='female',timerInt=null,remTime=30;
-let wrongCards=JSON.parse(localStorage.getItem('bioquest_wrong')||'[]');
-const SEED_Q=[
-  {q:"Đai Caspary ở nội bì rễ có chức năng chính là gì?",opts:["Kiểm soát dòng nước & khoáng qua tế bào chất","Quang hợp","Dự trữ tinh bột","Tạo mạch rây"],ans:0,exp:"Đai Caspary chặn đường gian bào."},
-  {q:"Bào quan tổng hợp phần lớn ATP ở tế bào nhân thực là:",opts:["Ti thể","Lục lạp","Ribôxôm","Không bào"],ans:0,exp:"Ti thể diễn ra chu trình Krebs và chuỗi chuyền electron."},
-  {q:"RNA polymerase đọc mạch khuôn theo chiều nào?",opts:["3' → 5'","5' → 3'","Ngẫu nhiên","2 chiều đồng thời"],ans:0,exp:"Đọc 3'→5', tổng hợp 5'→3'."}
-];
-function updateHud(){
-  document.getElementById('hudLevelTitle').textContent=`LEVEL ${gameLevel}`;
-  document.getElementById('hudStageTitle').textContent=`Chặng ${Math.min(5,Math.ceil(gameLevel/40))}`;
-  document.getElementById('hudScore').textContent=`Score: ${gameScore}`;
-  document.getElementById('hudStreak').textContent=`🔥 ${gameStreak}`;
-  document.getElementById('hudHearts').textContent='❤️'.repeat(gameHearts)+'🖤'.repeat(Math.max(0,3-gameHearts));
-  document.getElementById('life5050').innerHTML=`50:50<br>(x${remain5050})`; document.getElementById('life5050').disabled=remain5050<=0;
-  document.getElementById('lifeTime').innerHTML=`+15s<br>(x${remainAdrenaline})`; document.getElementById('lifeTime').disabled=remainAdrenaline<=0;
-}
-function setGender(g){playerGender=g;document.getElementById('btnCharGirl').classList.toggle('active',g==='female');document.getElementById('btnCharBoy').classList.toggle('active',g==='male');}
-function nextQuestion(){
-  if(gameLevel>200){document.getElementById('certScore').textContent=gameScore;triggerConfetti();document.getElementById('celebrationModal').classList.add('open');return;}
-  isAnswered=false; document.getElementById('gameActionBtn').classList.add('hidden'); document.getElementById('gameExplain').style.display='none';
-  const q=SEED_Q[(gameLevel-1)%SEED_Q.length];
-  document.getElementById('gameQuestion').textContent=`Câu ${gameLevel}: ${q.q}`;
-  const opts=q.opts.map((t,i)=>({t,ok:i===q.ans})).sort(()=>Math.random()-0.5);
-  const box=document.getElementById('gameOptions'); box.innerHTML='';
-  opts.forEach((o,i)=>{
-    const btn=document.createElement('button'); btn.className='p-btn'; btn.dataset.correct=o.ok?'1':'0';
-    btn.innerHTML=`<span class="p-key">${'ABCD'[i]}</span><span>${escapeHtml(o.t)}</span>`;
-    btn.onclick=()=>answerQ(btn,o.ok,q); box.appendChild(btn);
-  });
-  clearInterval(timerInt); remTime=30; document.getElementById('hudTimer').textContent='30s';
-  timerInt=setInterval(()=>{remTime--;document.getElementById('hudTimer').textContent=remTime+'s';if(remTime<=0){clearInterval(timerInt);answerQ(null,false,q);}},1000);
-}
-function answerQ(btn,ok,q){
-  if(isAnswered)return; isAnswered=true; clearInterval(timerInt);
-  document.querySelectorAll('#gameOptions .p-btn').forEach(b=>b.disabled=true);
-  const exp=document.getElementById('gameExplain'); exp.style.display='block';
-  if(ok){ if(btn)btn.classList.add('correct'); playSound('correct'); gameScore+=15; gameStreak++; exp.innerHTML=`<strong class="text-emerald">✓ Chính xác!</strong> ${escapeHtml(q.exp)}`; }
-  else{ if(btn)btn.classList.add('wrong'); playSound('wrong'); gameStreak=0; gameHearts=Math.max(0,gameHearts-1); exp.innerHTML=`<strong class="text-rose">✗ Chưa đúng!</strong> ${escapeHtml(q.exp)}`; if(!wrongCards.some(c=>c.q===q.q)){wrongCards.unshift({q:q.q,a:q.opts[q.ans],exp:q.exp});localStorage.setItem('bioquest_wrong',JSON.stringify(wrongCards.slice(0,50)));renderFlashcards();} }
-  gameLevel++; updateHud();
-  const act=document.getElementById('gameActionBtn'); act.classList.remove('hidden'); act.textContent='Ca Tiếp Theo ➔';
-}
-function use5050(){
-  if(remain5050<=0||isAnswered)return; remain5050--; updateHud();
-  Array.from(document.querySelectorAll('#gameOptions .p-btn')).filter(b=>b.dataset.correct==='0').sort(()=>Math.random()-0.5).slice(0,2).forEach(b=>b.classList.add('eliminated'));
-}
-function useAdrenaline(){ if(remainAdrenaline<=0||isAnswered)return; remainAdrenaline--; remTime+=15; document.getElementById('hudTimer').textContent=remTime+'s'; updateHud(); }
-function startNewGamePlus(){ document.getElementById('celebrationModal').classList.remove('open'); gameLevel=1; gameHearts=3; remain5050=2; remainAdrenaline=2; updateHud(); nextQuestion(); }
-function renderFlashcards(){
-  const g=document.getElementById('flashGrid'), e=document.getElementById('flashEmpty');
-  if(!wrongCards.length){g.innerHTML='';e.style.display='block';return;} e.style.display='none';
-  g.innerHTML=wrongCards.map(c=>`<div class="flashcard" onclick="this.classList.toggle('flipped')"><div class="flash-inner"><div class="flash-front glass"><strong>❓ ${escapeHtml(c.q)}</strong></div><div class="flash-back glass"><div><strong class="text-emerald">✓ ${escapeHtml(c.a)}</strong><br><small>${escapeHtml(c.exp)}</small></div></div></div></div>`).join('');
-}
-
-/* Canvas Pixel */
-let pT=0;
-function drawPixelArtScene(){
-  const c=document.getElementById('pixelStageCanvas'), ctx=c.getContext('2d'); pT+=0.05;
-  ctx.fillStyle='#38bdf8'; ctx.fillRect(0,0,c.width,160);
-  ctx.fillStyle='#0284c7'; ctx.fillRect(0,160,c.width,220);
-  const bob=Math.floor(pT*3)%2===0?0:-2;
-  ctx.fillStyle='#fff'; ctx.fillRect(250,155+bob,36,36);
-  ctx.fillStyle='#fef3c7'; ctx.fillRect(254,132+bob,28,24);
-  requestAnimationFrame(drawPixelArtScene);
-}
-
-/* Tabs & Exam & Chat */
-function switchTab(id){
-  document.querySelectorAll('.tab-content').forEach(s=>s.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  document.querySelector(`.nav-btn[data-tab="${id}"]`)?.classList.add('active');
-  if(id==='lab') initLab(currentLabMode);
-  if(id==='wiki') renderFlashcards();
-}
-document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
-function switchExamSub(t){
-  document.getElementById('subBtnThpt').classList.toggle('active',t==='thpt');
-  document.getElementById('subBtnMatrix').classList.toggle('active',t==='matrix');
-  document.getElementById('subViewThpt').classList.toggle('hidden',t!=='thpt');
-  document.getElementById('subViewMatrix').classList.toggle('hidden',t!=='matrix');
-}
-function renderExam(){
-  document.getElementById('examContainer').innerHTML=SEED_Q.map((q,i)=>`<div class="glass question-item"><h4>Câu ${i+1}. ${escapeHtml(q.q)}</h4><div class="mcq-opts">${q.opts.map((o,j)=>`<label><input type="radio" name="eq${i}" value="${j}"> ${'ABCD'[j]}. ${escapeHtml(o)}</label>`).join('')}</div><div class="exam-solution-box" id="esol${i}">💡 ${escapeHtml(q.exp)}</div></div>`).join('')+'<button class="submit-exam-btn" onclick="submitExam()">NỘP BÀI</button>';
-}
-function submitExam(){
-  let sc=0;
-  SEED_Q.forEach((q,i)=>{const s=document.querySelector(`input[name="eq${i}"]:checked`);if(s&&+s.value===q.ans)sc++;document.getElementById('esol'+i).style.display='block';});
-  showToast(`Đúng ${sc}/${SEED_Q.length} câu mẫu.`);
-}
-let matrixImgs=[], uploadedPdfText='', pendingChatB64=null, chatHistory=[];
-function handleMatrixUpload(e){
-  Array.from(e.target.files||[]).forEach(f=>{
-    const r=new FileReader(); r.onload=ev=>{matrixImgs.push(ev.target.result.split(',')[1]);renderMatrixGallery();}; r.readAsDataURL(f);
-  });
-}
-function renderMatrixGallery(){
-  const g=document.getElementById('matrixPreviewGallery'), t=document.getElementById('matrixImageCountTag'), b=document.getElementById('btnClearMatrixImages');
-  if(!matrixImgs.length){g.innerHTML='';t.style.display='none';b.style.display='none';return;}
-  t.style.display='block'; t.textContent=`Đã chọn ${matrixImgs.length} ảnh`; b.style.display='inline-block';
-  g.innerHTML=matrixImgs.map((d,i)=>`<div class="matrix-thumb-item"><img src="data:image/jpeg;base64,${d}" alt=""><span class="matrix-thumb-badge">#${i+1}</span><button class="matrix-thumb-remove" onclick="removeMatrixImage(event,${i})">×</button></div>`).join('');
-}
-function removeMatrixImage(e,i){e.stopPropagation();matrixImgs.splice(i,1);renderMatrixGallery();}
-function clearAllMatrixImages(e){e.stopPropagation();matrixImgs=[];renderMatrixGallery();}
-async function handlePdfUpload(e){
-  const f=e.target.files[0]; if(!f)return;
-  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
-  let txt=''; for(let i=1;i<=Math.min(pdf.numPages,10);i++){const p=await pdf.getPage(i);const c=await p.getTextContent();txt+=c.items.map(x=>x.str).join(' ')+'\n';}
-  uploadedPdfText=txt.slice(0,8000);
-  const tag=document.getElementById('pdfStatusTag'); tag.style.display='block'; tag.textContent=`✓ Đã nạp ${f.name}`;
-}
-async function generateExamFromMatrix(){
-  const p=document.getElementById('matrixTextPrompt').value.trim();
-  const box=document.getElementById('matrixExamContent'); document.getElementById('matrixResultWrap').style.display='block';
-  box.innerHTML='Đang biên soạn...';
-  try{
-    const parts=[{text:`Tạo đề Sinh học GDPT 2018 từ mô tả: ${p}. ${uploadedPdfText}`},...matrixImgs.map(d=>({inline_data:{mime_type:'image/jpeg',data:d}}))];
-    box.innerHTML=formatMarkdown(await callGeminiAPI(parts,false,2500,false));
-  }catch(err){box.innerHTML=`<span class="text-rose">${escapeHtml(err.message)}</span>`;}
-}
-function toggleChat(){document.getElementById('chatWindow').classList.toggle('open');}
-function clearChatImage(){pendingChatB64=null;document.getElementById('chatPreviewBar').classList.remove('show');}
-function handleChatImageUpload(e){const f=e.target.files?.[0];if(!f)return;const r=new FileReader();r.onload=ev=>{pendingChatB64=ev.target.result.split(',')[1];document.getElementById('chatPreviewThumb').src=ev.target.result;document.getElementById('chatPreviewBar').classList.add('show');};r.readAsDataURL(f);}
-async function captureScreenForChat(){try{const s=await navigator.mediaDevices.getDisplayMedia({video:true});const v=document.createElement('video');v.srcObject=s;await v.play();const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);s.getTracks().forEach(t=>t.stop());const u=c.toDataURL('image/jpeg',0.85);pendingChatB64=u.split(',')[1];document.getElementById('chatPreviewThumb').src=u;document.getElementById('chatPreviewBar').classList.add('show');}catch(e){document.getElementById('chatCameraInput').click();}}
-document.addEventListener('paste',e=>{if(!document.getElementById('chatWindow').classList.contains('open'))return;const it=Array.from(e.clipboardData?.items||[]).find(i=>i.type.startsWith('image/'));if(!it)return;const r=new FileReader();r.onload=ev=>{pendingChatB64=ev.target.result.split(',')[1];document.getElementById('chatPreviewThumb').src=ev.target.result;document.getElementById('chatPreviewBar').classList.add('show');};r.readAsDataURL(it.getAsFile());});
-async function sendChat(){
-  const inp=document.getElementById('chatInput'), txt=inp.value.trim(), b64=pendingChatB64;
-  if(!txt&&!b64)return;
-  const msgs=document.getElementById('chatMessages');
-  msgs.innerHTML+=`<div class="msg user">${escapeHtml(txt||'Giải bài trong ảnh')}</div>`;
-  inp.value=''; clearChatImage();
-  const bot=document.createElement('div'); bot.className='msg bot'; bot.textContent='...'; msgs.appendChild(bot);
-  const parts=[{text:txt||'Giải chi tiết bài Sinh học trong ảnh'}];
-  if(b64)parts.push({inline_data:{mime_type:'image/jpeg',data:b64}});
-  chatHistory.push({role:'user',parts});
-  try{const r=await callGeminiAPI(chatHistory.slice(-6),true);chatHistory.push({role:'model',parts:[{text:r}]});bot.innerHTML=formatMarkdown(r);}catch(e){bot.innerHTML=`<span class="text-rose">${escapeHtml(e.message)}</span>`;}
-  msgs.scrollTop=msgs.scrollHeight;
-}
-document.getElementById('apiKeyBtn').onclick=()=>{document.getElementById('apiKeyInput').value=GEMINI_API_KEY;document.getElementById('apiKeyModal').classList.add('open');};
-function closeApiKeyModal(){document.getElementById('apiKeyModal').classList.remove('open');}
-function saveApiKey(){GEMINI_API_KEY=document.getElementById('apiKeyInput').value.trim();localStorage.setItem('bioquest_gemini_key',GEMINI_API_KEY);closeApiKeyModal();showToast('Đã lưu API Key');}
-document.getElementById('authBtn').onclick=async()=>{if(!auth)return;if(currentUser){await auth.signOut();currentUser=null;document.getElementById('authBtn').textContent='👤 Đăng nhập';}else{const u=await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());currentUser=u.user;document.getElementById('authBtn').textContent='👤 '+(u.user.displayName||'Tài khoản');}};
-
-window.addEventListener('DOMContentLoaded',()=>{drawPixelArtScene();renderExam();renderFlashcards();updateHud();});
-</script>
+  </script>
 </body>
 </html>
