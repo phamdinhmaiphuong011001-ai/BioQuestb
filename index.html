@@ -44,46 +44,23 @@
     }
 
     #toastContainer {
-      position: fixed;
-      top: 1rem;
-      right: 1rem;
-      z-index: 10000;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
+      position: fixed; top: 1rem; right: 1rem; z-index: 10000;
+      display: flex; flex-direction: column; gap: 0.5rem;
     }
     .toast-msg {
-      background: var(--surface);
-      border: 1px solid var(--emerald);
-      color: var(--text-main);
-      padding: 0.65rem 1rem;
-      border-radius: 10px;
-      box-shadow: var(--shadow-float);
-      display: flex;
-      gap: 0.5rem;
-      font-size: 0.88rem;
-      font-weight: 600;
+      background: var(--surface); border: 1px solid var(--emerald); color: var(--text-main);
+      padding: 0.65rem 1rem; border-radius: 10px; box-shadow: var(--shadow-float);
+      display: flex; gap: 0.5rem; font-size: 0.88rem; font-weight: 600;
     }
     .toast-msg.error { border-color: var(--rose); }
 
-    .glass {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-    }
-
+    .glass { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
     .app-shell { display: flex; min-height: 100vh; }
+
     .sidebar {
-      width: 250px;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
-      padding: 1rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      height: 100vh;
+      width: 250px; background: var(--surface); border-right: 1px solid var(--border);
+      padding: 1rem; display: flex; flex-direction: column; justify-content: space-between;
+      position: sticky; top: 0; height: 100vh;
     }
     .sidebar.collapsed { width: 76px; }
     .sidebar.collapsed .brand-text,
@@ -95,60 +72,31 @@
     .logo { display: flex; align-items: center; gap: 0.45rem; font-weight: 800; font-size: 1.05rem; }
     .badge { font-size: 0.7rem; padding: 2px 6px; border-radius: 999px; background: rgba(16, 185, 129, 0.16); color: var(--accent-text); }
     .collapse-btn, .sidebar-util-btn, .auth-btn, .nav-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--text-main);
-      border-radius: 10px;
-      cursor: pointer;
-      font-family: inherit;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-main);
+      border-radius: 10px; cursor: pointer; font-family: inherit;
     }
     .collapse-btn { padding: 0.35rem 0.6rem; }
     .nav-list { display: flex; flex-direction: column; gap: 0.4rem; }
     .nav-btn {
-      width: 100%;
-      padding: 0.7rem 0.85rem;
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      font-weight: 600;
-      text-align: left;
+      width: 100%; padding: 0.7rem 0.85rem; display: flex; align-items: center; gap: 0.65rem;
+      font-weight: 600; text-align: left;
     }
-    .nav-btn.active {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: var(--emerald);
-      color: var(--accent-text);
-    }
+    .nav-btn.active { background: rgba(16, 185, 129, 0.15); border-color: var(--emerald); color: var(--accent-text); }
 
     .sidebar-bottom { display: flex; flex-direction: column; gap: 0.45rem; }
     .sidebar-util-btn, .auth-btn {
-      width: 100%;
-      padding: 0.58rem 0.75rem;
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      font-size: 0.86rem;
-      font-weight: 600;
+      width: 100%; padding: 0.58rem 0.75rem; display: flex; align-items: center; gap: 0.55rem;
+      font-size: 0.86rem; font-weight: 600;
     }
     .auth-btn { background: linear-gradient(135deg, #059669, #0284c7); color: #fff; border: none; }
     .owner-badge-box {
-      font-size: 0.74rem;
-      padding: 0.45rem 0.6rem;
-      border-radius: 8px;
-      background: rgba(2, 132, 199, 0.12);
-      color: var(--cyan);
-      word-break: break-all;
+      font-size: 0.74rem; padding: 0.45rem 0.6rem; border-radius: 8px;
+      background: rgba(2, 132, 199, 0.12); color: var(--cyan); word-break: break-all;
     }
 
     .mobile-topbar {
-      display: none;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0.7rem 1rem;
-      justify-content: space-between;
-      align-items: center;
+      display: none; position: sticky; top: 0; z-index: 50; background: var(--surface);
+      border-bottom: 1px solid var(--border); padding: 0.7rem 1rem; justify-content: space-between; align-items: center;
     }
 
     .main-wrap { flex: 1; min-width: 0; }
@@ -157,13 +105,8 @@
     .tab-content.active { display: block; }
 
     .btn-primary, .btn-secondary {
-      padding: 0.58rem 1rem;
-      border-radius: 10px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      font-size: 0.88rem;
-      border: 1px solid var(--border);
+      padding: 0.58rem 1rem; border-radius: 10px; font-weight: 700; cursor: pointer;
+      font-family: inherit; font-size: 0.88rem; border: 1px solid var(--border);
     }
     .btn-primary { background: linear-gradient(135deg, #059669, #0d9488); color: #fff; border: none; }
     .btn-secondary { background: var(--surface-alt); color: var(--text-main); }
@@ -179,26 +122,91 @@
     .bento-card .icon { font-size: 1.5rem; margin-bottom: 0.45rem; }
     .bento-card p { color: var(--text-muted); font-size: 0.88rem; margin-top: 0.35rem; line-height: 1.5; }
 
-    .game-viewport { max-width: 680px; margin: 0 auto; border-radius: 18px; overflow: hidden; border: 2px solid var(--border-accent); background: var(--surface); position: relative; }
-    .pixel-hud { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; padding: 0.8rem 1rem; background: var(--surface-alt); border-bottom: 1px solid var(--border); }
-    .hud-stats { display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap; }
-    .hud-tag { padding: 0.25rem 0.65rem; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); font-size: 0.82rem; font-weight: 700; }
-    .lifelines-overlay { position: absolute; right: 0.85rem; top: 4.5rem; display: flex; flex-direction: column; gap: 0.45rem; z-index: 5; }
-    .life-badge { padding: 0.4rem 0.6rem; border-radius: 10px; border: 1px solid var(--border-accent); background: var(--surface); color: var(--text-main); font-size: 0.74rem; font-weight: 800; cursor: pointer; text-align: center; }
-    .life-badge:disabled { opacity: 0.35; cursor: not-allowed; }
-    #pixelStageCanvas { width: 100%; height: 390px; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
-    .game-quiz-panel { background: var(--surface); border-top: 3px solid var(--emerald-bright); padding: 1.15rem; }
-    .quiz-q-text { font-size: 0.96rem; line-height: 1.55; margin-bottom: 0.85rem; font-weight: 600; }
-    .pixel-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
-    .p-btn { text-align: left; background: var(--surface-alt); border: 1px solid var(--border); color: var(--text-main); padding: 0.65rem 0.85rem; border-radius: 10px; cursor: pointer; font-family: inherit; font-size: 0.9rem; display: flex; align-items: center; gap: 0.5rem; }
-    .p-btn.correct { background: rgba(16, 185, 129, 0.25) !important; border-color: #10b981 !important; color: var(--accent-text) !important; font-weight: 700; }
-    .p-btn.wrong { background: rgba(244, 63, 94, 0.2) !important; border-color: #f43f5e !important; color: var(--rose) !important; }
-    .p-btn.eliminated { opacity: 0.25; pointer-events: none; text-decoration: line-through; }
-    .p-key { font-family: monospace; font-size: 0.75rem; font-weight: 800; background: rgba(16, 185, 129, 0.15); color: var(--accent-text); padding: 2px 6px; border-radius: 5px; }
-    .quiz-solution { margin-top: 0.8rem; background: rgba(16, 185, 129, 0.12); border-left: 4px solid var(--emerald); padding: 0.8rem; border-radius: 8px; font-size: 0.88rem; display: none; }
+    /* ===== RPG PIXEL GAME UI (MATCHING REFERENCE) ===== */
+    .game-char-bar {
+      max-width: 540px; margin: 0 auto 0.7rem; padding: 0.55rem 0.85rem;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;
+    }
+    .rpg-viewport {
+      max-width: 540px; margin: 0 auto; border-radius: 16px; overflow: hidden;
+      border: 2px solid #22d3ee; background: #07131f; position: relative;
+      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.45);
+    }
+    .rpg-stage-wrap { position: relative; width: 100%; aspect-ratio: 540 / 390; background: #0b1c26; }
+    #pixelStageCanvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+    .rpg-hud-overlay {
+      position: absolute; top: 0.65rem; left: 0.65rem; right: 0.65rem; z-index: 6;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;
+      pointer-events: none;
+    }
+    .rpg-hud-panel {
+      background: rgba(8, 36, 46, 0.88); border: 1.5px solid #2dd4bf; border-radius: 10px;
+      padding: 0.42rem 0.68rem; color: #ecfeff; backdrop-filter: blur(4px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    .rpg-hud-top { display: flex; align-items: center; gap: 0.65rem; font-weight: 800; font-size: 0.86rem; }
+    .rpg-hud-sub { display: flex; align-items: center; gap: 0.5rem; font-size: 0.74rem; color: #99f6e4; margin-top: 0.12rem; }
+    .rpg-score { color: #fde047; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .rpg-timer { color: #67e8f9; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; }
+
+    .rpg-right-hud { display: flex; flex-direction: column; align-items: flex-end; gap: 0.42rem; }
+    .rpg-streak-hearts {
+      background: rgba(8, 36, 46, 0.88); border: 1.5px solid #2dd4bf; border-radius: 10px;
+      padding: 0.35rem 0.6rem; color: #f8fafc; font-size: 0.78rem; font-weight: 800;
+      display: flex; flex-direction: column; align-items: flex-end; gap: 0.12rem;
+    }
+    .rpg-lifelines { display: flex; gap: 0.4rem; pointer-events: auto; }
+    .rpg-life-btn {
+      width: 54px; height: 54px; border-radius: 10px; border: 1.5px solid #38bdf8;
+      background: rgba(10, 26, 42, 0.9); color: #e0f2fe; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 0.66rem; font-weight: 800; line-height: 1.1; transition: transform 0.12s, border-color 0.12s;
+    }
+    .rpg-life-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: #34d399; }
+    .rpg-life-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .rpg-life-ico { font-size: 1.05rem; margin-bottom: 2px; }
+
+    .rpg-dialog-panel {
+      background: linear-gradient(180deg, #0b192c 0%, #07111e 100%);
+      border-top: 2px solid #38bdf8; padding: 0.95rem 1rem 1.05rem; color: #f8fafc;
+    }
+    .rpg-q-text {
+      font-size: 0.94rem; line-height: 1.5; font-weight: 700; color: #f8fafc;
+      margin-bottom: 0.78rem; min-height: 2.8rem;
+    }
+    .rpg-q-prefix { color: #facc15; margin-right: 0.25rem; }
+    .rpg-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
+    .rpg-opt-btn {
+      display: flex; align-items: center; gap: 0.55rem; text-align: left;
+      padding: 0.62rem 0.75rem; border-radius: 10px; cursor: pointer;
+      background: rgba(15, 34, 58, 0.92); border: 1.5px solid #2563eb;
+      color: #f8fafc; font-family: inherit; font-size: 0.86rem; font-weight: 700;
+      transition: border-color 0.14s, box-shadow 0.14s, transform 0.12s;
+    }
+    .rpg-opt-btn:hover:not(:disabled) { border-color: #34d399; transform: translateY(-1px); }
+    .rpg-opt-badge {
+      min-width: 26px; height: 26px; border-radius: 7px; display: inline-flex;
+      align-items: center; justify-content: center; font-family: ui-monospace, monospace;
+      font-size: 0.8rem; font-weight: 900; background: #0f172a; border: 1.5px solid #38bdf8; color: #7dd3fc;
+    }
+    .rpg-opt-btn.correct { border-color: #4ade80 !important; box-shadow: 0 0 14px rgba(74, 222, 128, 0.55); }
+    .rpg-opt-btn.correct .rpg-opt-badge { border-color: #4ade80; color: #86efac; }
+    .rpg-opt-btn.wrong { border-color: #fb7185 !important; background: rgba(127, 29, 29, 0.45) !important; }
+    .rpg-opt-btn.eliminated { opacity: 0.25; pointer-events: none; text-decoration: line-through; }
+
+    .rpg-explain {
+      margin-top: 0.75rem; padding: 0.7rem 0.85rem; border-radius: 9px;
+      background: rgba(16, 185, 129, 0.14); border-left: 3px solid #34d399;
+      color: #d1fae5; font-size: 0.85rem; display: none;
+    }
+    .rpg-action-row { display: flex; justify-content: center; margin-top: 0.75rem; }
 
     .exam-subtabs, .lib-cat-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
-    .exam-subbtn, .lib-cat-btn { padding: 0.45rem 0.95rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); font-weight: 600; cursor: pointer; font-family: inherit; font-size: 0.86rem; }
+    .exam-subbtn, .lib-cat-btn {
+      padding: 0.45rem 0.95rem; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-muted); font-weight: 600; cursor: pointer; font-family: inherit; font-size: 0.86rem;
+    }
     .exam-subbtn.active, .lib-cat-btn.active { background: rgba(16, 185, 129, 0.16); color: var(--accent-text); border-color: var(--emerald); font-weight: 700; }
     .exam-timer-box { background: var(--surface-alt); border: 2px solid var(--amber); border-radius: 999px; padding: 0.35rem 0.95rem; display: flex; align-items: center; gap: 0.4rem; font-weight: 800; color: var(--amber); }
     .exam-timer-box.matrix-timer { border-color: var(--cyan); color: var(--cyan); }
@@ -260,9 +268,15 @@
       .sidebar.mobile-open { left: 0; }
       .bento-grid { grid-template-columns: 1fr; }
       .bento-hero { grid-column: span 1; }
-      .pixel-options { grid-template-columns: 1fr; }
+      .rpg-options { grid-template-columns: 1fr; }
+      .rpg-hud-top { font-size: 0.76rem; gap: 0.4rem; }
+      .rpg-life-btn { width: 46px; height: 46px; }
     }
   </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body>
   <div id="toastContainer"></div>
@@ -312,7 +326,7 @@
           <div class="bento-grid">
             <div class="glass bento-hero">
               <h1 data-i18n="hero_title">🧬 BioQuest 2026</h1>
-              <p data-i18n="hero_desc">Nền tảng học tập Sinh học THPT (GDPT 2018) chuyển đổi giao diện và câu hỏi theo 1 ngôn ngữ VI/EN, phân loại thư viện đề theo Lớp 10, Lớp 11, Lớp 12 và Đề thi THPT Quốc gia; bấm vào tên đề sẽ mở đúng file gốc hoặc bộ ảnh gốc.</p>
+              <p data-i18n="hero_desc">Nền tảng học tập Sinh học THPT (GDPT 2018) chuyển đổi giao diện và câu hỏi theo 1 ngôn ngữ VI/EN, phân loại thư viện đề theo Đề lớp 10, Đề lớp 11, Đề lớp 12 và Đề thi THPT Quốc gia; bấm vào tên đề sẽ mở đúng file gốc hoặc bộ ảnh gốc.</p>
               <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
                 <button class="btn-primary" onclick="switchTab('game')" data-i18n="cta_game">🎮 Vào Path of Medicine</button>
                 <button class="btn-secondary" onclick="switchTab('library')" data-i18n="cta_library">📚 Mở Thư Viện Đề</button>
@@ -346,41 +360,55 @@
 
         <!-- GAME -->
         <section id="game" class="tab-content">
-          <div class="glass" style="max-width:680px; margin:0 auto 0.85rem; padding:0.65rem 1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-            <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-              <span style="font-size:0.85rem; color:var(--text-muted); font-weight:600;" data-i18n="char_label">Nhân vật:</span>
+          <div class="glass game-char-bar">
+            <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+              <span style="font-size:0.84rem; color:var(--text-muted); font-weight:700;" data-i18n="char_label">Nhân vật:</span>
               <button class="exam-subbtn active" id="btnCharGirl" onclick="setGender('female')">👧 <span data-i18n="char_female">Nữ Bác Sĩ</span></button>
               <button class="exam-subbtn" id="btnCharBoy" onclick="setGender('male')">👦 <span data-i18n="char_male">Nam Bác Sĩ</span></button>
             </div>
-            <span id="gameBufferBadge" style="font-size:0.78rem; color:var(--accent-text); font-weight:700; padding:0.28rem 0.7rem; border-radius:999px; background:var(--surface-alt); border:1px solid var(--border);">⚡ Buffer: 0</span>
+            <span id="gameBufferBadge" style="font-size:0.76rem; color:var(--accent-text); font-weight:700; padding:0.24rem 0.65rem; border-radius:999px; background:var(--surface-alt); border:1px solid var(--border);">⚡ Buffer: 0</span>
           </div>
 
-          <div class="game-viewport">
-            <div class="pixel-hud">
-              <div>
-                <div id="hudLevelTitle" style="font-weight:800;">LEVEL 1 - HỌC SINH THPT</div>
-                <small id="hudStageTitle" style="color:var(--text-muted);">Chặng 1: Lab Sinh Học Phổ Thông</small>
+          <div class="rpg-viewport">
+            <div class="rpg-stage-wrap">
+              <div class="rpg-hud-overlay">
+                <div class="rpg-hud-panel">
+                  <div class="rpg-hud-top">
+                    <span id="hudLevelTitle">Level 1 - Học Sinh THPT</span>
+                    <span class="rpg-score" id="hudScore">0</span>
+                  </div>
+                  <div class="rpg-hud-sub">
+                    <span id="hudStageTitle">Chặng 1: Lab Sinh Học Phổ Thông</span>
+                    <span class="rpg-timer" id="hudTimer">30s</span>
+                  </div>
+                </div>
+
+                <div class="rpg-right-hud">
+                  <div class="rpg-streak-hearts">
+                    <span id="hudStreak">Streak: 🔥 0</span>
+                    <span id="hudHearts">❤️❤️❤️</span>
+                  </div>
+                  <div class="rpg-lifelines">
+                    <button class="rpg-life-btn" id="life5050" onclick="use5050()" title="50:50">
+                      <span class="rpg-life-ico">🧪</span>
+                      <span>50:50</span>
+                    </button>
+                    <button class="rpg-life-btn" id="lifeTime" onclick="useAdrenaline()" title="Adrenaline +15s">
+                      <span class="rpg-life-ico">🔬</span>
+                      <span>Adrenaline</span>
+                    </button>
+                  </div>
+                </div>
               </div>
-              <div class="hud-stats">
-                <span class="hud-tag" id="hudTimer">30s</span>
-                <span class="hud-tag" id="hudScore">Score: 0</span>
-                <span class="hud-tag" id="hudStreak">🔥 0</span>
-                <span id="hudHearts">❤️❤️❤️</span>
-              </div>
+
+              <canvas id="pixelStageCanvas" width="540" height="390"></canvas>
             </div>
 
-            <div class="lifelines-overlay">
-              <button class="life-badge" id="life5050" onclick="use5050()">50:50<br>(x2)</button>
-              <button class="life-badge" id="lifeTime" onclick="useAdrenaline()">+15s<br>(x2)</button>
-            </div>
-
-            <canvas id="pixelStageCanvas" width="540" height="380"></canvas>
-
-            <div class="game-quiz-panel">
-              <div class="quiz-q-text" id="gameQuestion" data-i18n="game_start_prompt">Nhấn "Bắt đầu ca trực" để khám phá Path of Medicine!</div>
-              <div class="pixel-options" id="gameOptions"></div>
-              <div class="quiz-solution" id="gameExplain"></div>
-              <div style="text-align:center; margin-top:0.85rem;">
+            <div class="rpg-dialog-panel">
+              <div class="rpg-q-text" id="gameQuestion" data-i18n="game_start_prompt">Nhấn "Bắt đầu ca trực" để khám phá Path of Medicine!</div>
+              <div class="rpg-options" id="gameOptions"></div>
+              <div class="rpg-explain" id="gameExplain"></div>
+              <div class="rpg-action-row">
                 <button class="btn-primary" id="gameActionBtn" onclick="nextQuestion()" data-i18n="btn_start_game">Bắt đầu ca trực</button>
               </div>
             </div>
@@ -551,6 +579,10 @@
   </div>
 
   <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
     const LANG_STORAGE_KEY = 'bioquest_lang_single_v1';
     const THEME_STORAGE_KEY = 'bioquest_theme_mode_v1';
     const PRIVATE_ASSETS_KEY = 'bioquest_private_assets_v4';
@@ -575,7 +607,7 @@
         card_game_t: 'Path of Medicine', card_game_d: 'AI tự lấy dữ liệu từ các file đề trong Thư Viện Đề để sinh câu hỏi mới; 200 câu mở bộ mới.',
         card_lib_t: 'Thư Viện Đề', card_lib_d: 'Chia theo Đề lớp 10, Đề lớp 11, Đề lớp 12 và Đề thi THPT Quốc gia; gộp nhiều ảnh gốc thành 1 đề.',
         card_exam_t: 'Đề Thi & Ma Trận', card_exam_d: 'Đề chuẩn 28 câu (50 phút) và Đề Tự Tạo tham khảo trực tiếp dữ liệu từ Thư Viện Đề.',
-        char_label: 'Nhân vật:', char_female: 'Nữ Bác Sĩ', char_male: 'Nam Bác Sĩ',
+        char_label: 'Nhân vật (chỉ 1 người):', char_female: 'Nữ Bác Sĩ', char_male: 'Nam Bác Sĩ',
         game_start_prompt: 'Nhấn "Bắt đầu ca trực" để khám phá Path of Medicine!', btn_start_game: 'Bắt đầu ca trực',
         sub_thpt: 'Đề Chuẩn THPT Quốc Gia (28 câu - 50 phút)', sub_matrix: 'Đề Tự Tạo Từ Tài Liệu & Ma Trận (45 phút)',
         exam_desc: '18 Trắc nghiệm + 4 Đúng/Sai + 6 Điền số ngắn', btn_start_timer: '▶️ Bắt đầu làm bài', btn_new_exam: '🔄 Đổi đề mới',
@@ -603,7 +635,7 @@
         card_game_t: 'Path of Medicine', card_game_d: 'AI pulls data from uploaded document exams in Exam Library to generate fresh questions.',
         card_lib_t: 'Exam Library', card_lib_d: 'Organized into Grade 10, Grade 11, Grade 12, and National High School Exams; merge original images.',
         card_exam_t: 'Exams & Custom Builder', card_exam_d: '28-question exam (50 min) and Custom Exams referencing Exam Library data.',
-        char_label: 'Character:', char_female: 'Female Doctor', char_male: 'Male Doctor',
+        char_label: 'Character (single):', char_female: 'Female Doctor', char_male: 'Male Doctor',
         game_start_prompt: 'Click "Start Shift" to begin Path of Medicine!', btn_start_game: 'Start Shift',
         sub_thpt: 'National Exam Format (28 Qs - 50 min)', sub_matrix: 'Custom Exam From Library & Matrix (45 min)',
         exam_desc: '18 Multiple Choice + 4 True/False + 6 Short Answer', btn_start_timer: '▶️ Start Exam', btn_new_exam: '🔄 New Exam',
@@ -661,6 +693,17 @@
     }
 
     const looksVietnamese = (text = '') => /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(String(text));
+
+    function parseRobustJson(rawText) {
+      let text = String(rawText || '').replace(/```json/gi, '').replace(/```/g, '').trim();
+      const candidates = [text.indexOf('{'), text.indexOf('[')].filter((i) => i !== -1);
+      if (!candidates.length) throw new Error('Invalid JSON response');
+      const s = Math.min(...candidates);
+      const e = Math.max(text.lastIndexOf('}'), text.lastIndexOf(']'));
+      if (e === -1 || e < s) throw new Error('Incomplete JSON response');
+      text = text.slice(s, e + 1);
+      try { return JSON.parse(text); } catch (_) { return JSON.parse(text.replace(/,\s*([}\]])/g, '$1')); }
+    }
 
     async function translateSingleMcq(qObj, targetLang) {
       if (!qObj || !qObj.q) return qObj;
@@ -764,12 +807,11 @@
       }
     } catch (_) {}
 
-    const DEFAULT_GEMINI_KEY = 'AQ.Ab8RN6KzOHLBP4FAlgninys' + 'nfCKE52-BBMydEOMnkCQS0b3ckQ';
-    let GEMINI_API_KEY = (localStorage.getItem('bioquest_gemini_key') || DEFAULT_GEMINI_KEY).trim();
+    let GEMINI_API_KEY = (localStorage.getItem('bioquest_gemini_key') || '').trim();
 
     async function callGeminiAPI(contents, isChat = false, maxTokens = 1400, isJson = false) {
-      const key = (GEMINI_API_KEY || DEFAULT_GEMINI_KEY).trim();
-      if (!key) throw new Error('Missing API Key');
+      const key = (GEMINI_API_KEY || '').trim();
+      if (!key) throw new Error(currentLang === 'en' ? 'Please set Gemini API Key first.' : 'Vui lòng nhập Gemini API Key trước.');
       const models = ['gemini-flash-lite-latest', 'gemini-2.5-flash', 'gemini-2.0-flash'];
       const payload = {
         contents: isChat ? contents : [{ parts: contents }],
@@ -798,15 +840,6 @@
         } catch (err) { clearTimeout(tid); lastError = err; }
       }
       throw lastError || new Error('AI error');
-    }
-
-    function parseRobustJson(rawText) {
-      let text = (rawText || '').replace(/```json/gi, '').replace(/```/g, '').trim();
-      const s = Math.min(...[text.indexOf('{'), text.indexOf('[')].filter((i) => i !== -1));
-      if (s > 0) text = text.slice(s);
-      const e = Math.max(text.lastIndexOf('}'), text.lastIndexOf(']'));
-      if (e !== -1) text = text.slice(0, e + 1);
-      try { return JSON.parse(text); } catch (_) { return JSON.parse(text.replace(/,\s*([}\]])/g, '$1')); }
     }
 
     let privateAssets = [];
@@ -879,6 +912,7 @@
     }
 
     async function extractFileContent(file) {
+      if (!window.pdfjsLib) throw new Error('PDF.js not loaded');
       if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
         const pdf = await pdfjsLib.getDocument({ data: await file.arrayBuffer() }).promise;
         let text = '';
@@ -1069,6 +1103,7 @@
       }).join('');
     }
 
+    // ===== GAME STATE & RPG PIXEL RENDERER (SINGLE CHARACTER ONLY) =====
     let gameLevel = 1, gameScore = 0, gameStreak = 0, gameHearts = 3, playerGender = 'female';
     let gameTimerInterval = null, currentRemainingTime = 35, remain5050 = 2, remainAdrenaline = 2;
     let isAnswered = false, gameCycleCount = 1, questionQueue = [], lastDisplayedGameQuestion = null, isPrefetching = false;
@@ -1077,26 +1112,38 @@
       { stage: 1, name: 'Học Sinh THPT', nameEn: 'High Schooler', location: 'Lab Sinh Học Phổ Thông', locationEn: 'High School Bio Lab', minLv: 1, maxLv: 40, time: 30, topic: 'Sinh học tế bào, trao đổi nước ở thực vật, DNA nhân đôi' },
       { stage: 2, name: 'Sinh Viên Y Khoa', nameEn: 'Medical Student', location: 'Giảng Đường Y Khoa', locationEn: 'Medical Hall', minLv: 41, maxLv: 80, time: 35, topic: 'Tuần hoàn, điện thế hoạt động, phiên mã và dịch mã' },
       { stage: 3, name: 'Bác Sĩ Tập Sự', nameEn: 'Medical Intern', location: 'Phòng Cấp Cứu', locationEn: 'Emergency Ward', minLv: 81, maxLv: 120, time: 40, topic: 'Menđen, liên kết & hoán vị gen, đột biến NST' },
-      { stage: 4, name: 'Bác Sĩ Lành Nghề', nameEn: 'Attending Physician', location: 'Phòng Phẫu Thuật', locationEn: 'Surgery Center', minLv: 121, maxLv: 160, time: 45, topic: 'Di truyền quần thể, phả hệ y học, cắt nối luân phiên exon' },
+      { stage: 4, name: 'Bác Sĩ Lành Nghề', nameEn: 'Attending Physician', location: 'Phòng Phẫu Thuật & Viện Sinh Học', locationEn: 'Surgery & Bio Institute', minLv: 121, maxLv: 160, time: 45, topic: 'Di truyền quần thể, phả hệ y học, cắt nối luân phiên exon' },
       { stage: 5, name: 'Bác Sĩ Huyền Thoại', nameEn: 'Legendary Surgeon', location: 'Viện Y Sinh Cao Cấp', locationEn: 'Biomedical Institute', minLv: 161, maxLv: 200, time: 50, topic: 'Tiến hóa, chọn lọc tự nhiên, sinh thái học và công nghệ gen' }
     ];
     const FALLBACK_GAME_Q = { q: 'Ở thực vật trên cạn, nước và ion khoáng đi vào mạch gỗ qua tế bào nội bì được kiểm soát nhờ cấu trúc nào?', opts: ['Đai Caspary thấm suberin', 'Không bào trung tâm', 'Thành sơ cấp của tế bào biểu bì', 'Lỗ khí ở mặt dưới lá'], ans: 0, exp: 'Đai Caspary ngăn cản dòng gian bào, buộc nước và khoáng đi qua tế bào chất để chọn lọc.' };
     const getCurrentStageInfo = (lv) => STAGE_CONFIG.find((s) => lv >= s.minLv && lv <= s.maxLv) || STAGE_CONFIG[4];
     const updateBufferBadge = () => { document.getElementById('gameBufferBadge').textContent = `⚡ Buffer: ${questionQueue.length}`; };
-    function setGender(g) { playerGender = g; document.getElementById('btnCharGirl').classList.toggle('active', g === 'female'); document.getElementById('btnCharBoy').classList.toggle('active', g === 'male'); saveLocalProgress(); }
+
+    function setGender(g) {
+      playerGender = g === 'male' ? 'male' : 'female';
+      document.getElementById('btnCharGirl').classList.toggle('active', playerGender === 'female');
+      document.getElementById('btnCharBoy').classList.toggle('active', playerGender === 'male');
+      saveLocalProgress();
+    }
+
     function updateBentoStats() {
       document.getElementById('bentoLevel').textContent = `Lv. ${gameLevel}`;
       document.getElementById('bentoScore').textContent = String(gameScore);
       document.getElementById('bentoAssetCount').textContent = String(privateAssets.length);
     }
-    function saveLocalProgress() { try { localStorage.setItem('bioquest_progress_v3', JSON.stringify({ gameLevel, gameScore, gameStreak, gameHearts, remain5050, remainAdrenaline, playerGender, gameCycleCount })); } catch (_) {} updateBentoStats(); }
+
+    function saveLocalProgress() {
+      try { localStorage.setItem('bioquest_progress_v3', JSON.stringify({ gameLevel, gameScore, gameStreak, gameHearts, remain5050, remainAdrenaline, playerGender, gameCycleCount })); } catch (_) {}
+      updateBentoStats();
+    }
+
     function loadLocalProgress() {
       try {
         const raw = JSON.parse(localStorage.getItem('bioquest_progress_v3') || 'null');
         if (!raw) return;
         gameLevel = raw.gameLevel || 1; gameScore = raw.gameScore || 0; gameStreak = raw.gameStreak || 0;
         gameHearts = raw.gameHearts ?? 3; remain5050 = raw.remain5050 ?? 2; remainAdrenaline = raw.remainAdrenaline ?? 2;
-        if (raw.playerGender) playerGender = raw.playerGender;
+        if (raw.playerGender) playerGender = raw.playerGender === 'male' ? 'male' : 'female';
         if (raw.gameCycleCount) gameCycleCount = raw.gameCycleCount;
       } catch (_) {}
     }
@@ -1110,6 +1157,7 @@
     }
 
     function ensureGameBuffer(stage) {
+      if (!GEMINI_API_KEY) return;
       if (questionQueue.length <= 3 && !isPrefetching) {
         isPrefetching = true;
         generateAiQuestionsFromLibrary(stage.topic, 6).then((list) => { questionQueue.push(...list); updateBufferBadge(); }).catch(() => {}).finally(() => { isPrefetching = false; });
@@ -1117,7 +1165,7 @@
     }
 
     async function pickNextGameQuestion(stage) {
-      if (!questionQueue.length) { try { questionQueue.push(...await generateAiQuestionsFromLibrary(stage.topic, 6)); } catch (_) {} }
+      if (!questionQueue.length && GEMINI_API_KEY) { try { questionQueue.push(...await generateAiQuestionsFromLibrary(stage.topic, 6)); } catch (_) {} }
       ensureGameBuffer(stage);
       const next = questionQueue.length ? questionQueue.shift() : FALLBACK_GAME_Q;
       updateBufferBadge();
@@ -1131,14 +1179,15 @@
     }
 
     async function renderGameQuestionCard(qObj, keepTimer = false) {
-      document.getElementById('gameQuestion').textContent = `${currentLang === 'en' ? 'Q' : 'Câu'} ${gameLevel}: ${qObj.q}`;
+      const prefix = currentLang === 'en' ? `Q ${gameLevel}:` : `Câu ${gameLevel}:`;
+      document.getElementById('gameQuestion').innerHTML = `<span class="rpg-q-prefix">${escapeHtml(prefix)}</span>${escapeHtml(qObj.q)}`;
       const optBox = document.getElementById('gameOptions');
       optBox.innerHTML = '';
       shuffleArray((qObj.opts || []).map((text, idx) => ({ text, isCorrect: idx === qObj.ans }))).forEach((o, i) => {
         const btn = document.createElement('button');
-        btn.className = 'p-btn';
+        btn.className = 'rpg-opt-btn';
         btn.dataset.correct = o.isCorrect ? '1' : '0';
-        btn.innerHTML = `<span class="p-key">${String.fromCharCode(65 + i)}</span><span>${escapeHtml(o.text)}</span>`;
+        btn.innerHTML = `<span class="rpg-opt-badge">${String.fromCharCode(65 + i)}</span><span>${escapeHtml(o.text)}</span>`;
         btn.onclick = () => answerQuestion(btn, o.isCorrect, qObj);
         optBox.appendChild(btn);
       });
@@ -1158,7 +1207,7 @@
     }
 
     async function nextQuestion() {
-      if (gameHearts <= 0) { if (confirm(currentLang === 'en' ? 'Revive?' : 'Hồi sinh ngay?')) { gameHearts = 3; updateHud(); } else return; }
+      if (gameHearts <= 0) { gameHearts = 3; gameLevel = 1; gameStreak = 0; updateHud(); saveLocalProgress(); showToast(currentLang === 'en' ? 'Revived!' : 'Đã hồi sinh ca trực!'); }
       if (gameLevel > 200) return showCelebrationModal();
       isAnswered = false;
       document.getElementById('gameActionBtn').classList.add('hidden');
@@ -1173,7 +1222,7 @@
       if (isAnswered) return;
       isAnswered = true;
       clearInterval(gameTimerInterval);
-      document.querySelectorAll('#gameOptions .p-btn').forEach((b) => (b.disabled = true));
+      document.querySelectorAll('#gameOptions .rpg-opt-btn').forEach((b) => (b.disabled = true));
       const expEl = document.getElementById('gameExplain');
       expEl.style.display = 'block';
       if (isCorrect) {
@@ -1206,7 +1255,7 @@
     function use5050() {
       if (remain5050 <= 0 || isAnswered) return;
       remain5050--; updateHud(); saveLocalProgress();
-      Array.from(document.querySelectorAll('#gameOptions .p-btn')).filter((b) => b.dataset.correct !== '1').slice(0, 2).forEach((b) => b.classList.add('eliminated'));
+      Array.from(document.querySelectorAll('#gameOptions .rpg-opt-btn')).filter((b) => b.dataset.correct !== '1').slice(0, 2).forEach((b) => b.classList.add('eliminated'));
     }
     function useAdrenaline() {
       if (remainAdrenaline <= 0 || isAnswered) return;
@@ -1224,29 +1273,129 @@
     const pCanvas = document.getElementById('pixelStageCanvas');
     const pCtx = pCanvas.getContext('2d');
     let pTimer = 0;
+
+    function drawSingleDoctorSprite(ctx, x, y, bob, gender) {
+      const py = Math.round(y + bob);
+      // Shadow
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(x + 18, y + 54, 18, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Legs
+      ctx.fillStyle = gender === 'female' ? '#1e293b' : '#1d4ed8';
+      ctx.fillRect(x + 10, py + 38, 6, 14);
+      ctx.fillRect(x + 20, py + 38, 6, 14);
+
+      // Lab coat + scrubs
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x + 6, py + 22, 24, 18);
+      ctx.fillStyle = gender === 'female' ? '#0d9488' : '#0284c7';
+      ctx.fillRect(x + 14, py + 23, 8, 16);
+
+      // Head
+      ctx.fillStyle = '#fde68a';
+      ctx.fillRect(x + 8, py + 4, 20, 18);
+
+      // Hair (strictly one gender)
+      if (gender === 'female') {
+        ctx.fillStyle = '#7c2d12';
+        ctx.fillRect(x + 6, py + 1, 24, 8);
+        ctx.fillRect(x + 24, py + 6, 8, 18);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(x + 26, py + 4, 7, 6);
+      } else {
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(x + 7, py + 1, 22, 9);
+        ctx.fillStyle = '#94a3b8';
+        ctx.fillRect(x + 10, py + 10, 7, 6);
+        ctx.fillRect(x + 19, py + 10, 7, 6);
+      }
+
+      // Eyes
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(x + 12, py + 12, 3, 4);
+      ctx.fillRect(x + 21, py + 12, 3, 4);
+    }
+
     function drawPixelArtScene() {
-      pTimer += 0.04;
-      pCtx.fillStyle = '#38bdf8'; pCtx.fillRect(0, 0, pCanvas.width, 150);
-      pCtx.fillStyle = '#0284c7'; pCtx.fillRect(0, 150, pCanvas.width, 230);
-      pCtx.fillStyle = '#15803d'; pCtx.fillRect(0, 138, pCanvas.width, 16);
-      const bounce = Math.sin(pTimer * 3) * 3;
-      pCtx.fillStyle = '#fef3c7'; pCtx.fillRect(256, 152 + bounce, 28, 28);
-      pCtx.fillStyle = '#ffffff'; pCtx.fillRect(252, 180 + bounce, 36, 36);
-      pCtx.fillStyle = '#0f172a'; pCtx.fillRect(350, 232, 24, 24);
+      pTimer += 0.045;
+      const w = pCanvas.width, h = pCanvas.height;
+
+      // Pond water & banks
+      pCtx.fillStyle = '#0e7490';
+      pCtx.fillRect(0, 0, w, h);
+      pCtx.fillStyle = '#15803d';
+      pCtx.fillRect(0, 0, w, 138);
+      pCtx.fillStyle = '#166534';
+      pCtx.fillRect(0, 128, w, 18);
+
+      // Trees & bench
+      pCtx.fillStyle = '#14532d';
+      pCtx.fillRect(36, 42, 118, 86);
+      pCtx.fillStyle = '#16a34a';
+      pCtx.fillRect(48, 32, 96, 72);
+      pCtx.fillStyle = '#78350f';
+      pCtx.fillRect(88, 92, 18, 42);
+      pCtx.fillStyle = '#22c55e';
+      pCtx.fillRect(340, 62, 120, 56);
+      pCtx.fillStyle = '#4ade80';
+      pCtx.fillRect(354, 72, 92, 26);
+
+      // Water ripples & lily pads
+      for (let i = 0; i < 6; i++) {
+        const rx = 38 + i * 86 + Math.sin(pTimer + i) * 5;
+        const ry = 310 + (i % 2) * 32;
+        pCtx.fillStyle = 'rgba(186, 230, 253, 0.35)';
+        pCtx.fillRect(rx, ry, 34, 4);
+      }
+      const pads = [[130, 322], [176, 344], [435, 316]];
+      pads.forEach(([lx, ly]) => {
+        pCtx.fillStyle = '#22c55e';
+        pCtx.beginPath(); pCtx.ellipse(lx, ly, 18, 10, 0, 0, Math.PI * 2); pCtx.fill();
+        pCtx.fillStyle = '#f472b6';
+        pCtx.fillRect(lx - 3, ly - 3, 6, 6);
+      });
+
+      // Wooden bridge
+      pCtx.fillStyle = '#78350f';
+      pCtx.beginPath();
+      pCtx.moveTo(74, 290); pCtx.lineTo(448, 162); pCtx.lineTo(486, 212); pCtx.lineTo(132, 342);
+      pCtx.closePath(); pCtx.fill();
+      pCtx.strokeStyle = '#b45309'; pCtx.lineWidth = 4;
+      for (let s = 0; s < 10; s++) {
+        const t = s / 10;
+        const x1 = 84 + t * 364, y1 = 286 - t * 124;
+        pCtx.beginPath(); pCtx.moveTo(x1, y1); pCtx.lineTo(x1 + 36, y1 + 44); pCtx.stroke();
+      }
+
+      // Black cat
+      const catBob = Math.sin(pTimer * 2.2) * 1.5;
+      pCtx.fillStyle = '#090d16';
+      pCtx.fillRect(356, 232 + catBob, 22, 16);
+      pCtx.fillRect(366, 222 + catBob, 12, 12);
+      pCtx.fillRect(346, 234 + catBob, 12, 4);
+      pCtx.fillStyle = '#facc15';
+      pCtx.fillRect(374, 226 + catBob, 2, 2);
+
+      // Single selected doctor character (never both)
+      const bob = Math.sin(pTimer * 2.8) * 2.5;
+      drawSingleDoctorSprite(pCtx, 232, 178, bob, playerGender);
+
       requestAnimationFrame(drawPixelArtScene);
     }
 
     function updateHud() {
       const stage = getCurrentStageInfo(gameLevel);
-      document.getElementById('hudLevelTitle').textContent = `LEVEL ${gameLevel} - ${(currentLang === 'en' ? stage.nameEn : stage.name).toUpperCase()}`;
+      document.getElementById('hudLevelTitle').textContent = `Level ${gameLevel} - ${currentLang === 'en' ? stage.nameEn : stage.name}`;
       document.getElementById('hudStageTitle').textContent = `${currentLang === 'en' ? 'Stage' : 'Chặng'} ${stage.stage}: ${currentLang === 'en' ? stage.locationEn : stage.location}`;
-      document.getElementById('hudScore').textContent = `Score: ${gameScore}`;
-      document.getElementById('hudStreak').textContent = `🔥 ${gameStreak}`;
+      document.getElementById('hudScore').textContent = String(gameScore);
+      document.getElementById('hudStreak').textContent = `Streak: 🔥 ${gameStreak}`;
       document.getElementById('hudHearts').textContent = '❤️'.repeat(Math.max(0, gameHearts)) + '🖤'.repeat(Math.max(0, 3 - gameHearts));
-      document.getElementById('life5050').innerHTML = `50:50<br>(x${remain5050})`;
       document.getElementById('life5050').disabled = remain5050 <= 0;
-      document.getElementById('lifeTime').innerHTML = `+15s<br>(x${remainAdrenaline})`;
+      document.getElementById('life5050').title = `50:50 (x${remain5050})`;
       document.getElementById('lifeTime').disabled = remainAdrenaline <= 0;
+      document.getElementById('lifeTime').title = `Adrenaline +15s (x${remainAdrenaline})`;
     }
 
     let currentExamSeed = 430, activeExamMCQ = [], activeExamTF = [], activeExamShort = [];
@@ -1401,7 +1550,7 @@
 
     document.getElementById('apikeyBtn').addEventListener('click', () => { document.getElementById('apiKeyInput').value = GEMINI_API_KEY; document.getElementById('apiKeyModal').classList.add('open'); });
     const closeApiKeyModal = () => document.getElementById('apiKeyModal').classList.remove('open');
-    function saveApiKey() { const v = document.getElementById('apiKeyInput').value.trim(); if (v) { GEMINI_API_KEY = v; localStorage.setItem('bioquest_gemini_key', v); closeApiKeyModal(); } }
+    function saveApiKey() { const v = document.getElementById('apiKeyInput').value.trim(); if (v) { GEMINI_API_KEY = v; localStorage.setItem('bioquest_gemini_key', v); closeApiKeyModal(); showToast(currentLang === 'en' ? 'Saved API Key' : 'Đã lưu API Key'); } }
 
     document.getElementById('authBtn').addEventListener('click', async () => {
       if (!auth) return;
@@ -1431,6 +1580,7 @@
 
     window.addEventListener('DOMContentLoaded', async () => {
       loadLocalProgress(); loadPrivateAssets();
+      setGender(playerGender);
       applyTheme(localStorage.getItem(THEME_STORAGE_KEY) || 'light');
       await applyLanguage(localStorage.getItem(LANG_STORAGE_KEY) || 'vi');
       renderExam(); resetThptTimer(); updateHud(); updateBentoStats(); updateBufferBadge();
