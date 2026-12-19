@@ -122,17 +122,17 @@
     .bento-card .icon { font-size: 1.5rem; margin-bottom: 0.45rem; }
     .bento-card p { color: var(--text-muted); font-size: 0.88rem; margin-top: 0.35rem; line-height: 1.5; }
 
-    /* ===== RPG PIXEL GAME UI (MATCHING REFERENCE) ===== */
+    /* ===== RPG PIXEL GAME UI (BRIGHT & DETAILED) ===== */
     .game-char-bar {
-      max-width: 540px; margin: 0 auto 0.7rem; padding: 0.55rem 0.85rem;
+      max-width: 560px; margin: 0 auto 0.7rem; padding: 0.55rem 0.85rem;
       display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;
     }
     .rpg-viewport {
-      max-width: 540px; margin: 0 auto; border-radius: 16px; overflow: hidden;
-      border: 2px solid #22d3ee; background: #07131f; position: relative;
-      box-shadow: 0 18px 40px rgba(2, 6, 23, 0.45);
+      max-width: 560px; margin: 0 auto; border-radius: 18px; overflow: hidden;
+      border: 2px solid #10b981; background: #ecfeff; position: relative;
+      box-shadow: 0 18px 42px rgba(15, 118, 110, 0.18);
     }
-    .rpg-stage-wrap { position: relative; width: 100%; aspect-ratio: 540 / 390; background: #0b1c26; }
+    .rpg-stage-wrap { position: relative; width: 100%; aspect-ratio: 560 / 400; background: #67e8f9; }
     #pixelStageCanvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
 
     .rpg-hud-overlay {
@@ -141,66 +141,68 @@
       pointer-events: none;
     }
     .rpg-hud-panel {
-      background: rgba(8, 36, 46, 0.88); border: 1.5px solid #2dd4bf; border-radius: 10px;
-      padding: 0.42rem 0.68rem; color: #ecfeff; backdrop-filter: blur(4px);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      background: rgba(255, 255, 255, 0.92); border: 2px solid #059669; border-radius: 12px;
+      padding: 0.45rem 0.72rem; color: #064e3b; backdrop-filter: blur(6px);
+      box-shadow: 0 6px 16px rgba(6, 78, 59, 0.16);
     }
     .rpg-hud-top { display: flex; align-items: center; gap: 0.65rem; font-weight: 800; font-size: 0.86rem; }
-    .rpg-hud-sub { display: flex; align-items: center; gap: 0.5rem; font-size: 0.74rem; color: #99f6e4; margin-top: 0.12rem; }
-    .rpg-score { color: #fde047; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .rpg-timer { color: #67e8f9; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; }
+    .rpg-hud-sub { display: flex; align-items: center; gap: 0.5rem; font-size: 0.74rem; color: #0f766e; font-weight: 700; margin-top: 0.12rem; }
+    .rpg-score { color: #b45309; font-family: ui-monospace, monospace; }
+    .rpg-timer { color: #0369a1; font-family: ui-monospace, monospace; font-weight: 900; }
 
     .rpg-right-hud { display: flex; flex-direction: column; align-items: flex-end; gap: 0.42rem; }
     .rpg-streak-hearts {
-      background: rgba(8, 36, 46, 0.88); border: 1.5px solid #2dd4bf; border-radius: 10px;
-      padding: 0.35rem 0.6rem; color: #f8fafc; font-size: 0.78rem; font-weight: 800;
+      background: rgba(255, 255, 255, 0.92); border: 2px solid #059669; border-radius: 12px;
+      padding: 0.35rem 0.62rem; color: #0f172a; font-size: 0.78rem; font-weight: 800;
       display: flex; flex-direction: column; align-items: flex-end; gap: 0.12rem;
     }
     .rpg-lifelines { display: flex; gap: 0.4rem; pointer-events: auto; }
     .rpg-life-btn {
-      width: 54px; height: 54px; border-radius: 10px; border: 1.5px solid #38bdf8;
-      background: rgba(10, 26, 42, 0.9); color: #e0f2fe; cursor: pointer;
+      width: 58px; height: 58px; border-radius: 12px; border: 2px solid #0284c7;
+      background: rgba(255, 255, 255, 0.94); color: #0f172a; cursor: pointer;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      font-size: 0.66rem; font-weight: 800; line-height: 1.1; transition: transform 0.12s, border-color 0.12s;
+      font-size: 0.68rem; font-weight: 900; line-height: 1.1;
+      box-shadow: 0 6px 14px rgba(2, 132, 199, 0.2);
     }
-    .rpg-life-btn:hover:not(:disabled) { transform: translateY(-1px); border-color: #34d399; }
     .rpg-life-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .rpg-life-ico { font-size: 1.05rem; margin-bottom: 2px; }
 
     .rpg-dialog-panel {
-      background: linear-gradient(180deg, #0b192c 0%, #07111e 100%);
-      border-top: 2px solid #38bdf8; padding: 0.95rem 1rem 1.05rem; color: #f8fafc;
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+      border-top: 2.5px solid #10b981; padding: 0.95rem 1rem 1.05rem; color: #0f172a;
     }
-    .rpg-q-text {
-      font-size: 0.94rem; line-height: 1.5; font-weight: 700; color: #f8fafc;
-      margin-bottom: 0.78rem; min-height: 2.8rem;
-    }
-    .rpg-q-prefix { color: #facc15; margin-right: 0.25rem; }
+    .rpg-q-text { font-size: 0.94rem; line-height: 1.5; font-weight: 700; margin-bottom: 0.78rem; min-height: 2.8rem; }
+    .rpg-q-prefix { color: #047857; font-weight: 900; margin-right: 0.25rem; }
     .rpg-options { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; }
     .rpg-opt-btn {
       display: flex; align-items: center; gap: 0.55rem; text-align: left;
-      padding: 0.62rem 0.75rem; border-radius: 10px; cursor: pointer;
-      background: rgba(15, 34, 58, 0.92); border: 1.5px solid #2563eb;
-      color: #f8fafc; font-family: inherit; font-size: 0.86rem; font-weight: 700;
-      transition: border-color 0.14s, box-shadow 0.14s, transform 0.12s;
+      padding: 0.65rem 0.78rem; border-radius: 12px; cursor: pointer;
+      background: #ffffff; border: 2px solid #cbd5e1; color: #0f172a;
+      font-family: inherit; font-size: 0.86rem; font-weight: 700;
     }
-    .rpg-opt-btn:hover:not(:disabled) { border-color: #34d399; transform: translateY(-1px); }
+    .rpg-opt-btn:hover:not(:disabled) { border-color: #10b981; background: #ecfdf5; }
     .rpg-opt-badge {
       min-width: 26px; height: 26px; border-radius: 7px; display: inline-flex;
       align-items: center; justify-content: center; font-family: ui-monospace, monospace;
-      font-size: 0.8rem; font-weight: 900; background: #0f172a; border: 1.5px solid #38bdf8; color: #7dd3fc;
+      font-size: 0.8rem; font-weight: 900; background: #ecfdf5; border: 2px solid #10b981; color: #047857;
     }
-    .rpg-opt-btn.correct { border-color: #4ade80 !important; box-shadow: 0 0 14px rgba(74, 222, 128, 0.55); }
-    .rpg-opt-btn.correct .rpg-opt-badge { border-color: #4ade80; color: #86efac; }
-    .rpg-opt-btn.wrong { border-color: #fb7185 !important; background: rgba(127, 29, 29, 0.45) !important; }
+    .rpg-opt-btn.correct { border-color: #059669 !important; background: #d1fae5 !important; }
+    .rpg-opt-btn.wrong { border-color: #e11d48 !important; background: #ffe4e6 !important; }
     .rpg-opt-btn.eliminated { opacity: 0.25; pointer-events: none; text-decoration: line-through; }
-
     .rpg-explain {
       margin-top: 0.75rem; padding: 0.7rem 0.85rem; border-radius: 9px;
-      background: rgba(16, 185, 129, 0.14); border-left: 3px solid #34d399;
-      color: #d1fae5; font-size: 0.85rem; display: none;
+      background: #ecfdf5; border-left: 4px solid #059669; color: #064e3b; font-size: 0.85rem; display: none;
     }
     .rpg-action-row { display: flex; justify-content: center; margin-top: 0.75rem; }
+
+    body.dark-mode .rpg-hud-panel,
+    body.dark-mode .rpg-streak-hearts,
+    body.dark-mode .rpg-life-btn {
+      background: rgba(15, 23, 42, 0.92); color: #f8fafc; border-color: #34d399;
+    }
+    body.dark-mode .rpg-dialog-panel { background: #0f172a; color: #f8fafc; }
+    body.dark-mode .rpg-opt-btn { background: #1e293b; color: #f8fafc; border-color: #334155; }
+    body.dark-mode .rpg-explain { background: rgba(16, 185, 129, 0.16); color: #d1fae5; }
 
     .exam-subtabs, .lib-cat-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
     .exam-subbtn, .lib-cat-btn {
@@ -270,7 +272,7 @@
       .bento-hero { grid-column: span 1; }
       .rpg-options { grid-template-columns: 1fr; }
       .rpg-hud-top { font-size: 0.76rem; gap: 0.4rem; }
-      .rpg-life-btn { width: 46px; height: 46px; }
+      .rpg-life-btn { width: 48px; height: 48px; }
     }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -362,7 +364,7 @@
         <section id="game" class="tab-content">
           <div class="glass game-char-bar">
             <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
-              <span style="font-size:0.84rem; color:var(--text-muted); font-weight:700;" data-i18n="char_label">Nhân vật:</span>
+              <span style="font-size:0.84rem; color:var(--text-muted); font-weight:700;" data-i18n="char_label">Nhân vật (chỉ 1 người):</span>
               <button class="exam-subbtn active" id="btnCharGirl" onclick="setGender('female')">👧 <span data-i18n="char_female">Nữ Bác Sĩ</span></button>
               <button class="exam-subbtn" id="btnCharBoy" onclick="setGender('male')">👦 <span data-i18n="char_male">Nam Bác Sĩ</span></button>
             </div>
@@ -401,7 +403,7 @@
                 </div>
               </div>
 
-              <canvas id="pixelStageCanvas" width="540" height="390"></canvas>
+              <canvas id="pixelStageCanvas" width="560" height="400"></canvas>
             </div>
 
             <div class="rpg-dialog-panel">
@@ -842,6 +844,7 @@
       throw lastError || new Error('AI error');
     }
 
+    // ===== LIBRARY (MULTI-IMAGE MERGE & REORDER) =====
     let privateAssets = [];
     const isOwner = () => Boolean(currentUser?.email && currentUser.email.trim().toLowerCase() === OWNER_EMAIL.toLowerCase());
     const normalizeCategory = (cat) => (['grade10', 'grade11', 'grade12', 'thpt'].includes(cat) ? cat : 'grade11');
@@ -956,8 +959,9 @@
           privateAssets.unshift({ id: 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), type: 'image', category, title: f.name, images: [await readFileAsDataUrl(f)], extractedText: '' });
         }
       } else {
-        const defaultName = files.length === 1 ? files[0].name : `${files[0].name.replace(/\.[^.]+$/, '')} (${files.length} ${currentLang === 'en' ? 'images' : 'ảnh'})`;
-        const title = files.length > 1 ? (prompt(currentLang === 'en' ? 'Merged exam title:' : 'Nhập tên đề gộp:', defaultName) || defaultName).trim() : files[0].name;
+        const baseName = files[0].name.replace(/\.[^.]+$/, '');
+        const defaultName = files.length === 1 ? files[0].name : `${baseName} (${files.length} ${currentLang === 'en' ? 'pages' : 'ảnh'})`;
+        const title = files.length > 1 ? (prompt(currentLang === 'en' ? 'Merged exam title:' : 'Nhập tên đề gộp nhiều ảnh:', defaultName) || defaultName).trim() : files[0].name;
         const images = await Promise.all(files.map(readFileAsDataUrl));
         privateAssets.unshift({ id: 'img_' + Date.now(), type: 'image', category, title, images, extractedText: '' });
       }
@@ -976,6 +980,7 @@
       asset.images = Array.isArray(asset.images) ? asset.images : (asset.dataUrl ? [asset.dataUrl] : []);
       asset.images.push(...await Promise.all(files.map(readFileAsDataUrl)));
       savePrivateAssets(); renderPrivateLibraryUI();
+      showToast(currentLang === 'en' ? `Appended ${files.length} image(s)` : `Đã gộp thêm ${files.length} ảnh vào mục`);
     }
 
     function moveAssetImage(idx, imgIdx, delta) {
@@ -985,6 +990,14 @@
       if (!Array.isArray(imgs) || target < 0 || target >= imgs.length) return;
       const [moved] = imgs.splice(imgIdx, 1);
       imgs.splice(target, 0, moved);
+      savePrivateAssets(); renderPrivateLibraryUI();
+    }
+
+    function removeAssetImage(idx, imgIdx) {
+      if (!isOwner()) return;
+      const imgs = privateAssets[idx]?.images;
+      if (!Array.isArray(imgs) || imgs.length <= 1) return showToast(currentLang === 'en' ? 'Keep at least 1 image or delete exam.' : 'Cần giữ ít nhất 1 ảnh hoặc xóa mục.', true);
+      imgs.splice(imgIdx, 1);
       savePrivateAssets(); renderPrivateLibraryUI();
     }
 
@@ -1062,13 +1075,21 @@
       listEl.innerHTML = entries.map(({ asset, realIdx }) => {
         const cat = normalizeCategory(asset.category);
         let bodyContent = '';
+        let pageBadge = '';
         if (asset.type === 'image') {
           const imgs = Array.isArray(asset.images) ? asset.images : (asset.dataUrl ? [asset.dataUrl] : []);
+          pageBadge = `<span class="cat-pill">${imgs.length} ${currentLang === 'en' ? 'pages' : 'ảnh'}</span>`;
           bodyContent = `<div class="exam-raw-images">${imgs.map((src, i) => `
             <div>
               <div class="exam-raw-img-bar">
                 <a href="${src}" target="_blank" rel="noopener" class="raw-open-link">${currentLang === 'en' ? `Open Original Image #${i + 1}` : `Mở ảnh gốc #${i + 1}`} ↗</a>
-                ${owner && imgs.length > 1 ? `<div style="display:flex; gap:0.3rem;"><button type="button" class="btn-secondary" style="padding:0.2rem 0.55rem; font-size:0.75rem;" ${i === 0 ? 'disabled' : ''} onclick="moveAssetImage(${realIdx}, ${i}, -1)">▲</button><button type="button" class="btn-secondary" style="padding:0.2rem 0.55rem; font-size:0.75rem;" ${i === imgs.length - 1 ? 'disabled' : ''} onclick="moveAssetImage(${realIdx}, ${i}, 1)">▼</button></div>` : ''}
+                ${owner ? `<div style="display:flex; gap:0.3rem;">
+                  ${imgs.length > 1 ? `
+                    <button type="button" class="btn-secondary" style="padding:0.2rem 0.55rem; font-size:0.75rem;" ${i === 0 ? 'disabled' : ''} onclick="moveAssetImage(${realIdx}, ${i}, -1)">▲</button>
+                    <button type="button" class="btn-secondary" style="padding:0.2rem 0.55rem; font-size:0.75rem;" ${i === imgs.length - 1 ? 'disabled' : ''} onclick="moveAssetImage(${realIdx}, ${i}, 1)">▼</button>
+                    <button type="button" class="btn-secondary" style="padding:0.2rem 0.55rem; font-size:0.75rem; color:var(--rose);" onclick="removeAssetImage(${realIdx}, ${i})">×</button>
+                  ` : ''}
+                </div>` : ''}
               </div>
               <img src="${src}" class="exam-raw-img" alt="${escapeHtml(asset.title)} - ${i + 1}" />
             </div>`).join('')}</div>`;
@@ -1095,6 +1116,7 @@
                 <span>${asset.type === 'image' ? '🖼️' : '📄'}</span>
                 <strong style="font-size:0.92rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(asset.title)}</strong>
                 <span class="cat-pill">${escapeHtml(getCategoryLabel(cat))}</span>
+                ${pageBadge}
               </div>
               ${actions}
             </div>
@@ -1103,7 +1125,7 @@
       }).join('');
     }
 
-    // ===== GAME STATE & RPG PIXEL RENDERER (SINGLE CHARACTER ONLY) =====
+    // ===== GAME STATE & ULTRA-DETAILED PIXEL RENDERER (SINGLE CHARACTER) =====
     let gameLevel = 1, gameScore = 0, gameStreak = 0, gameHearts = 3, playerGender = 'female';
     let gameTimerInterval = null, currentRemainingTime = 35, remain5050 = 2, remainAdrenaline = 2;
     let isAnswered = false, gameCycleCount = 1, questionQueue = [], lastDisplayedGameQuestion = null, isPrefetching = false;
@@ -1272,115 +1294,131 @@
 
     const pCanvas = document.getElementById('pixelStageCanvas');
     const pCtx = pCanvas.getContext('2d');
+    pCtx.imageSmoothingEnabled = false;
+    const PIXEL_W = 140, PIXEL_H = 100;
+    const pixelBuffer = document.createElement('canvas');
+    pixelBuffer.width = PIXEL_W; pixelBuffer.height = PIXEL_H;
+    const bCtx = pixelBuffer.getContext('2d');
+    bCtx.imageSmoothingEnabled = false;
     let pTimer = 0;
 
-    function drawSingleDoctorSprite(ctx, x, y, bob, gender) {
+    function px(ctx, x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawDetailedTree(ctx, x, y, scale = 1) {
+      const s = scale;
+      px(ctx, x + 7 * s, y + 14 * s, 6 * s, 14 * s, '#6b3e26');
+      px(ctx, x + 4 * s, y + 24 * s, 12 * s, 4 * s, '#4e2c1a');
+      px(ctx, x + 9 * s, y + 15 * s, 2 * s, 12 * s, '#8d583a');
+      px(ctx, x + 1 * s, y + 5 * s, 18 * s, 11 * s, '#1f6f43');
+      px(ctx, x + 3 * s, y + 2 * s, 14 * s, 10 * s, '#2ea05b');
+      px(ctx, x + 5 * s, y + 1 * s, 9 * s, 5 * s, '#6ee787');
+      px(ctx, x + 12 * s, y + 8 * s, 6 * s, 6 * s, '#165332');
+    }
+
+    function drawParkBench(ctx, x, y) {
+      px(ctx, x, y + 3, 20, 2, '#b4693a');
+      px(ctx, x, y + 6, 20, 3, '#d98a52');
+      px(ctx, x + 2, y + 9, 2, 4, '#334155');
+      px(ctx, x + 16, y + 9, 2, 4, '#334155');
+    }
+
+    function drawDetailedDoctor(ctx, x, y, bob, gender) {
       const py = Math.round(y + bob);
-      // Shadow
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
-      ctx.beginPath();
-      ctx.ellipse(x + 18, y + 54, 18, 6, 0, 0, Math.PI * 2);
-      ctx.fill();
+      px(ctx, x + 2, y + 22, 14, 3, 'rgba(15, 23, 42, 0.28)');
+      px(ctx, x + 5, py + 18, 3, 5, gender === 'female' ? '#1e293b' : '#1e3a8a');
+      px(ctx, x + 10, py + 18, 3, 5, gender === 'female' ? '#1e293b' : '#1e3a8a');
+      px(ctx, x + 4, py + 22, 4, 2, '#334155');
+      px(ctx, x + 10, py + 22, 4, 2, '#334155');
+      px(ctx, x + 3, py + 11, 12, 8, '#f8fafc');
+      px(ctx, x + 2, py + 12, 1, 5, '#cbd5e1');
+      px(ctx, x + 15, py + 12, 1, 5, '#cbd5e1');
+      px(ctx, x + 7, py + 11, 4, 8, gender === 'female' ? '#14b8a6' : '#0284c7');
+      px(ctx, x + 5, py + 12, 8, 2, '#475569');
 
-      // Legs
-      ctx.fillStyle = gender === 'female' ? '#1e293b' : '#1d4ed8';
-      ctx.fillRect(x + 10, py + 38, 6, 14);
-      ctx.fillRect(x + 20, py + 38, 6, 14);
-
-      // Lab coat + scrubs
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(x + 6, py + 22, 24, 18);
-      ctx.fillStyle = gender === 'female' ? '#0d9488' : '#0284c7';
-      ctx.fillRect(x + 14, py + 23, 8, 16);
-
-      // Head
-      ctx.fillStyle = '#fde68a';
-      ctx.fillRect(x + 8, py + 4, 20, 18);
-
-      // Hair (strictly one gender)
       if (gender === 'female') {
-        ctx.fillStyle = '#7c2d12';
-        ctx.fillRect(x + 6, py + 1, 24, 8);
-        ctx.fillRect(x + 24, py + 6, 8, 18);
-        ctx.fillStyle = '#ef4444';
-        ctx.fillRect(x + 26, py + 4, 7, 6);
+        px(ctx, x + 1, py + 14, 4, 5, '#0d9488');
+        px(ctx, x + 2, py + 15, 2, 3, '#f0fdfa');
+        px(ctx, x + 4, py + 3, 10, 8, '#fde68a');
+        px(ctx, x + 3, py + 1, 12, 4, '#7c2d12');
+        px(ctx, x + 13, py + 4, 4, 9, '#9a3412');
+        px(ctx, x + 14, py + 2, 3, 3, '#ef4444');
+        px(ctx, x + 6, py + 7, 2, 2, '#0f172a');
+        px(ctx, x + 11, py + 7, 2, 2, '#0f172a');
+        px(ctx, x + 5, py + 9, 2, 1, '#fda4af');
+        px(ctx, x + 12, py + 9, 2, 1, '#fda4af');
       } else {
-        ctx.fillStyle = '#1e293b';
-        ctx.fillRect(x + 7, py + 1, 22, 9);
-        ctx.fillStyle = '#94a3b8';
-        ctx.fillRect(x + 10, py + 10, 7, 6);
-        ctx.fillRect(x + 19, py + 10, 7, 6);
+        px(ctx, x + 4, py + 3, 10, 8, '#fde68a');
+        px(ctx, x + 3, py + 1, 12, 4, '#1e293b');
+        px(ctx, x + 4, py + 4, 3, 2, '#334155');
+        px(ctx, x + 5, py + 6, 3, 3, '#e0f2fe');
+        px(ctx, x + 10, py + 6, 3, 3, '#e0f2fe');
+        px(ctx, x + 8, py + 7, 2, 1, '#334155');
+        px(ctx, x + 6, py + 7, 1, 2, '#0f172a');
+        px(ctx, x + 11, py + 7, 1, 2, '#0f172a');
       }
+    }
 
-      // Eyes
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(x + 12, py + 12, 3, 4);
-      ctx.fillRect(x + 21, py + 12, 3, 4);
+    function drawDetailedCat(ctx, x, y, t) {
+      const wag = Math.round(Math.sin(t * 4) * 2);
+      px(ctx, x + 2, y + 4, 7, 4, '#111827');
+      px(ctx, x + 6, y + 1, 4, 4, '#111827');
+      px(ctx, x + 6, y, 1, 2, '#111827');
+      px(ctx, x + 9, y, 1, 2, '#111827');
+      px(ctx, x + 8, y + 2, 1, 1, '#facc15');
+      px(ctx, x, y + 3 + wag, 2, 2, '#111827');
+      px(ctx, x - 1, y + 1 + wag, 2, 2, '#111827');
     }
 
     function drawPixelArtScene() {
       pTimer += 0.045;
-      const w = pCanvas.width, h = pCanvas.height;
+      bCtx.clearRect(0, 0, PIXEL_W, PIXEL_H);
 
-      // Pond water & banks
-      pCtx.fillStyle = '#0e7490';
-      pCtx.fillRect(0, 0, w, h);
-      pCtx.fillStyle = '#15803d';
-      pCtx.fillRect(0, 0, w, 138);
-      pCtx.fillStyle = '#166534';
-      pCtx.fillRect(0, 128, w, 18);
+      px(bCtx, 0, 0, PIXEL_W, 42, '#4ade80');
+      px(bCtx, 0, 32, PIXEL_W, 12, '#22c55e');
+      for (let i = 0; i < 24; i++) px(bCtx, (i * 19) % PIXEL_W, 4 + ((i * 7) % 28), 3, 2, i % 2 ? '#86efac' : '#16a34a');
 
-      // Trees & bench
-      pCtx.fillStyle = '#14532d';
-      pCtx.fillRect(36, 42, 118, 86);
-      pCtx.fillStyle = '#16a34a';
-      pCtx.fillRect(48, 32, 96, 72);
-      pCtx.fillStyle = '#78350f';
-      pCtx.fillRect(88, 92, 18, 42);
-      pCtx.fillStyle = '#22c55e';
-      pCtx.fillRect(340, 62, 120, 56);
-      pCtx.fillStyle = '#4ade80';
-      pCtx.fillRect(354, 72, 92, 26);
+      px(bCtx, 0, 40, PIXEL_W, 60, '#22d3ee');
+      px(bCtx, 0, 56, PIXEL_W, 44, '#06b6d4');
+      px(bCtx, 0, 78, PIXEL_W, 22, '#0891b2');
 
-      // Water ripples & lily pads
-      for (let i = 0; i < 6; i++) {
-        const rx = 38 + i * 86 + Math.sin(pTimer + i) * 5;
-        const ry = 310 + (i % 2) * 32;
-        pCtx.fillStyle = 'rgba(186, 230, 253, 0.35)';
-        pCtx.fillRect(rx, ry, 34, 4);
-      }
-      const pads = [[130, 322], [176, 344], [435, 316]];
-      pads.forEach(([lx, ly]) => {
-        pCtx.fillStyle = '#22c55e';
-        pCtx.beginPath(); pCtx.ellipse(lx, ly, 18, 10, 0, 0, Math.PI * 2); pCtx.fill();
-        pCtx.fillStyle = '#f472b6';
-        pCtx.fillRect(lx - 3, ly - 3, 6, 6);
+      drawDetailedTree(bCtx, 6, 4, 1.3);
+      drawDetailedTree(bCtx, 106, 8, 1.1);
+      drawParkBench(bCtx, 74, 24);
+
+      const lilies = [[18, 76], [34, 84], [110, 78], [124, 88]];
+      lilies.forEach(([lx, ly], idx) => {
+        px(bCtx, lx, ly, 10, 4, '#22c55e');
+        px(bCtx, lx + 2, ly - 1, 6, 2, '#4ade80');
+        if (idx % 2 === 0) px(bCtx, lx + 4, ly - 2, 3, 2, '#f472b6');
       });
 
-      // Wooden bridge
-      pCtx.fillStyle = '#78350f';
-      pCtx.beginPath();
-      pCtx.moveTo(74, 290); pCtx.lineTo(448, 162); pCtx.lineTo(486, 212); pCtx.lineTo(132, 342);
-      pCtx.closePath(); pCtx.fill();
-      pCtx.strokeStyle = '#b45309'; pCtx.lineWidth = 4;
-      for (let s = 0; s < 10; s++) {
-        const t = s / 10;
-        const x1 = 84 + t * 364, y1 = 286 - t * 124;
-        pCtx.beginPath(); pCtx.moveTo(x1, y1); pCtx.lineTo(x1 + 36, y1 + 44); pCtx.stroke();
+      for (let i = 0; i < 10; i++) {
+        const wx = ((i * 23 + Math.floor(pTimer * 6)) % (PIXEL_W - 10));
+        const wy = 62 + (i % 4) * 9;
+        px(bCtx, wx, wy, 7, 1, '#cffafe');
       }
 
-      // Black cat
-      const catBob = Math.sin(pTimer * 2.2) * 1.5;
-      pCtx.fillStyle = '#090d16';
-      pCtx.fillRect(356, 232 + catBob, 22, 16);
-      pCtx.fillRect(366, 222 + catBob, 12, 12);
-      pCtx.fillRect(346, 234 + catBob, 12, 4);
-      pCtx.fillStyle = '#facc15';
-      pCtx.fillRect(374, 226 + catBob, 2, 2);
+      for (let s = 0; s < 13; s++) {
+        const bx = 22 + s * 6;
+        const by = 68 - Math.round(s * 2.4);
+        px(bCtx, bx, by, 9, 13, s % 2 ? '#c27838' : '#d98a43');
+        px(bCtx, bx, by + 13, 9, 2, '#78350f');
+      }
+      for (let p = 0; p < 4; p++) {
+        const px0 = 26 + p * 23;
+        const py0 = 60 - p * 9;
+        px(bCtx, px0, py0, 2, 9, '#92400e');
+        if (p < 3) px(bCtx, px0 + 2, py0 + 2, 22, 1, '#fde68a');
+      }
 
-      // Single selected doctor character (never both)
-      const bob = Math.sin(pTimer * 2.8) * 2.5;
-      drawSingleDoctorSprite(pCtx, 232, 178, bob, playerGender);
+      drawDetailedCat(bCtx, 92, 35, pTimer);
+      drawDetailedDoctor(bCtx, 58, 36, Math.sin(pTimer * 2.8) * 1.2, playerGender);
+
+      pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+      pCtx.drawImage(pixelBuffer, 0, 0, pCanvas.width, pCanvas.height);
 
       requestAnimationFrame(drawPixelArtScene);
     }
