@@ -122,7 +122,23 @@
     .lib-edit-box { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; padding: 0.65rem; border-radius: 10px; background: var(--surface); border: 1px dashed var(--emerald); margin-bottom: 0.65rem; }
     .lib-img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.65rem; margin-top: 0.55rem; }
     .lib-img-card { position: relative; padding: 0.45rem; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.4rem; }
-    .lib-img-card img { width: 100%; height: 150px; object-fit: contain; border-radius: 6px; background: var(--surface-alt); }
+    .lib-img-card img { width: 100%; height: 150px; object-fit: contain; border-radius: 6px; background: var(--surface-alt); cursor: pointer; }
+    .lib-carousel { display: flex; flex-direction: column; gap: 0.65rem; align-items: center; }
+    .lib-carousel-stage { position: relative; width: 100%; min-height: 220px; max-height: 62vh; display: flex; align-items: center; justify-content: center; background: var(--surface-alt); border: 1px solid var(--border); border-radius: 12px; padding: 0.5rem; overflow: hidden; }
+    .lib-carousel-stage img { max-width: 100%; max-height: 58vh; object-fit: contain; border-radius: 8px; }
+    .lib-carousel-nav { display: flex; align-items: center; justify-content: center; gap: 0.65rem; flex-wrap: wrap; width: 100%; }
+    .lib-thumb-strip { display: flex; gap: 0.45rem; overflow-x: auto; max-width: 100%; padding: 0.25rem 0.1rem; }
+    .lib-thumb-btn { border: 2px solid transparent; border-radius: 8px; padding: 2px; background: var(--surface); cursor: pointer; flex-shrink: 0; }
+    .lib-thumb-btn.active { border-color: var(--emerald); }
+    .lib-thumb-btn img { width: 58px; height: 48px; object-fit: cover; border-radius: 5px; display: block; }
+    .lib-doc-frame { width: 100%; height: 68vh; border: 1px solid var(--border); border-radius: 12px; background: #fff; }
+    .lib-doc-html { width: 100%; max-height: 64vh; overflow-y: auto; padding: 1.1rem; border: 1px solid var(--border); border-radius: 12px; background: #fff; color: #0f172a; line-height: 1.65; font-size: 0.94rem; }
+    .lib-doc-html table { border-collapse: collapse; width: 100%; margin: 0.5rem 0; }
+    .lib-doc-html td, .lib-doc-html th { border: 1px solid #cbd5e1; padding: 0.4rem 0.6rem; }
+    .lib-viewer-card { max-width: 960px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 1.15rem; }
+    .handbook-frame-wrap { width: 100%; border-radius: 14px; overflow: hidden; border: 1px solid var(--border-accent); background: #0f172a; }
+    .handbook-frame { width: 100%; height: 74vh; min-height: 480px; border: 0; display: block; }
+    .lang-pill-btn { padding: 0.3rem 0.6rem; font-size: 0.78rem; font-weight: 800; }
     .source-tag { display: inline-block; font-size: 0.72rem; padding: 1px 7px; border-radius: 999px; font-weight: 700; margin-left: 0.35rem; background: rgba(2,132,199,0.14); color: var(--cyan); }
     .source-tag.ai { background: rgba(16,185,129,0.15); color: var(--accent-text); }
     .source-tag.lib { background: rgba(217,119,6,0.16); color: var(--amber); }
@@ -223,6 +239,7 @@
     }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -233,7 +250,8 @@
 
   <header class="mobile-topbar">
     <div class="logo">🧬 BioQuest <span class="badge">2026</span></div>
-    <div style="display:flex; gap:0.4rem;">
+    <div style="display:flex; gap:0.4rem; align-items:center;">
+      <button class="collapse-btn lang-pill-btn" onclick="toggleLanguage()" id="mobileLangBtn" title="Switch language">EN</button>
       <button class="collapse-btn" onclick="toggleDarkMode()">🌓</button>
       <button class="collapse-btn" onclick="toggleMobileSidebar()">☰</button>
     </div>
@@ -253,19 +271,21 @@
         </div>
 
         <nav class="nav-list">
-          <button class="nav-btn active" data-tab="home"><span>🏠</span><span class="nav-label">Trang Chủ</span></button>
-          <button class="nav-btn" data-tab="game"><span>🎮</span><span class="nav-label">Path of Medicine</span></button>
-          <button class="nav-btn" data-tab="lab"><span>🔬</span><span class="nav-label">Lab Di Truyền</span></button>
-          <button class="nav-btn" data-tab="wiki"><span>📖</span><span class="nav-label">Bio Wiki</span></button>
-          <button class="nav-btn" data-tab="mistakes"><span>🩺</span><span class="nav-label">Lỗi Sai & Lý Thuyết</span><span class="nav-count" id="mistakeBadgeCount">0</span></button>
-          <button class="nav-btn" data-tab="exam"><span>📝</span><span class="nav-label">Ôn Thi & Ma Trận</span></button>
-          <button class="nav-btn" data-tab="library"><span>📚</span><span class="nav-label">Thư Viện Đề</span></button>
+          <button class="nav-btn active" data-tab="home"><span>🏠</span><span class="nav-label" data-i18n="nav_home">Trang Chủ</span></button>
+          <button class="nav-btn" data-tab="game"><span>🎮</span><span class="nav-label" data-i18n="nav_game">Path of Medicine</span></button>
+          <button class="nav-btn" data-tab="lab"><span>🔬</span><span class="nav-label" data-i18n="nav_lab">Lab Di Truyền</span></button>
+          <button class="nav-btn" data-tab="wiki"><span>📖</span><span class="nav-label" data-i18n="nav_wiki">Bio Wiki</span></button>
+          <button class="nav-btn" data-tab="handbook"><span>📕</span><span class="nav-label" data-i18n="nav_handbook">Cẩm Nang</span></button>
+          <button class="nav-btn" data-tab="mistakes"><span>🩺</span><span class="nav-label" data-i18n="nav_mistakes">Lỗi Sai & Lý Thuyết</span><span class="nav-count" id="mistakeBadgeCount">0</span></button>
+          <button class="nav-btn" data-tab="exam"><span>📝</span><span class="nav-label" data-i18n="nav_exam">Ôn Thi & Ma Trận</span></button>
+          <button class="nav-btn" data-tab="library"><span>📚</span><span class="nav-label" data-i18n="nav_library">Thư Viện Đề</span></button>
         </nav>
       </div>
 
       <div class="sidebar-bottom">
+        <button class="sidebar-util-btn" onclick="toggleLanguage()"><span id="langIcon">🌐</span><span class="sidebar-footer-label" id="langLabel">Tiếng Anh (EN)</span></button>
         <button class="sidebar-util-btn" onclick="toggleDarkMode()"><span id="themeIcon">🌙</span><span class="sidebar-footer-label" id="themeLabel">Chế độ Tối</span></button>
-        <button class="sidebar-util-btn" onclick="openApiKeyModal()"><span>🔑</span><span class="sidebar-footer-label">Gemini API Key</span></button>
+        <button class="sidebar-util-btn hidden" id="apiKeyNavBtn" onclick="openApiKeyModal()"><span>🔑</span><span class="sidebar-footer-label" data-i18n="btn_apikey">Gemini API Key</span></button>
         <button class="auth-btn" id="authBtn"><span>👤</span><span class="sidebar-footer-label" id="authBtnLabel">Đăng nhập Google</span></button>
       </div>
     </aside>
@@ -284,18 +304,19 @@
         <section id="home" class="tab-content active">
           <div class="bento-grid">
             <div class="glass bento-hero">
-              <h1 style="font-size:1.6rem; margin-bottom:0.5rem;">🧬 BioQuest 2026 — Trí Nhớ Hoạt Động & Tư Liệu Gốc</h1>
-              <p style="color:var(--text-muted); line-height:1.6; margin-bottom:1rem;">Tự động ghi nhớ chuyên đề bạn hay sai, từ khóa bạn hay tra và file/ảnh gốc trong Thư Viện Đề để làm tư liệu cho Path of Medicine, Đề THPT Quốc gia (28 câu) và Đề Tự Tạo.</p>
+              <h1 style="font-size:1.6rem; margin-bottom:0.5rem;" data-i18n="hero_title">🧬 BioQuest 2026 — Trí Nhớ Hoạt Động & Tư Liệu Gốc</h1>
+              <p style="color:var(--text-muted); line-height:1.6; margin-bottom:1rem;" data-i18n="hero_desc">Tự động ghi nhớ chuyên đề bạn hay sai, từ khóa bạn hay tra và file/ảnh gốc trong Thư Viện Đề để làm tư liệu cho Path of Medicine, Đề THPT Quốc gia (28 câu lớp 10–12) và Đề Tự Tạo.</p>
               <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
-                <button class="btn-primary" onclick="switchTab('game')">🎮 Vào Path of Medicine</button>
-                <button class="btn-secondary" onclick="switchTab('mistakes')">🩺 Lý Thuyết Hay Sai Của Tôi</button>
-                <button class="btn-secondary" onclick="switchTab('library')">📚 Mở Thư Viện Đề</button>
+                <button class="btn-primary" onclick="switchTab('game')" data-i18n="hero_cta_game">🎮 Vào Path of Medicine</button>
+                <button class="btn-secondary" onclick="switchTab('handbook')" data-i18n="hero_cta_handbook">📕 Mở Cẩm Nang Flipbook</button>
+                <button class="btn-secondary" onclick="switchTab('mistakes')" data-i18n="hero_cta_mistakes">🩺 Lý Thuyết Hay Sai Của Tôi</button>
+                <button class="btn-secondary" onclick="switchTab('library')" data-i18n="hero_cta_library">📚 Mở Thư Viện Đề</button>
               </div>
             </div>
             <div class="glass bento-stats">
-              <div class="stat-pill"><span>Hồ sơ</span><strong id="bentoUser">Khách</strong></div>
-              <div class="stat-pill"><span>Cấp độ / Điểm</span><strong id="bentoLevelScore">Lv.1 • 0</strong></div>
-              <div class="stat-pill"><span>Trí nhớ trọng tâm</span><strong id="bentoFocus" class="text-cyan" style="text-align:right;">Chưa có</strong></div>
+              <div class="stat-pill"><span data-i18n="stat_profile">Hồ sơ</span><strong id="bentoUser">Khách</strong></div>
+              <div class="stat-pill"><span data-i18n="stat_level">Cấp độ / Điểm</span><strong id="bentoLevelScore">Lv.1 • 0</strong></div>
+              <div class="stat-pill"><span data-i18n="stat_focus">Trí nhớ trọng tâm</span><strong id="bentoFocus" class="text-cyan" style="text-align:right;">Chưa có</strong></div>
             </div>
           </div>
         </section>
@@ -304,13 +325,13 @@
         <section id="game" class="tab-content">
           <div class="glass game-char-bar">
             <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
-              <span style="font-size:0.84rem; color:var(--text-muted); font-weight:700;">Nhân vật:</span>
-              <button class="exam-subbtn active" id="btnCharGirl" onclick="setGender('female')">👧 Nữ Bác Sĩ</button>
-              <button class="exam-subbtn" id="btnCharBoy" onclick="setGender('male')">👦 Nam Bác Sĩ</button>
+              <span style="font-size:0.84rem; color:var(--text-muted); font-weight:700;" data-i18n="game_char_label">Nhân vật:</span>
+              <button class="exam-subbtn active" id="btnCharGirl" onclick="setGender('female')" data-i18n="game_char_girl">👧 Nữ Bác Sĩ</button>
+              <button class="exam-subbtn" id="btnCharBoy" onclick="setGender('male')" data-i18n="game_char_boy">👦 Nam Bác Sĩ</button>
             </div>
             <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
               <span id="gameCorpusBadge" style="font-size:0.76rem; color:var(--accent-text); font-weight:700;">🧠 Đệm AI: 0 • 📚 Tư liệu: 0</span>
-              <button class="btn-secondary" id="btnRefillGameBuffer" style="padding:0.28rem 0.6rem;font-size:0.74rem;" onclick="ensureGameBuffer(true)">⚡ Nạp đệm</button>
+              <button class="btn-secondary" id="btnRefillGameBuffer" style="padding:0.28rem 0.6rem;font-size:0.74rem;" onclick="ensureGameBuffer(true)" data-i18n="btn_refill">⚡ Nạp đệm</button>
             </div>
           </div>
 
@@ -335,13 +356,13 @@
               <canvas id="pixelStageCanvas" width="520" height="380"></canvas>
             </div>
             <div class="rpg-dialog">
-              <div id="gameQuestion" style="font-weight:700; line-height:1.5;">Nhấn "Bắt đầu ca trực" để khám phá Path of Medicine!</div>
+              <div id="gameQuestion" style="font-weight:700; line-height:1.5;" data-i18n="game_intro">Nhấn "Bắt đầu ca trực" để khám phá Path of Medicine!</div>
               <img id="gameQuestionImg" class="q-media-img hidden" alt="Hình minh họa câu hỏi" />
               <div class="rpg-opts" id="gameOptions"></div>
               <div class="rpg-exp" id="gameExplain"></div>
               <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap; margin-top:0.8rem;">
-                <button class="btn-primary" id="gameActionBtn" onclick="nextQuestion()">Bắt đầu ca trực</button>
-                <button class="btn-secondary hidden" id="gameWikiBtn" onclick="openWikiForTerm(lastGameTerm)">📖 Tra lý thuyết câu này</button>
+                <button class="btn-primary" id="gameActionBtn" onclick="nextQuestion()" data-i18n="game_start">Bắt đầu ca trực</button>
+                <button class="btn-secondary hidden" id="gameWikiBtn" onclick="openWikiForTerm(lastGameTerm)" data-i18n="game_wiki">📖 Tra lý thuyết câu này</button>
               </div>
             </div>
           </div>
@@ -352,20 +373,20 @@
           <div class="glass" style="padding:1.4rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
               <div>
-                <h2 class="text-emerald">🔬 Phòng Lab Di Truyền Tương Tác</h2>
-                <p style="color:var(--text-muted); font-size:0.88rem;">Quy ước kiểu gen chuẩn (ABO: Iᴬ, Iᴮ, Iᴼ) + hình ảnh theo từng thí nghiệm + khung Punnett F₁.</p>
+                <h2 class="text-emerald" data-i18n="lab_title">🔬 Phòng Lab Di Truyền Tương Tác</h2>
+                <p style="color:var(--text-muted); font-size:0.88rem;" data-i18n="lab_desc">Quy ước kiểu gen chuẩn (ABO: Iᴬ, Iᴮ, Iᴼ) + hình ảnh theo từng thí nghiệm + khung Punnett F₁.</p>
               </div>
               <div class="filter-pills" id="labModeTabs" style="margin-bottom:0;">
-                <button class="pill-btn active" data-mode="abo" onclick="setLabMode('abo')">Nhóm Máu ABO</button>
-                <button class="pill-btn" data-mode="mendel" onclick="setLabMode('mendel')">Mendel Đậu Hà Lan</button>
-                <button class="pill-btn" data-mode="morgan" onclick="setLabMode('morgan')">Morgan Ruồi Giấm</button>
-                <button class="pill-btn" data-mode="incomplete" onclick="setLabMode('incomplete')">Trội Không Hoàn Toàn</button>
+                <button class="pill-btn active" data-mode="abo" onclick="setLabMode('abo')" data-i18n="lab_abo">Nhóm Máu ABO</button>
+                <button class="pill-btn" data-mode="mendel" onclick="setLabMode('mendel')" data-i18n="lab_mendel">Mendel Đậu Hà Lan</button>
+                <button class="pill-btn" data-mode="morgan" onclick="setLabMode('morgan')" data-i18n="lab_morgan">Morgan Ruồi Giấm</button>
+                <button class="pill-btn" data-mode="incomplete" onclick="setLabMode('incomplete')" data-i18n="lab_inc">Trội Không Hoàn Toàn</button>
               </div>
             </div>
             <div class="lab-controls" id="labControls"></div>
             <div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:0.85rem;">
-              <button class="btn-secondary" onclick="runMonteCarloSim()">🎲 Mô phỏng 1.000 cá thể</button>
-              <button class="btn-secondary" onclick="openWikiForTerm(labMode)">📖 Lý thuyết thí nghiệm này</button>
+              <button class="btn-secondary" onclick="runMonteCarloSim()" data-i18n="lab_sim">🎲 Mô phỏng 1.000 cá thể</button>
+              <button class="btn-secondary" onclick="openWikiForTerm(labMode)" data-i18n="lab_wiki">📖 Lý thuyết thí nghiệm này</button>
             </div>
             <div id="labOutput"></div>
           </div>
@@ -374,11 +395,11 @@
         <!-- WIKI -->
         <section id="wiki" class="tab-content">
           <div class="glass" style="padding:1.4rem; margin-bottom:1rem;">
-            <h2 class="text-emerald" style="margin-bottom:0.3rem;">📖 Bio Wiki — Tra Cứu Mọi Thuật Ngữ</h2>
-            <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:0.85rem;">Hỏi bất kỳ thuật ngữ nào; kết quả được ghi nhớ theo hoạt động của tài khoản bạn.</p>
+            <h2 class="text-emerald" style="margin-bottom:0.3rem;" data-i18n="wiki_title">📖 Bio Wiki — Tra Cứu Mọi Thuật Ngữ</h2>
+            <p style="color:var(--text-muted); font-size:0.88rem; margin-bottom:0.85rem;" data-i18n="wiki_desc">Hỏi bất kỳ thuật ngữ nào; kết quả được ghi nhớ theo hoạt động của tài khoản bạn.</p>
             <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
               <input type="text" id="wikiTermInput" class="search-box" style="flex:1; min-width:240px;" placeholder="VD: operon lac, IᴬIᴼ, spliceosome, hardy-weinberg..." onkeydown="if(event.key==='Enter' && !event.isComposing && event.keyCode!==229)lookupWikiTerm()" />
-              <button class="btn-primary" id="wikiLookupBtn" onclick="lookupWikiTerm()">🔎 Tra cứu</button>
+              <button class="btn-primary" id="wikiLookupBtn" onclick="lookupWikiTerm()" data-i18n="wiki_lookup">🔎 Tra cứu</button>
             </div>
           </div>
           <div id="wikiAnswerSpotlight" style="margin-bottom:1rem;"></div>
@@ -390,13 +411,13 @@
           <div class="glass" style="padding:1.4rem; margin-bottom:1rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.8rem;">
               <div>
-                <h2 class="text-rose">🩺 Sổ Lỗi Sai & Tổng Hợp Lý Thuyết Cá Nhân Hóa</h2>
+                <h2 class="text-rose" data-i18n="mistakes_title">🩺 Sổ Lỗi Sai & Tổng Hợp Lý Thuyết Cá Nhân Hóa</h2>
                 <p id="mistakeOwnerHint" style="color:var(--text-muted); font-size:0.88rem;"></p>
               </div>
               <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                <button class="btn-primary" id="btnSynthesizeTheory" onclick="synthesizePersonalTheory()">✨ Tổng hợp lý thuyết hay sai</button>
-                <button class="btn-secondary" onclick="clearReviewedMistakes()">🧹 Xóa câu đã ôn</button>
-                <button class="btn-secondary" style="color:var(--rose);" onclick="clearAllMistakes()">🗑️ Xóa tất cả</button>
+                <button class="btn-primary" id="btnSynthesizeTheory" onclick="synthesizePersonalTheory()" data-i18n="mistakes_synth">✨ Tổng hợp lý thuyết hay sai</button>
+                <button class="btn-secondary" onclick="clearReviewedMistakes()" data-i18n="mistakes_clear_rev">🧹 Xóa câu đã ôn</button>
+                <button class="btn-secondary" style="color:var(--rose);" onclick="clearAllMistakes()" data-i18n="mistakes_clear_all">🗑️ Xóa tất cả</button>
               </div>
             </div>
             <div id="personalTheorySynthesis" class="synthesis-box"></div>
@@ -407,8 +428,8 @@
         <!-- EXAM -->
         <section id="exam" class="tab-content">
           <div class="exam-subtabs">
-            <button class="exam-subbtn active" id="subBtnThpt" onclick="switchExamSub('thpt')">Đề Chuẩn THPT Quốc Gia (28 câu - 50 phút)</button>
-            <button class="exam-subbtn" id="subBtnMatrix" onclick="switchExamSub('matrix')">Đề Tự Tạo Từ PDF & Ma Trận (45 phút)</button>
+            <button class="exam-subbtn active" id="subBtnThpt" onclick="switchExamSub('thpt')" data-i18n="exam_tab_thpt">Đề Chuẩn THPT Quốc Gia (28 câu - 50 phút)</button>
+            <button class="exam-subbtn" id="subBtnMatrix" onclick="switchExamSub('matrix')" data-i18n="exam_tab_matrix">Đề Tự Tạo Từ PDF & Ma Trận (45 phút)</button>
           </div>
 
           <div id="subViewThpt">
@@ -416,19 +437,19 @@
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
                 <div>
                   <strong style="font-size:1.1rem; color:var(--amber);" id="examCodeTag">MÃ ĐỀ: 0430</strong>
-                  <div style="font-size:0.86rem; color:var(--text-muted);">18 Trắc nghiệm + 4 Đúng/Sai (16 ý) + 6 Điền số ngắn • Độ khó Vận dụng / Vận dụng cao</div>
+                  <div style="font-size:0.86rem; color:var(--text-muted);" data-i18n="exam_subdesc">Lớp 10–12 • Phần I: Lý thuyết & tính toán nhẹ • Phần II & III: Dài, khó & đánh đố</div>
                 </div>
                 <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
                   <span class="cat-pill" id="thptTimerDisplay" style="font-size:0.95rem; padding:0.4rem 0.85rem;">50:00</span>
-                  <button class="btn-primary" id="btnStartThptTimer" onclick="toggleThptTimer()">▶️ Bắt đầu làm bài</button>
-                  <button class="btn-secondary" onclick="generateNewExam()">🔄 Đổi đề mới</button>
+                  <button class="btn-primary" id="btnStartThptTimer" onclick="toggleThptTimer()" data-i18n="exam_start">▶️ Bắt đầu làm bài</button>
+                  <button class="btn-secondary" onclick="generateNewExam()" data-i18n="exam_new">🔄 Đổi đề mới</button>
                 </div>
               </div>
               <div class="buffer-bar">
                 <span id="examBufferStatus">🧠 Đệm AI: 0 câu • 📚 Thư viện: 0 • 🛡️ Đã chống trùng: 0 câu</span>
                 <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
-                  <button class="btn-secondary" id="btnRefillExamBuffer" style="padding:0.28rem 0.65rem;font-size:0.76rem;" onclick="ensureExamBuffer(true)">⚡ Nạp đệm AI ngay</button>
-                  <button class="btn-secondary" style="padding:0.28rem 0.65rem;font-size:0.76rem;" onclick="resetSeenHistory()">🧹 Xóa lịch sử chống trùng</button>
+                  <button class="btn-secondary" id="btnRefillExamBuffer" style="padding:0.28rem 0.65rem;font-size:0.76rem;" onclick="ensureExamBuffer(true)" data-i18n="exam_refill">⚡ Nạp đệm AI ngay</button>
+                  <button class="btn-secondary" style="padding:0.28rem 0.65rem;font-size:0.76rem;" onclick="resetSeenHistory()" data-i18n="exam_clear_seen">🧹 Xóa lịch sử chống trùng</button>
                 </div>
               </div>
             </div>
@@ -463,13 +484,33 @@
           </div>
         </section>
 
+        <!-- HANDBOOK (FLIPBOOK) -->
+        <section id="handbook" class="tab-content">
+          <div class="glass" style="padding:1.4rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+              <div>
+                <h2 class="text-emerald" data-i18n="handbook_title">📕 Cẩm Nang Sinh Học (Flipbook)</h2>
+                <p style="color:var(--text-muted); font-size:0.88rem;" data-i18n="handbook_desc">Sách lật tương tác — tra cứu nhanh kiến thức trọng tâm lớp 10, 11 và 12.</p>
+              </div>
+              <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                <a class="btn-primary" style="text-decoration:none; display:inline-flex; align-items:center;" href="https://heyzine.com/flip-book/66a568c20a.html" target="_blank" rel="noopener noreferrer" id="handbookOpenLink" data-i18n="handbook_open">↗ Mở toàn màn hình</a>
+                <button class="btn-secondary hidden" id="btnEditHandbookUrl" onclick="promptEditHandbookUrl()" data-i18n="handbook_edit">✏️ Đổi link</button>
+              </div>
+            </div>
+            <div class="handbook-frame-wrap">
+              <iframe id="handbookIframe" class="handbook-frame" src="https://heyzine.com/flip-book/66a568c20a.html" title="Cẩm nang Sinh học BioQuest 2026" allowfullscreen="allowfullscreen" allow="clipboard-write; fullscreen"></iframe>
+            </div>
+            <p style="font-size:0.8rem; color:var(--text-soft); margin-top:0.65rem;" data-i18n="handbook_note">Nếu trình duyệt chặn khung nhúng, nhấn nút "Mở toàn màn hình" ở góc trên bên phải để xem trực tiếp trên Heyzine.</p>
+          </div>
+        </section>
+
         <!-- LIBRARY -->
         <section id="library" class="tab-content">
           <div class="glass" style="padding:1.4rem;">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
               <div>
-                <h2 class="text-emerald">📚 Thư Viện Đề (Mở File/Ảnh Gốc & Làm Tư Liệu)</h2>
-                <p style="color:var(--text-muted); font-size:0.86rem;">File PDF/ảnh lưu Blob gốc để mở xem nguyên bản và trích xuất nội dung cho Game & Đề thi.</p>
+                <h2 class="text-emerald" data-i18n="lib_title">📚 Thư Viện Đề (Xem PDF/Word/Ảnh & Làm Tư Liệu)</h2>
+                <p style="color:var(--text-muted); font-size:0.86rem;" data-i18n="lib_desc">Bấm vào bất kỳ mục nào để mở xem trực tiếp file PDF, Word, văn bản hoặc lướt các ảnh trong cùng 1 mục.</p>
               </div>
               <div id="ownerUploadToolbar" class="hidden" style="display:flex; gap:0.5rem; flex-wrap:wrap;">
                 <select id="uploadCategorySelect" class="lab-select" style="width:auto;">
@@ -478,14 +519,14 @@
                   <option value="grade12">Đề lớp 12</option>
                   <option value="thpt">Đề thi THPT Quốc gia</option>
                 </select>
-                <button class="btn-primary" onclick="document.getElementById('libFileInput').click()">📄 Tải File/PDF</button>
-                <button class="btn-secondary" onclick="document.getElementById('libImageInput').click()">🖼️ Tạo Mục Ảnh (Nhiều Ảnh)</button>
+                <button class="btn-primary" onclick="document.getElementById('libFileInput').click()" data-i18n="lib_upload_file">📄 Tải File (PDF/Word)</button>
+                <button class="btn-secondary" onclick="document.getElementById('libImageInput').click()" data-i18n="lib_upload_img">🖼️ Tạo Mục Ảnh (Nhiều Ảnh)</button>
               </div>
             </div>
-            <input type="file" id="libFileInput" accept="application/pdf,.txt,.md" style="display:none;" onchange="handleLibFileUpload(event)" />
+            <input type="file" id="libFileInput" accept="application/pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.txt,.md" style="display:none;" onchange="handleLibFileUpload(event)" />
             <input type="file" id="libImageInput" accept="image/*" multiple style="display:none;" onchange="handleLibImageUpload(event)" />
             <input type="file" id="libAppendImageInput" accept="image/*" multiple style="display:none;" onchange="handleAppendImagesInput(event)" />
-            <input type="file" id="libReplaceFileInput" accept="application/pdf,.txt,.md" style="display:none;" onchange="handleReplaceFileInput(event)" />
+            <input type="file" id="libReplaceFileInput" accept="application/pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.txt,.md" style="display:none;" onchange="handleReplaceFileInput(event)" />
             <div class="private-lib-box" id="privateLibraryList"></div>
           </div>
         </section>
@@ -521,6 +562,20 @@
     <button class="chat-toggle" onclick="toggleChat()">🐦</button>
   </div>
 
+  <!-- LIBRARY FILE / IMAGE LIGHTBOX VIEWER -->
+  <div class="modal-overlay" id="libViewerModal" onclick="if(event.target===this)closeLibViewer()">
+    <div class="glass lib-viewer-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.8rem;">
+        <h3 id="libViewerTitle" class="text-emerald" style="font-size:1.05rem; word-break:break-word;">Tài liệu</h3>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button class="btn-secondary" id="libViewerOpenRawBtn" onclick="openCurrentViewerRaw()">↗ Mở / Tải gốc</button>
+          <button class="btn-secondary" onclick="closeLibViewer()">✕ Đóng</button>
+        </div>
+      </div>
+      <div id="libViewerBody"></div>
+    </div>
+  </div>
+
   <!-- API KEY MODAL -->
   <div class="modal-overlay" id="apiKeyModal" onclick="if(event.target===this)closeApiKeyModal()">
     <div class="glass" style="max-width:430px; width:100%; padding:1.4rem;">
@@ -544,11 +599,18 @@
     const IDB_NAME = 'bioquest_library_db_v3';
     const IDB_STORE = 'assets';
     const DEFAULT_THPT_SECONDS = 50 * 60;
+    const DEFAULT_HANDBOOK_URL = 'https://heyzine.com/flip-book/66a568c20a.html';
 
     let currentUser = null, auth = null, db = null;
     let GEMINI_API_KEY = (localStorage.getItem('bioquest_gemini_key') || '').trim();
+    let appLang = localStorage.getItem('bioquest_lang') === 'en' ? 'en' : 'vi';
+    let handbookUrl = (localStorage.getItem('bioquest_handbook_url') || DEFAULT_HANDBOOK_URL).trim() || DEFAULT_HANDBOOK_URL;
     let pendingSaveAction = null;
     const blobUrlCache = new Map();
+
+    // Library viewer & per-item image index
+    let viewerAssetId = null, viewerImgIdx = 0;
+    const itemCarouselIdx = new Map();
 
     // Activity & mistakes
     let activityMemory = { topicCounts: {}, searchHistory: [], labModeCounts: {} };
@@ -581,6 +643,151 @@
 
     // Chat
     let chatSessions = [], activeChatId = null, pendingChatImage = null, chatBusy = false;
+
+    // ===== I18N (VI <-> EN) =====
+    const I18N = {
+      vi: {
+        nav_home: 'Trang Chủ', nav_game: 'Path of Medicine', nav_lab: 'Lab Di Truyền',
+        nav_wiki: 'Bio Wiki', nav_handbook: 'Cẩm Nang', nav_mistakes: 'Lỗi Sai & Lý Thuyết',
+        nav_exam: 'Ôn Thi & Ma Trận', nav_library: 'Thư Viện Đề', btn_apikey: 'Gemini API Key',
+        hero_title: '🧬 BioQuest 2026 — Trí Nhớ Hoạt Động & Tư Liệu Gốc',
+        hero_desc: 'Tự động ghi nhớ chuyên đề bạn hay sai, từ khóa bạn hay tra và file/ảnh gốc trong Thư Viện Đề để làm tư liệu cho Path of Medicine, Đề THPT Quốc gia (28 câu lớp 10–12) và Đề Tự Tạo.',
+        hero_cta_game: '🎮 Vào Path of Medicine', hero_cta_handbook: '📕 Mở Cẩm Nang Flipbook',
+        hero_cta_mistakes: '🩺 Lý Thuyết Hay Sai Của Tôi', hero_cta_library: '📚 Mở Thư Viện Đề',
+        stat_profile: 'Hồ sơ', stat_level: 'Cấp độ / Điểm', stat_focus: 'Trí nhớ trọng tâm',
+        game_char_label: 'Nhân vật:', game_char_girl: '👧 Nữ Bác Sĩ', game_char_boy: '👦 Nam Bác Sĩ',
+        btn_refill: '⚡ Nạp đệm', game_intro: 'Nhấn "Bắt đầu ca trực" để khám phá Path of Medicine!',
+        game_start: 'Bắt đầu ca trực', game_next: 'Câu tiếp theo →', game_restart: 'Chơi lại từ đầu',
+        game_answering: 'Đang trả lời...', game_wiki: '📖 Tra lý thuyết câu này',
+        lab_title: '🔬 Phòng Lab Di Truyền Tương Tác',
+        lab_desc: 'Quy ước kiểu gen chuẩn (ABO: Iᴬ, Iᴮ, Iᴼ) + hình ảnh theo từng thí nghiệm + khung Punnett F₁.',
+        lab_abo: 'Nhóm Máu ABO', lab_mendel: 'Mendel Đậu Hà Lan', lab_morgan: 'Morgan Ruồi Giấm',
+        lab_inc: 'Trội Không Hoàn Toàn', lab_sim: '🎲 Mô phỏng 1.000 cá thể', lab_wiki: '📖 Lý thuyết thí nghiệm này',
+        wiki_title: '📖 Bio Wiki — Tra Cứu Mọi Thuật Ngữ',
+        wiki_desc: 'Hỏi bất kỳ thuật ngữ nào; kết quả được ghi nhớ theo hoạt động của tài khoản bạn.',
+        wiki_lookup: '🔎 Tra cứu',
+        handbook_title: '📕 Cẩm Nang Sinh Học (Flipbook)',
+        handbook_desc: 'Sách lật tương tác — tra cứu nhanh kiến thức trọng tâm lớp 10, 11 và 12.',
+        handbook_open: '↗ Mở toàn màn hình', handbook_edit: '✏️ Đổi link',
+        handbook_note: 'Nếu trình duyệt chặn khung nhúng, nhấn nút "Mở toàn màn hình" ở góc trên bên phải để xem trực tiếp trên Heyzine.',
+        mistakes_title: '🩺 Sổ Lỗi Sai & Tổng Hợp Lý Thuyết Cá Nhân Hóa',
+        mistakes_synth: '✨ Tổng hợp lý thuyết hay sai', mistakes_clear_rev: '🧹 Xóa câu đã ôn', mistakes_clear_all: '🗑️ Xóa tất cả',
+        exam_tab_thpt: 'Đề Chuẩn THPT Quốc Gia (28 câu - 50 phút)', exam_tab_matrix: 'Đề Tự Tạo Từ PDF & Ma Trận (45 phút)',
+        exam_subdesc: 'Lớp 10–12 • Phần I: Lý thuyết & tính toán nhẹ • Phần II & III: Dài, khó & đánh đố',
+        exam_start: '▶️ Bắt đầu làm bài', exam_new: '🔄 Đổi đề mới',
+        exam_refill: '⚡ Nạp đệm AI ngay', exam_clear_seen: '🧹 Xóa lịch sử chống trùng',
+        lib_title: '📚 Thư Viện Đề (Xem PDF/Word/Ảnh & Làm Tư Liệu)',
+        lib_desc: 'Bấm vào bất kỳ mục nào để mở xem trực tiếp file PDF, Word, văn bản hoặc lướt các ảnh trong cùng 1 mục.',
+        lib_upload_file: '📄 Tải File (PDF/Word)', lib_upload_img: '🖼️ Tạo Mục Ảnh (Nhiều Ảnh)',
+        auth_in: 'Đăng nhập Google', auth_out: 'Đăng xuất', guest: 'Khách (Chế độ cục bộ)',
+        guest_short: 'Khách', guest_sub: 'Đăng nhập để cá nhân hóa & đồng bộ',
+        theme_dark: 'Chế độ Tối', theme_light: 'Chế độ Sáng', lang_switch: 'Tiếng Anh (EN)', lang_short: 'EN'
+      },
+      en: {
+        nav_home: 'Home', nav_game: 'Path of Medicine', nav_lab: 'Genetics Lab',
+        nav_wiki: 'Bio Wiki', nav_handbook: 'Handbook', nav_mistakes: 'Mistakes & Notes',
+        nav_exam: 'Exams & Matrix', nav_library: 'Exam Library', btn_apikey: 'Gemini API Key',
+        hero_title: '🧬 BioQuest 2026 — Adaptive Memory & Originals',
+        hero_desc: 'Automatically remembers weak topics, searched terms, and original files/images from your library to power Path of Medicine, National Exam (28 Qs, Grades 10–12), and Custom Matrix Exams.',
+        hero_cta_game: '🎮 Play Path of Medicine', hero_cta_handbook: '📕 Open Flipbook Handbook',
+        hero_cta_mistakes: '🩺 My Weak Topics', hero_cta_library: '📚 Open Exam Library',
+        stat_profile: 'Profile', stat_level: 'Level / Score', stat_focus: 'Top Focus',
+        game_char_label: 'Character:', game_char_girl: '👧 Female Doctor', game_char_boy: '👦 Male Doctor',
+        btn_refill: '⚡ Refill', game_intro: 'Press "Start Shift" to explore Path of Medicine!',
+        game_start: 'Start Shift', game_next: 'Next Question →', game_restart: 'Play Again',
+        game_answering: 'Answering...', game_wiki: '📖 Study this concept',
+        lab_title: '🔬 Interactive Genetics Lab',
+        lab_desc: 'Standard genotype notation (ABO: Iᴬ, Iᴮ, Iᴼ) + visual models + F₁ Punnett square.',
+        lab_abo: 'ABO Blood Groups', lab_mendel: 'Mendel Pea Plants', lab_morgan: 'Morgan Fruit Flies',
+        lab_inc: 'Incomplete Dominance', lab_sim: '🎲 Simulate 1,000 Offspring', lab_wiki: '📖 Concept Theory',
+        wiki_title: '📖 Bio Wiki — Term Lookup',
+        wiki_desc: 'Look up any biology term; searches are saved to your activity history.',
+        wiki_lookup: '🔎 Search',
+        handbook_title: '📕 Biology Handbook (Flipbook)',
+        handbook_desc: 'Interactive flipbook — quick reference covering Grades 10, 11, and 12.',
+        handbook_open: '↗ Open Fullscreen', handbook_edit: '✏️ Change Link',
+        handbook_note: 'If your browser blocks the embedded frame, click "Open Fullscreen" at top right to view directly on Heyzine.',
+        mistakes_title: '🩺 Mistake Log & Personalized Theory',
+        mistakes_synth: '✨ Summarize Weak Theory', mistakes_clear_rev: '🧹 Clear Reviewed', mistakes_clear_all: '🗑️ Clear All',
+        exam_tab_thpt: 'National THPT Exam (28 Qs - 50 min)', exam_tab_matrix: 'Custom PDF & Matrix Exam (45 min)',
+        exam_subdesc: 'Grades 10–12 • Part I: Light theory & calc • Parts II & III: Long, hard & tricky',
+        exam_start: '▶️ Start Timer', exam_new: '🔄 New Exam',
+        exam_refill: '⚡ Refill AI Buffer', exam_clear_seen: '🧹 Reset Anti-Dup History',
+        lib_title: '📚 Exam Library (View PDF/Word/Images & Source)',
+        lib_desc: 'Click any item to preview PDF, Word, text files, or browse multiple images within the same item.',
+        lib_upload_file: '📄 Upload File (PDF/Word)', lib_upload_img: '🖼️ New Image Set (Multi)',
+        auth_in: 'Sign in with Google', auth_out: 'Sign out', guest: 'Guest (Local mode)',
+        guest_short: 'Guest', guest_sub: 'Sign in to personalize & sync',
+        theme_dark: 'Dark Mode', theme_light: 'Light Mode', lang_switch: 'Tiếng Việt (VI)', lang_short: 'VI'
+      }
+    };
+    const tr = (key) => I18N[appLang]?.[key] || I18N.vi[key] || key;
+
+    function applyLanguage(lang) {
+      appLang = lang === 'en' ? 'en' : 'vi';
+      localStorage.setItem('bioquest_lang', appLang);
+      document.documentElement.lang = appLang;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (I18N[appLang]?.[k]) el.textContent = I18N[appLang][k];
+      });
+      const lLbl = document.getElementById('langLabel');
+      if (lLbl) lLbl.textContent = tr('lang_switch');
+      const mLang = document.getElementById('mobileLangBtn');
+      if (mLang) mLang.textContent = tr('lang_short');
+      const isDark = document.body.classList.contains('dark-mode');
+      document.getElementById('themeLabel').textContent = isDark ? tr('theme_light') : tr('theme_dark');
+      document.getElementById('authBtnLabel').textContent = currentUser ? tr('auth_out') : tr('auth_in');
+      if (!currentUser) {
+        document.getElementById('userProfileName').textContent = tr('guest');
+        document.getElementById('userProfileSub').textContent = tr('guest_sub');
+        document.getElementById('bentoUser').textContent = tr('guest_short');
+      }
+      if (!gameActive && gameHearts > 0) {
+        const btn = document.getElementById('gameActionBtn');
+        if (btn) btn.textContent = tr('game_start');
+      } else if (gameOver || gameHearts <= 0) {
+        const btn = document.getElementById('gameActionBtn');
+        if (btn) btn.textContent = tr('game_restart');
+      }
+      updateBufferBadges();
+    }
+    function toggleLanguage() {
+      applyLanguage(appLang === 'vi' ? 'en' : 'vi');
+      renderLibrary();
+      // Only re-render exam headings if no inputs are selected yet so mid-exam answers aren't lost
+      if (activeExam && !thptSubmitted && !document.querySelector('#examContainer input:checked')) {
+        renderExam();
+      }
+    }
+
+    function applyHandbookUrl() {
+      const iframe = document.getElementById('handbookIframe');
+      const link = document.getElementById('handbookOpenLink');
+      if (iframe && iframe.src !== handbookUrl) iframe.src = handbookUrl;
+      if (link) link.href = handbookUrl;
+    }
+    function promptEditHandbookUrl() {
+      if (!requireOwner()) return;
+      const val = window.prompt('Nhập URL cẩm nang Flipbook (Heyzine hoặc link https://...):', handbookUrl);
+      if (!val) return;
+      const trimmed = val.trim();
+      if (!/^https?:\/\//i.test(trimmed)) {
+        showToast('URL phải bắt đầu bằng http:// hoặc https://', true);
+        return;
+      }
+      handbookUrl = trimmed;
+      localStorage.setItem('bioquest_handbook_url', handbookUrl);
+      applyHandbookUrl();
+      showToast('Đã cập nhật link Cẩm nang');
+    }
+
+    function syncOwnerControls() {
+      const owner = isOwner();
+      document.getElementById('apiKeyNavBtn')?.classList.toggle('hidden', !owner);
+      document.getElementById('btnEditHandbookUrl')?.classList.toggle('hidden', !owner);
+      document.getElementById('ownerUploadToolbar')?.classList.toggle('hidden', !owner);
+    }
 
     // ===== HELPERS =====
     const escapeHtml = (s) => String(s ?? '')
@@ -1194,8 +1401,27 @@
       });
     }
 
+    function isPdfFile(name = '', type = '') {
+      return type === 'application/pdf' || /\.pdf$/i.test(name);
+    }
+    function isDocxFile(name = '', type = '') {
+      return /openxmlformats-officedocument\.wordprocessingml\.document/i.test(type) || /\.docx$/i.test(name);
+    }
+    function isLegacyDocFile(name = '', type = '') {
+      return type === 'application/msword' || /\.doc$/i.test(name);
+    }
+
     async function extractPdfText(file) {
-      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+      const name = file.name || '';
+      const type = file.type || '';
+      if (isDocxFile(name, type) && window.mammoth) {
+        const res = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+        return String(res.value || '').replace(/\s+/g, ' ').trim().slice(0, 14000);
+      }
+      if (isLegacyDocFile(name, type)) {
+        return '';
+      }
+      if (!isPdfFile(name, type)) {
         return (await file.text()).slice(0, 12000);
       }
       if (!window.pdfjsLib) throw new Error('Không tải được thư viện đọc PDF (pdf.js).');
@@ -1305,6 +1531,108 @@
       if (!blob) { showToast('Không tìm thấy dữ liệu tệp gốc.', true); return; }
       const url = getAssetUrl(`${id}_${idx}`, blob);
       window.open(url, '_blank', 'noopener');
+    }
+
+    function openCurrentViewerRaw() {
+      if (!viewerAssetId) return;
+      const a = privateAssets.find((x) => x.id === viewerAssetId);
+      if (!a) return;
+      openRawAsset(viewerAssetId, a.type === 'image' ? viewerImgIdx : 'file');
+    }
+
+    function closeLibViewer() {
+      document.getElementById('libViewerModal')?.classList.remove('open');
+      document.getElementById('libViewerBody').innerHTML = '';
+      viewerAssetId = null;
+      viewerImgIdx = 0;
+    }
+
+    function renderViewerImage() {
+      const a = privateAssets.find((x) => x.id === viewerAssetId);
+      if (!a || a.type !== 'image' || !Array.isArray(a.blobs) || !a.blobs.length) {
+        document.getElementById('libViewerBody').innerHTML = '<div style="color:var(--text-soft);">Mục này chưa có ảnh nào.</div>';
+        return;
+      }
+      const total = a.blobs.length;
+      viewerImgIdx = ((viewerImgIdx % total) + total) % total;
+      const url = getAssetUrl(`${a.id}_${viewerImgIdx}`, a.blobs[viewerImgIdx]);
+      document.getElementById('libViewerTitle').textContent = `🖼️ ${a.title} (${viewerImgIdx + 1}/${total})`;
+      document.getElementById('libViewerBody').innerHTML = `
+        <div class="lib-carousel">
+          <div class="lib-carousel-stage">
+            <img src="${url}" alt="Ảnh ${viewerImgIdx + 1}" />
+          </div>
+          <div class="lib-carousel-nav">
+            <button class="btn-secondary" onclick="viewerPrevImg()" ${total <= 1 ? 'disabled' : ''}>⬅ ${appLang === 'en' ? 'Prev image' : 'Ảnh trước'}</button>
+            <span class="cat-pill" style="font-size:0.86rem;padding:0.35rem 0.85rem;">${viewerImgIdx + 1} / ${total}</span>
+            <button class="btn-primary" onclick="viewerNextImg()" ${total <= 1 ? 'disabled' : ''}>${appLang === 'en' ? 'Next image' : 'Ảnh sau'} ➡</button>
+          </div>
+          ${total > 1 ? `<div class="lib-thumb-strip">${a.blobs.map((b, bi) => `
+            <button class="lib-thumb-btn ${bi === viewerImgIdx ? 'active' : ''}" onclick="viewerSelectImg(${bi})" title="Ảnh ${bi + 1}">
+              <img src="${getAssetUrl(`${a.id}_${bi}`, b)}" alt="Thumb ${bi + 1}" />
+            </button>`).join('')}</div>` : ''}
+        </div>`;
+    }
+    function viewerPrevImg() { viewerImgIdx--; renderViewerImage(); }
+    function viewerNextImg() { viewerImgIdx++; renderViewerImage(); }
+    function viewerSelectImg(i) { viewerImgIdx = i; renderViewerImage(); }
+
+    function stepCardCarousel(id, delta) {
+      const a = privateAssets.find((x) => x.id === id);
+      if (!a || a.type !== 'image' || !Array.isArray(a.blobs) || !a.blobs.length) return;
+      const total = a.blobs.length;
+      const cur = itemCarouselIdx.get(id) || 0;
+      itemCarouselIdx.set(id, ((cur + delta) % total + total) % total);
+      renderLibrary();
+    }
+
+    async function openLibViewer(id, imgIdx = 0) {
+      const a = privateAssets.find((x) => x.id === id);
+      if (!a) return;
+      viewerAssetId = id;
+      viewerImgIdx = imgIdx;
+      const modal = document.getElementById('libViewerModal');
+      const body = document.getElementById('libViewerBody');
+      const title = document.getElementById('libViewerTitle');
+      modal.classList.add('open');
+
+      if (a.type === 'image') {
+        renderViewerImage();
+        return;
+      }
+
+      const fileName = a.fileBlob?.name || a.title || 'file';
+      const fileType = a.fileBlob?.type || '';
+      title.textContent = `📄 ${a.title}`;
+      if (!a.fileBlob) {
+        body.innerHTML = `<pre style="white-space:pre-wrap;font-size:0.88rem;line-height:1.6;">${escapeHtml(a.text || '(Không có dữ liệu tệp gốc)')}</pre>`;
+        return;
+      }
+
+      const url = getAssetUrl(`${a.id}_file`, a.fileBlob);
+      if (isPdfFile(fileName, fileType)) {
+        body.innerHTML = `<iframe class="lib-doc-frame" src="${url}" title="${escapeHtml(a.title)}"></iframe>`;
+        return;
+      }
+      if (isDocxFile(fileName, fileType) && window.mammoth) {
+        body.innerHTML = '<div style="padding:1rem;color:var(--text-muted);">Đang hiển thị tài liệu Word...</div>';
+        try {
+          const res = await mammoth.convertToHtml({ arrayBuffer: await a.fileBlob.arrayBuffer() });
+          body.innerHTML = `<div class="lib-doc-html">${res.value || '<p>(Tài liệu trống)</p>'}</div>`;
+        } catch (err) {
+          body.innerHTML = `<div style="padding:1rem;">Không hiển thị trực tiếp được file Word này (${escapeHtml(err?.message || '')}). Hãy nhấn <strong>Mở / Tải gốc</strong> ở góc trên.<pre style="white-space:pre-wrap;font-size:0.84rem;margin-top:0.75rem;">${escapeHtml(a.text || '')}</pre></div>`;
+        }
+        return;
+      }
+      if (isLegacyDocFile(fileName, fileType)) {
+        body.innerHTML = `<div style="padding:1.25rem;text-align:center;background:var(--surface-alt);border-radius:12px;border:1px solid var(--border);">
+          <div style="font-size:2rem;margin-bottom:0.5rem;">📘</div>
+          <p style="margin-bottom:0.85rem;">Định dạng Word cũ (<strong>.doc</strong>) không hỗ trợ xem trực tiếp trên trình duyệt. Nhấn nút bên dưới để mở / tải tệp gốc bằng Microsoft Word.</p>
+          <button class="btn-primary" onclick="openCurrentViewerRaw()">↗ Mở / Tải file gốc</button>
+        </div>`;
+        return;
+      }
+      body.innerHTML = `<div class="lib-doc-html"><pre style="white-space:pre-wrap;font-family:inherit;margin:0;">${escapeHtml(a.text || '(Không có nội dung văn bản)')}</pre></div>`;
     }
 
     function startEditLibraryAsset(id) {
@@ -1491,23 +1819,29 @@
 
     function renderLibrary() {
       const owner = isOwner();
-      document.getElementById('ownerUploadToolbar').classList.toggle('hidden', !owner);
+      syncOwnerControls();
       const el = document.getElementById('privateLibraryList');
       if (!privateAssets.length) {
         el.innerHTML = owner
-          ? 'Chưa có đề nào trong thư viện. Bạn có thể tải File/PDF hoặc tạo Mục Ảnh (nhiều ảnh).'
+          ? 'Chưa có đề nào trong thư viện. Bạn có thể tải File (PDF/Word/TXT) hoặc tạo Mục Ảnh (nhiều ảnh).'
           : 'Chưa có đề nào trong thư viện.';
         return;
       }
       el.innerHTML = privateAssets.map((a, i) => {
         const isEditing = owner && editingAssetId === a.id;
         const catLabel = { grade10: 'Lớp 10', grade11: 'Lớp 11', grade12: 'Lớp 12', thpt: 'THPT QG' }[a.category] || a.category;
-        const countBadge = a.type === 'image' ? ` (${(a.blobs || []).length} ảnh)` : '';
+        const imgs = a.type === 'image' ? (a.blobs || []) : [];
+        const countBadge = a.type === 'image' ? ` (${imgs.length} ảnh)` : '';
+        const icon = a.type === 'image' ? '🖼️' : (isDocxFile(a.fileBlob?.name || a.title, a.fileBlob?.type || '') || isLegacyDocFile(a.fileBlob?.name || a.title, a.fileBlob?.type || '') ? '📘' : '📄');
+        const curIdx = imgs.length ? ((itemCarouselIdx.get(a.id) || 0) % imgs.length) : 0;
         return `
         <div class="exam-row-card ${isEditing ? 'expanded' : ''}" id="libRow_${i}">
-          <div class="exam-row-header" onclick="document.getElementById('libRow_${i}').classList.toggle('expanded')">
-            <strong>${a.type === 'image' ? '🖼️' : '📄'} ${escapeHtml(a.title)}${countBadge}</strong>
-            <span class="cat-pill">${escapeHtml(catLabel)}</span>
+          <div class="exam-row-header" data-aid="${escapeHtml(a.id)}" onclick="openLibViewer(this.dataset.aid, ${curIdx})" title="Bấm để xem trực tiếp">
+            <strong>${icon} ${escapeHtml(a.title)}${countBadge}</strong>
+            <div style="display:flex;align-items:center;gap:0.4rem;">
+              <span class="cat-pill">${escapeHtml(catLabel)}</span>
+              <button class="btn-secondary" style="padding:0.25rem 0.55rem;font-size:0.75rem;" onclick="event.stopPropagation();document.getElementById('libRow_${i}').classList.toggle('expanded')">${owner ? '⚙️' : '▾'}</button>
+            </div>
           </div>
           <div class="exam-row-body">
             ${isEditing ? `
@@ -1524,104 +1858,111 @@
               </div>
             ` : ''}
             <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.55rem;">
-              ${a.type === 'file' ? `<button class="btn-secondary" data-aid="${escapeHtml(a.id)}" onclick="openRawAsset(this.dataset.aid,'file')">Mở file gốc ↗</button>` : ''}
+              <button class="btn-primary" style="padding:0.42rem 0.8rem;" data-aid="${escapeHtml(a.id)}" onclick="openLibViewer(this.dataset.aid, ${curIdx})">👁️ Xem ngay</button>
+              ${a.type === 'file' ? `<button class="btn-secondary" data-aid="${escapeHtml(a.id)}" onclick="openRawAsset(this.dataset.aid,'file')">↗ Mở / Tải gốc</button>` : ''}
               ${owner ? `
                 <button class="btn-secondary" data-aid="${escapeHtml(a.id)}" onclick="startEditLibraryAsset(this.dataset.aid)">✏️ Đổi tên / Phân loại</button>
                 ${a.type === 'image'
-                  ? `<button class="btn-primary" data-aid="${escapeHtml(a.id)}" onclick="triggerAppendImages(this.dataset.aid)">➕ Thêm nhiều ảnh</button>`
+                  ? `<button class="btn-secondary" data-aid="${escapeHtml(a.id)}" onclick="triggerAppendImages(this.dataset.aid)">➕ Thêm nhiều ảnh</button>`
                   : `<button class="btn-secondary" data-aid="${escapeHtml(a.id)}" onclick="triggerReplaceFile(this.dataset.aid)">🔄 Cập nhật file gốc</button>`}
                 <button class="btn-secondary" style="color:var(--rose);" data-aid="${escapeHtml(a.id)}" onclick="deleteLibraryAsset(this.dataset.aid)">🗑️ Xóa mục</button>
               ` : ''}
             </div>
             ${a.type === 'image'
-              ? ((a.blobs || []).length
-                  ? `<div class="lib-img-grid">${(a.blobs || []).map((b, bi) => `
-                      <div class="lib-img-card">
-                        <img src="${getAssetUrl(`${a.id}_${bi}`, b)}" alt="Ảnh #${bi + 1}" />
-                        <div style="display:flex; gap:0.35rem; justify-content:space-between;">
-                          <button class="btn-secondary" style="padding:0.3rem 0.55rem;font-size:0.76rem;flex:1;" data-aid="${escapeHtml(a.id)}" onclick="openRawAsset(this.dataset.aid,${bi})">Mở #${bi + 1} ↗</button>
-                          ${owner ? `<button class="btn-secondary" style="padding:0.3rem 0.5rem;font-size:0.76rem;color:var(--rose);" data-aid="${escapeHtml(a.id)}" onclick="removeImageFromAsset(this.dataset.aid,${bi})" title="Xóa ảnh #${bi + 1}">✕</button>` : ''}
-                        </div>
-                      </div>`).join('')}</div>`
+              ? (imgs.length
+                  ? `<div class="lib-carousel">
+                      <div class="lib-carousel-stage" style="min-height:160px;max-height:320px;">
+                        <img src="${getAssetUrl(`${a.id}_${curIdx}`, imgs[curIdx])}" alt="Ảnh #${curIdx + 1}" style="max-height:290px;cursor:pointer;" data-aid="${escapeHtml(a.id)}" onclick="openLibViewer(this.dataset.aid, ${curIdx})" />
+                      </div>
+                      <div class="lib-carousel-nav">
+                        <button class="btn-secondary" style="padding:0.32rem 0.7rem;font-size:0.8rem;" data-aid="${escapeHtml(a.id)}" onclick="stepCardCarousel(this.dataset.aid, -1)" ${imgs.length <= 1 ? 'disabled' : ''}>⬅ Ảnh trước</button>
+                        <span class="cat-pill">${curIdx + 1} / ${imgs.length}</span>
+                        <button class="btn-secondary" style="padding:0.32rem 0.7rem;font-size:0.8rem;" data-aid="${escapeHtml(a.id)}" onclick="stepCardCarousel(this.dataset.aid, 1)" ${imgs.length <= 1 ? 'disabled' : ''}>Ảnh sau ➡</button>
+                        ${owner ? `<button class="btn-secondary" style="padding:0.32rem 0.6rem;font-size:0.78rem;color:var(--rose);" data-aid="${escapeHtml(a.id)}" onclick="removeImageFromAsset(this.dataset.aid, ${curIdx})">✕ Xóa ảnh này</button>` : ''}
+                      </div>
+                    </div>`
                   : '<div style="color:var(--text-soft);font-size:0.84rem;">Mục này chưa có ảnh nào.</div>')
-              : `<pre style="white-space:pre-wrap;font-size:0.82rem;margin-top:0.5rem;">${escapeHtml((a.text || '(Không có văn bản trích xuất)').slice(0, 1500))}</pre>`}
+              : `<pre style="white-space:pre-wrap;font-size:0.82rem;margin-top:0.5rem;">${escapeHtml((a.text || '(Nhấn "Xem ngay" để mở file gốc)').slice(0, 1000))}</pre>`}
           </div>
         </div>`;
       }).join('');
     }
 
-    // ===== EXAM (28 CÂU CHUẨN THPT — ĐỘ KHÓ VD/VDC + ĐỆM AI + THƯ VIỆN + CHỐNG TRÙNG) =====
+    // ===== EXAM (28 CÂU CHUẨN THPT — LỚP 10–12 • PHẦN I NHẸ NHÀNG • PHẦN II & III DÀI, KHÓ, ĐÁNH ĐỐ) =====
     const THPT_MCQ_BANK = [
-      { q: 'Một gen dài 510 nm có tỉ lệ A/G = 2/3. Khi gen nhân đôi 3 lần liên tiếp, tổng số nucleotide loại G môi trường cung cấp là:', opts: ['6300', '5400', '7200', '4200'], ans: 0, topic: 'molecular', sourceTag: 'VDC' },
-      { q: 'Một gen có 400 A và 600 G bị đột biến thay thế 1 cặp A-T bằng 1 cặp G-X. Số liên kết hiđrô của gen sau đột biến là:', opts: ['2599', '2601', '2602', '2600'], ans: 1, topic: 'molecular', sourceTag: 'VDC' },
-      { q: 'Quần thể ban đầu có cấu trúc 0,4 AA : 0,4 Aa : 0,2 aa ngẫu phối đạt cân bằng di truyền. Trong số các cá thể mang kiểu hình trội ở thế hệ cân bằng, tỉ lệ cá thể dị hợp là:', opts: ['48%', '4/7', '2/3', '3/7'], ans: 1, topic: 'ecology', sourceTag: 'VDC' },
-      { q: 'Phép lai P: AB/ab × AB/ab có hoán vị gen xảy ra ở cả hai giới với tần số f = 20% (trội hoàn toàn). Tỉ lệ kiểu hình A-B- ở đời F₁ là:', opts: ['54%', '66%', '59%', '62,25%'], ans: 1, topic: 'morgan', sourceTag: 'VDC' },
-      { q: 'Phép lai P: AB/ab × Ab/aB có hoán vị gen xảy ra ở cả hai giới với tần số f = 20% (trội hoàn toàn). Tỉ lệ kiểu hình A-bb ở đời F₁ là:', opts: ['21%', '16%', '24%', '9%'], ans: 0, topic: 'morgan', sourceTag: 'VDC' },
-      { q: 'Bố nhóm máu A (ông nội nhóm máu O), mẹ nhóm máu B (bà ngoại nhóm máu O). Xác suất để cặp vợ chồng này sinh được 2 người con đều có nhóm máu O là:', opts: ['1/4', '1/8', '1/16', '3/16'], ans: 2, topic: 'abo', sourceTag: 'VDC' },
-      { q: 'Cặp vợ chồng đều dị hợp (IᴬIᴼ × IᴮIᴼ) sinh một người con KHÔNG mang nhóm máu O. Xác suất để người con đó có nhóm máu AB là:', opts: ['1/4', '1/3', '1/2', '2/3'], ans: 1, topic: 'abo', sourceTag: 'VDC' },
-      { q: 'Quần thể tự thụ phấn có cấu trúc ban đầu 0,4 AA : 0,6 Aa. Sau 2 thế hệ tự thụ phấn liên tiếp, tỉ lệ kiểu gen aa là:', opts: ['15%', '22,5%', '30%', '26,25%'], ans: 1, topic: 'mendel', sourceTag: 'VDC' },
-      { q: 'Ở cà chua (2n = 24), thực hiện phép lai AAaa × Aa (giảm phân bình thường, hạt phấn n sống). Tỉ lệ kiểu hình lặn (aaa) ở đời con là:', opts: ['1/6', '1/12', '1/4', '1/18'], ans: 1, topic: 'mendel', sourceTag: 'VDC' },
-      { q: 'Ở operon lac của E. coli, trong môi trường KHÔNG có lactose, dạng đột biến nào sau đây làm cho các gen cấu trúc lacZ, lacY, lacA vẫn phiên mã liên tục?', opts: ['Đột biến làm hỏng vùng khởi động P', 'Đột biến làm hỏng vùng vận hành O khiến protein ức chế không gắn được', 'Đột biến mất đoạn gen lacZ', 'Đột biến tăng ái lực của protein ức chế với vùng O'], ans: 1, topic: 'molecular', sourceTag: 'VDC' },
-      { q: 'Một phân tử mRNA trưởng thành có chiều dài 408 nm. Số axit amin trong chuỗi polypeptide hoàn chỉnh (không kể axit amin mở đầu) được tổng hợp từ mRNA đó là:', opts: ['399', '398', '400', '397'], ans: 1, topic: 'molecular', sourceTag: 'VDC' },
-      { q: 'Màu hoa di truyền theo tương tác bổ trợ 9 A-B- (đỏ) : 7 (A-bb, aaB-, aabb) (trắng). Phép lai AaBb × AaBb tạo F₁. Chọn ngẫu nhiên 1 cây hoa trắng ở F₁, xác suất thu được cây thuần chủng là:', opts: ['1/7', '3/7', '2/7', '4/7'], ans: 1, topic: 'mendel', sourceTag: 'VDC' },
-      { q: 'Bệnh mù màu đỏ - lục do gen lặn m nằm trên NST X (không có alen trên Y). Bố bình thường kết hôn với mẹ bình thường (mẹ có bố bị mù màu). Xác suất cặp vợ chồng sinh con trai bị mù màu là:', opts: ['12,5%', '25%', '50%', '0%'], ans: 1, topic: 'morgan', sourceTag: 'VDC' },
-      { q: 'Một hệ sinh thái có năng lượng tích lũy ở sinh vật sản xuất là 10⁶ kcal. Hiệu suất sinh thái bậc 1→2 là 10%, bậc 2→3 là 8%, bậc 3→4 là 10%. Năng lượng tích lũy ở bậc dinh dưỡng cấp 4 là:', opts: ['8000 kcal', '800 kcal', '80 kcal', '1000 kcal'], ans: 1, topic: 'ecology', sourceTag: 'VDC' },
-      { q: 'Đặc điểm phân biệt cơ chế cố định CO₂ của thực vật C₄ so với thực vật C₃ giúp giảm hô hấp sáng là:', opts: ['Cố định CO₂ lần 1 ở tế bào mô giậu (PEP-carboxylase), chu trình Calvin ở tế bào bao bó mạch', 'Đóng khí khổng hoàn toàn vào ban đêm', 'Chỉ sử dụng ánh sáng xanh để quang phân li nước', 'Thực hiện cả hai giai đoạn trong tế bào khí khổng'], ans: 0, topic: 'physiology', sourceTag: 'VDC' },
-      { q: 'Nguyên nhân chính khiến áp lực máu và hiệu quả trao đổi khí ở chim và thú cao hơn hẳn cá là:', opts: ['Tim chỉ có 2 ngăn nên bơm nhanh hơn', 'Máu giàu O₂ không bị pha trộn với máu giàu CO₂ và được bơm đi với áp lực cao', 'Không có hệ mao mạch cản trở dòng máu', 'Vận tốc máu ở mao mạch lớn hơn động mạch'], ans: 1, topic: 'physiology', sourceTag: 'VDC' },
-      { q: 'Nếu một bệnh di truyền do đột biến gen nằm trong DNA ti thể, người mẹ bị bệnh (100% ti thể mang alen bệnh) kết hôn với người chồng bình thường thì tỉ lệ con mang gen bệnh là:', opts: ['50% chỉ ở con trai', '50% chỉ ở con gái', '100% cả con trai và con gái', '0% nếu là con trai'], ans: 2, topic: 'molecular', sourceTag: 'VDC' },
-      { q: 'Trong một quần thể cân bằng Hardy-Weinberg, tỉ lệ người bị bạch tạng (aa) là 1/10000. Hai người bình thường trong quần thể kết hôn với nhau, xác suất sinh con đầu lòng bị bạch tạng là:', opts: ['1/10000', '1/10201', '1/400', '1/5100'], ans: 1, topic: 'ecology', sourceTag: 'VDC' }
+      // Lớp 10 — Tế bào, trao đổi chất, phân bào, vi sinh (lý thuyết & tính nhẹ)
+      { q: '[Lớp 10] Trong tế bào nhân thực, bào quan nào đóng gói, biến đổi và phân phối protein trước khi xuất bào?', opts: ['Lưới nội chất trơn', 'Bộ máy Golgi', 'Peroxisome', 'Trung thể'], ans: 1, topic: 'physiology', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 10] Ở kì giữa của nguyên phân, các nhiễm sắc thể kép xếp thành mấy hàng trên mặt phẳng xích đạo của thoi phân bào?', opts: ['1 hàng', '2 hàng', '4 hàng', 'Tùy số lượng NST'], ans: 0, topic: 'physiology', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 10] Đặc điểm của vận chuyển thụ động (khuếch tán) các chất qua màng sinh chất là:', opts: ['Cần tiêu tốn ATP và ngược chiều nồng độ', 'Không tiêu tốn ATP, theo chiều từ nơi nồng độ cao đến nơi nồng độ thấp', 'Chỉ xảy ra với các phân tử protein lớn', 'Chỉ diễn ra ở tế bào thực vật'], ans: 1, topic: 'physiology', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 10] Nếu một tế bào sinh dưỡng có bộ NST 2n = 8 nguyên phân liên tiếp 2 lần thì tạo ra tất cả bao nhiêu tế bào con?', opts: ['2', '4', '8', '16'], ans: 1, topic: 'physiology', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 10] Vì sao nhiệt độ quá cao thường làm enzim mất hoạt tính sinh học?', opts: ['Làm enzim tan nhanh trong nước', 'Phá vỡ cấu trúc không gian ba chiều (gây biến tính) của protein enzim', 'Tăng lượng cơ chất lên gấp đôi', 'Làm chuyển đổi cơ chất thành sản phẩm khác'], ans: 1, topic: 'physiology', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 10] Hình thức dinh dưỡng của vi khuẩn lam (Cyanobacteria) khi tự tổng hợp chất hữu cơ nhờ ánh sáng và CO₂ là:', opts: ['Hóa tự dưỡng', 'Quang tự dưỡng', 'Quang dị dưỡng', 'Hóa dị dưỡng'], ans: 1, topic: 'ecology', sourceTag: 'Lớp 10' },
+      // Lớp 11 — Sinh lí thực vật & động vật (lý thuyết & tính nhẹ)
+      { q: '[Lớp 11] Đai Caspary nằm ở lớp nội bì rễ có chức năng chính là:', opts: ['Tăng cường quang hợp ở rễ', 'Chặn dòng gian bào, buộc nước và ion khoáng đi qua màng tế bào nội bì', 'Hấp thụ trực tiếp khí O₂', 'Dự trữ tinh bột lâu dài'], ans: 1, topic: 'physiology', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 11] Điểm khác biệt cơ bản của thực vật C₄ so với thực vật C₃ trong pha tối quang hợp là:', opts: ['Không sử dụng ATP và NADPH', 'Có hai lần cố định CO₂ diễn ra ở hai loại tế bào khác nhau (mô giậu và bao bó mạch)', 'Chỉ quang hợp vào ban đêm', 'Không thải khí O₂ ở pha sáng'], ans: 1, topic: 'physiology', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 11] Trong hệ tuần hoàn kín của động vật có vú, vận tốc máu chảy chậm nhất ở đâu để thuận lợi cho trao đổi chất?', opts: ['Động mạch chủ', 'Tĩnh mạch chủ', 'Mao mạch', 'Tâm nhĩ phải'], ans: 2, topic: 'physiology', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 11] Một người có nhịp tim trung bình 75 lần/phút thì thời gian một chu kì tim là bao nhiêu giây?', opts: ['0,6 giây', '0,8 giây', '1,0 giây', '1,2 giây'], ans: 1, topic: 'physiology', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 11] Hormone nào ở thực vật chủ yếu kích thích kéo dài thân và giúp phá vỡ trạng thái ngủ của hạt?', opts: ['Axit abxixic (ABA)', 'Gibberellin (GA)', 'Ethylene', 'Chất ức chế phenol'], ans: 1, topic: 'physiology', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 11] Ở động vật, bộ phận thực hiện chức năng lọc máu và điều hòa áp suất thẩm thấu của cơ thể là:', opts: ['Gan', 'Phổi', 'Thận', 'Lách'], ans: 2, topic: 'physiology', sourceTag: 'Lớp 11' },
+      // Lớp 12 — Di truyền, tiến hóa, sinh thái (lý thuyết & tính nhẹ)
+      { q: '[Lớp 12] Trong quá trình nhân đôi DNA, enzim nối các đoạn Okazaki ở mạch tổng hợp gián đoạn là:', opts: ['Helicase', 'DNA ligase', 'RNA polymerase', 'Primase'], ans: 1, topic: 'molecular', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12] Khi không có lactose trong môi trường, protein ức chế của operon lac bám vào vị trí nào để ngăn phiên mã?', opts: ['Vùng khởi động (P)', 'Vùng vận hành (O)', 'Gen cấu trúc lacZ', 'Gen điều hòa lacI'], ans: 1, topic: 'molecular', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12] Phép lai nào sau đây giúp xác định nhanh kiểu gen của cơ thể mang tính trạng trội?', opts: ['Lai thuận nghịch', 'Lai phân tích (lai với cơ thể đồng hợp lặn)', 'Tự thụ phấn bắt buộc', 'Lai khác dòng'], ans: 1, topic: 'mendel', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12] Một quần thể cân bằng Hardy-Weinberg có tần số alen A là 0,6 và a là 0,4. Tỉ lệ kiểu gen dị hợp Aa bằng:', opts: ['0,16', '0,36', '0,48', '0,24'], ans: 2, topic: 'ecology', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12] Cặp vợ chồng có kiểu gen nhóm máu IᴬIᴼ × IᴮIᴼ có thể sinh con mang nhóm máu nào?', opts: ['Chỉ A hoặc B', 'Chỉ AB hoặc O', 'Cả 4 nhóm máu A, B, AB, O', 'Chỉ A, B hoặc AB'], ans: 2, topic: 'abo', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12] Trong hệ sinh thái, nhân tố tiến hóa nào dưới đây có khả năng tạo ra alen mới trong quần thể?', opts: ['Chọn lọc tự nhiên', 'Đột biến', 'Giao phối ngẫu nhiên', 'Di - nhập gen không đổi'], ans: 1, topic: 'ecology', sourceTag: 'Lớp 12' }
     ];
 
     const THPT_TF_BANK = [
       {
-        lead: 'Một vi khuẩn E. coli chỉ chứa ¹⁵N ở DNA được chuyển sang nuôi trong môi trường chỉ có ¹⁴N và nhân đôi liên tiếp 3 lần:',
+        lead: '[Lớp 10 — Khó & đánh đố] Nuôi cấy một quần thể tế bào động vật (2n = 40) trong môi trường có đủ chất dinh dưỡng. Một nhóm gồm 5 tế bào nguyên phân liên tiếp 4 lần; tuy nhiên ở lần nguyên phân thứ 3, có đúng 1 tế bào bị ức chế hình thành thoi phân bào (các NST không phân li về 2 cực nhưng màng nhân vẫn tái tạo tạo tế bào 4n), các tế bào còn lại phân bào bình thường. Xét tính đúng/sai của các nhận định sau:',
         items: [
-          'a) Sau 3 lần nhân đôi, số phân tử DNA con chỉ chứa ¹⁴N là 6.',
-          'b) Sau 3 lần nhân đôi, tổng số mạch polynucleotide chứa ¹⁵N còn lại là 4.',
-          'c) Số phân tử DNA lai (chứa một mạch ¹⁴N và một mạch ¹⁵N) luôn không đổi bằng 2.',
-          'd) Nếu tiếp tục nhân đôi đến lần thứ 4, tỉ lệ phân tử DNA lai trong tổng số DNA con giảm còn 1/8.'
+          'a) Nếu không có đột biến thì 5 tế bào sau 4 lần nguyên phân sẽ tạo thành 80 tế bào con.',
+          'b) Thực tế sau lần nguyên phân thứ 3, tổng số tế bào thu được là 39 tế bào (gồm 38 tế bào 2n và 1 tế bào 4n).',
+          'c) Sau lần nguyên phân thứ 4, giả sử tế bào 4n vẫn nguyên phân bình thường thêm 1 lần nữa thì tổng số tế bào con là 78 (gồm 76 tế bào 2n và 2 tế bào 4n).',
+          'd) Tổng số nhiễm sắc thể trong tất cả các tế bào con sau 4 lần nguyên phân bị thay đổi khác với trường hợp không xảy ra đột biến.'
         ],
-        keys: [true, false, true, true], topic: 'molecular', sourceTag: 'VDC'
+        keys: [true, true, true, false], topic: 'physiology', sourceTag: 'Lớp 10 • Khó'
       },
       {
-        lead: 'Phân tích cơ chế điều hòa và đột biến ở operon lac của vi khuẩn E. coli:',
+        lead: '[Lớp 11 — Khó & đánh đố] Hai cây thực vật cùng loài (cây X thuộc nhóm C₃, cây Y thuộc nhóm C₄) được đặt trong hai buồng kín có cường độ ánh sáng mạnh, nhiệt độ 38°C và nồng độ CO₂ ban đầu bằng nhau (giả sử lượng nước cung cấp đầy đủ, bỏ qua tác động của vi sinh vật đất). Sau 2 giờ đo tốc độ quang hợp ròng, lượng O₂ tiêu thụ do hô hấp sáng và điểm bù CO₂:',
         items: [
-          'a) Khi có lactose, allolactose liên kết với protein ức chế làm biến đổi cấu hình không gian và bất hoạt nó.',
-          'b) Nếu vùng khởi động P của operon lac bị đột biến mất khả năng gắn RNA polymerase, chỉ cần thêm lactose thì gen Z, Y, A vẫn phiên mã bình thường.',
-          'c) Gen điều hòa lacI nằm ngoài operon lac và phiên mã độc lập với sự có mặt của lactose.',
-          'd) Đột biến thay thế nucleotide làm thay đổi sản phẩm lacZ không nhất thiết làm thay đổi mức phiên mã của lacY và lacA.'
+          'a) Khi nồng độ CO₂ giảm xuống thấp, khí khổng đóng một phần khiến cây C₃ (X) bị giảm năng suất mạnh hơn cây C₄ (Y) do xảy ra hô hấp sáng.',
+          'b) Điểm bù CO₂ của cây Y (C₄) cao hơn nhiều so với điểm bù CO₂ của cây X (C₃).',
+          'c) Trong hô hấp sáng ở cây X, chuỗi phản ứng cần sự tham gia phối hợp của lục lạp, peroxisome và ti thể nhưng không tạo ra ATP.',
+          'd) Enzim PEP-carboxylase ở cây Y có ái lực với CO₂ cao hơn enzim RuBisCO và không có hoạt tính oxygenase nên giúp cây Y cố định CO₂ hiệu quả ngay cả ở nồng độ thấp.'
         ],
-        keys: [true, false, true, true], topic: 'molecular', sourceTag: 'VDC'
+        keys: [true, false, true, true], topic: 'physiology', sourceTag: 'Lớp 11 • Khó'
       },
       {
-        lead: 'Ở ruồi giấm (hoán vị chỉ xảy ra ở giới cái, giới đực liên kết hoàn toàn), xét phép lai ♀ AB/ab (f = 20%) × ♂ Ab/aB (trội hoàn toàn):',
+        lead: '[Lớp 12 — Khó & đánh đố] Ở vi khuẩn E. coli, xét operon lac và các chủng đột biến (ký hiệu: lacI⁻ mất chức năng chất ức chế; Oᶜ vùng vận hành không bám được chất ức chế; P⁻ mất chức năng promoter; lacZ⁻ hỏng enzim β-galactosidase). Khi nuôi từng chủng trong môi trường chỉ có nguồn cacbon là glucose hoặc lactose:',
         items: [
-          'a) Đời F₁ hoàn toàn không xuất hiện kiểu hình đồng hợp lặn (aabb).',
-          'b) Tỉ lệ kiểu hình mang hai tính trạng trội (A-B-) ở đời F₁ là 54%.',
-          'c) Số loại kiểu gen tối đa thu được ở đời F₁ là 7.',
-          'd) Tỉ lệ kiểu hình A-bb bằng tỉ lệ kiểu hình aaB- và đều bằng 25%.'
+          'a) Chủng Oᶜ vẫn tổng hợp được enzym β-galactosidase ngay cả khi môi trường hoàn toàn không có lactose.',
+          'b) Chủng đột biến kép lacI⁻ P⁻ vẫn tổng hợp mạnh mRNA của cụm gen Z, Y, A khi bổ sung lactose nồng độ cao.',
+          'c) Khi trong môi trường có cả glucose nồng độ cao và lactose, operon lac thường chỉ phiên mã ở mức rất thấp do phức hợp CAP-cAMP khó hình thành.',
+          'd) Đột biến vô nghĩa ở đầu gen lacZ luôn làm gen lacY và lacA mất hoàn toàn khả năng tạo ra mRNA.'
         ],
-        keys: [true, false, true, true], topic: 'morgan', sourceTag: 'VDC'
+        keys: [true, false, true, false], topic: 'molecular', sourceTag: 'Lớp 12 • Khó'
       },
       {
-        lead: 'Xét di truyền hệ nhóm máu ABO ở người (Iᴬ, Iᴮ đồng trội > Iᴼ) trong một quần thể cân bằng có p(Iᴬ) = 0,3; q(Iᴮ) = 0,2; r(Iᴼ) = 0,5:',
+        lead: '[Lớp 12 — Khó & đánh đố] Ở ruồi giấm (hoán vị chỉ xảy ra ở ruồi cái, ruồi đực liên kết hoàn toàn), xét phép lai P: ♀ AB/ab (tần số hoán vị f = 20%) × ♂ Ab/aB (hai cặp gen trội hoàn toàn, không có đột biến). Đồng thời xét một quần thể cân bằng nhóm máu ABO ở người có tần số p(Iᴬ) = 0,3; q(Iᴮ) = 0,2; r(Iᴼ) = 0,5:',
         items: [
-          'a) Cặp vợ chồng IᴬIᴼ × IᴮIᴼ có thể sinh con đủ 4 nhóm máu với xác suất bằng nhau (25%).',
-          'b) Tỉ lệ người có nhóm máu O trong quần thể cân bằng này là 50%.',
-          'c) Tỉ lệ người có nhóm máu AB trong quần thể cân bằng này là 12%.',
-          'd) Tỉ lệ người có nhóm máu A (IᴬIᴬ + IᴬIᴼ) trong quần thể này là 39%.'
+          'a) Trong phép lai ruồi giấm trên, tỉ lệ kiểu hình đồng hợp lặn (aabb) ở F₁ đúng bằng 0%.',
+          'b) Tỉ lệ kiểu hình mang hai tính trạng trội (A-B-) ở đời F₁ của phép lai ruồi giấm trên là 54%.',
+          'c) Trong phép lai ruồi giấm trên, số loại kiểu gen tối đa thu được ở F₁ là 7.',
+          'd) Trong quần thể nhóm máu ABO đã nêu, chọn ngẫu nhiên 1 người mang nhóm máu A, xác suất để người đó có kiểu gen dị hợp IᴬIᴼ là 10/13.'
         ],
-        keys: [true, false, true, true], topic: 'abo', sourceTag: 'VDC'
+        keys: [true, false, true, true], topic: 'morgan', sourceTag: 'Lớp 12 • Khó'
       }
     ];
 
     const THPT_SHORT_BANK = [
-      { q: 'Một gen dài 408 nm có A chiếm 20% tổng số nucleotide. Sau khi gen xảy ra đột biến mất 2 cặp A-T và 1 cặp G-X, tổng số liên kết hiđrô của gen đột biến là bao nhiêu?', ans: 3113, topic: 'molecular', sourceTag: 'VDC' },
-      { q: 'Ở phép lai AB/ab × AB/ab, hoán vị gen xảy ra ở cả hai giới với tần số f = 30%. Tỉ lệ (%) kiểu hình A-B- ở đời F₁ là bao nhiêu? (nhập số thập phân dùng dấu chấm hoặc phẩy)', ans: 62.25, topic: 'morgan', sourceTag: 'VDC' },
-      { q: 'Một quần thể tự thụ phấn có cấu trúc ban đầu 0,2 AA : 0,8 Aa. Sau 3 thế hệ tự thụ phấn liên tiếp, tỉ lệ (%) kiểu gen aa là bao nhiêu?', ans: 35, topic: 'mendel', sourceTag: 'VDC' },
-      { q: 'Một quần thể cân bằng Hardy-Weinberg có 36% cá thể mang kiểu hình lặn aa. Trong số các cá thể mang kiểu hình trội (A-), tỉ lệ (%) cá thể dị hợp Aa là bao nhiêu?', ans: 75, topic: 'ecology', sourceTag: 'VDC' },
-      { q: 'Thực vật tích lũy 2×10⁶ kcal năng lượng. Hiệu suất sinh thái bậc 1→2 là 10%, bậc 2→3 là 5%, bậc 3→4 là 8%. Năng lượng tích lũy ở sinh vật tiêu thụ bậc 3 (bậc dinh dưỡng cấp 4) là bao nhiêu kcal?', ans: 800, topic: 'ecology', sourceTag: 'VDC' },
-      { q: 'Bố có kiểu gen IᴬIᴼ, mẹ có kiểu gen IᴮIᴼ. Xác suất (%) để cặp vợ chồng này sinh 2 người con KHÁC nhóm máu nhau là bao nhiêu?', ans: 75, topic: 'abo', sourceTag: 'VDC' }
+      { q: '[Lớp 10 • Khó] Một quần thể vi khuẩn ban đầu có 100 tế bào ở pha lũy thừa với thời gian thế hệ g = 20 phút. Tuy nhiên sau 1 giờ, 25% số tế bào hiện có bị chết do sốc nhiệt, số còn lại tiếp tục phân chia bình thường thêm 40 phút nữa. Tổng số tế bào sống cuối cùng là bao nhiêu?', ans: 2400, topic: 'physiology', sourceTag: 'Lớp 10 • Khó' },
+      { q: '[Lớp 11 • Khó] Ở một người trưởng thành khỏe mạnh, thời gian của một chu kì tim là 0,8 giây (tâm nhĩ co 0,1s; tâm thất co 0,3s; dãn chung 0,4s). Biết mỗi lần tâm thất co bơm 70 mL máu vào động mạch chủ. Thể tích máu (lít) do tâm thất trái bơm vào động mạch chủ trong đúng 2 phút là bao nhiêu? (nhập số thập phân)', ans: 10.5, topic: 'physiology', sourceTag: 'Lớp 11 • Khó' },
+      { q: '[Lớp 12 • Khó] Một gen dài 408 nm có A chiếm 20% tổng số nucleotide. Gen bị đột biến mất 2 cặp A-T và 1 cặp G-X tạo thành alen m. Khi alen m nhân đôi 2 lần liên tiếp, tổng số liên kết hiđrô bị phá vỡ trong quá trình đó là bao nhiêu? (Lưu ý: số LK H bị phá vỡ = Hₘ × (2ⁿ − 1))', ans: 9339, topic: 'molecular', sourceTag: 'Lớp 12 • Khó' },
+      { q: '[Lớp 12 • Khó] Ở phép lai AB/ab × AB/ab, hoán vị gen xảy ra ở cả hai giới với tần số f = 30% (trội hoàn toàn). Chọn ngẫu nhiên 1 cá thể có kiểu hình A-B- ở đời F₁, xác suất để thu được cá thể thuần chủng AB/AB chiếm bao nhiêu phần trăm? (làm tròn 1 chữ số thập phân)', ans: 19.7, topic: 'morgan', sourceTag: 'Lớp 12 • Khó' },
+      { q: '[Lớp 12 • Khó] Một quần thể tự thụ phấn có cấu trúc P: 0,2 AA : 0,6 Aa : 0,2 aa. Giả sử các cá thể đồng hợp lặn aa bị chết hoàn toàn trước tuổi sinh sản. Sau 1 thế hệ tự thụ phấn (tính trên tổng số cá thể sống sót trưởng thành ở F₁), tỉ lệ phần trăm (%) cá thể mang kiểu gen dị hợp Aa là bao nhiêu? (làm tròn 1 chữ số thập phân)', ans: 46.2, topic: 'mendel', sourceTag: 'Lớp 12 • Khó' },
+      { q: '[Lớp 12 • Khó] Trong một quần thể người cân bằng Hardy-Weinberg về hệ nhóm máu ABO với p(Iᴬ) = 0,2; q(Iᴮ) = 0,3; r(Iᴼ) = 0,5. Một người nhóm máu A kết hôn với một người nhóm máu B (đều lấy ngẫu nhiên từ quần thể). Xác suất (%) để đứa con đầu lòng của họ có nhóm máu O là bao nhiêu? (làm tròn 1 chữ số thập phân)', ans: 16, topic: 'abo', sourceTag: 'Lớp 12 • Khó' }
     ];
 
     // ===== AI BUFFER ENGINE (Ưu tiên nạp đệm AI + lấy từ Thư viện khi có + chống trùng lặp) =====
@@ -1644,14 +1985,18 @@
 
       try {
         const recentAvoid = [...seenQuestionKeys].slice(-25).join(' | ');
-        const libContext = libraryCorpusText ? `\nTư liệu đề từ Thư Viện (ưu tiên tham khảo & nâng độ khó):\n${libraryCorpusText.slice(0, 3500)}` : '';
-        const prompt = `Bạn là giáo viên ra đề Sinh học THPT Quốc gia. Hãy tạo bộ câu hỏi MỚI ĐỘ KHÓ VẬN DỤNG & VẬN DỤNG CAO (tính toán nhiều bước, phả hệ, hoán vị gen, Hardy-Weinberg, operon lac đột biến, DNA/dịch mã, sinh thái).
+        const libContext = libraryCorpusText ? `\nTư liệu đề từ Thư Viện (tham khảo khi có):\n${libraryCorpusText.slice(0, 3500)}` : '';
+        const prompt = `Bạn là giáo viên ra đề Sinh học THPT Quốc gia. Kiến thức phải TRẢI DÀI ĐỀU cả LỚP 10 (tế bào, enzim, phân bào, vi sinh), LỚP 11 (sinh lí thực vật & động vật), và LỚP 12 (phân tử, di truyền học, tiến hóa, sinh thái).
+PHÂN HÓA ĐỘ KHÓ RẤT QUAN TRỌNG:
+- "mcqs" (6 câu): ưu tiên LÝ THUYẾT NHẸ NHÀNG, nếu có tính toán cũng nhẹ 1 bước thôi; tỉ lệ dễ ít (khoảng 1 câu dễ, 4 câu trung bình/hiểu, 1 câu vận dụng nhẹ).
+- "tfs" (2 câu Đúng/Sai): BẮT BUỘC DÀI, KHÓ, CÓ TÍNH ĐÁNH ĐỐ (cả lý thuyết bẫy lẫn tính toán nhiều bước).
+- "shorts" (3 câu Điền số ngắn): BẮT BUỘC KHÓ, DÀI, ĐÁNH ĐỐ (tính toán nhiều bước hoặc bẫy điều kiện sinh học/xác suất có điều kiện).
 KHÔNG được trùng lặp hoặc gần giống với các câu sau: ${recentAvoid || '(chưa có)'}${libContext}
 Trả về JSON đúng cấu trúc:
 {
-  "mcqs": [6 câu {"q":"...","opts":["...","...","...","..."],"ans":0,"topic":"molecular|mendel|morgan|abo|physiology|ecology"}],
-  "tfs": [2 câu {"lead":"...","items":["a) ...","b) ...","c) ...","d) ..."],"keys":[true,false,true,true],"topic":"..."}],
-  "shorts": [3 câu {"q":"...","ans":12.5,"topic":"..."}]
+  "mcqs": [{"q":"[Lớp 10/11/12] ...","opts":["...","...","...","..."],"ans":0,"topic":"molecular|mendel|morgan|abo|physiology|ecology"}],
+  "tfs": [{"lead":"[Lớp 10/11/12] ...","items":["a) ...","b) ...","c) ...","d) ..."],"keys":[true,false,true,true],"topic":"..."}],
+  "shorts": [{"q":"[Lớp 10/11/12] ...","ans":12.5,"topic":"..."}]
 }
 Đảm bảo mọi đáp án số liệu chính xác tuyệt đối.`;
         const data = parseRobustJson(await callGeminiAPI([{ text: prompt }], false, 3000, true));
@@ -1711,9 +2056,10 @@ Trả về JSON đúng cấu trúc:
       try {
         const recentAvoid = [...seenQuestionKeys].slice(-20).join(' | ');
         const libContext = libraryCorpusText ? `\nTham khảo tư liệu thư viện:\n${libraryCorpusText.slice(0, 2200)}` : '';
-        const prompt = `Tạo 4 câu trắc nghiệm Sinh học THPT độ khó Khá - Vận dụng cao cho game Path of Medicine.
+        const prompt = `Tạo 4 câu trắc nghiệm Sinh học THPT cho game Path of Medicine, kiến thức trải dài từ LỚP 10 (tế bào, enzim, phân bào, vi sinh), LỚP 11 (sinh lí thực vật & động vật), đến LỚP 12 (di truyền, tiến hóa, sinh thái).
+Phân hóa độ khó: ít câu dễ (1 câu dễ/nhận biết, 2 câu trung bình/thông hiểu, 1 câu khó/vận dụng cao đánh đố).
 KHÔNG trùng lặp với: ${recentAvoid || '(chưa có)'}${libContext}
-Trả về JSON mảng: [{"q":"...","opts":["...","...","...","..."],"ans":0,"exp":"Giải thích ngắn","topic":"abo|mendel|morgan|molecular|physiology|ecology"}]`;
+Trả về JSON mảng: [{"q":"[Lớp 10/11/12] ...","opts":["...","...","...","..."],"ans":0,"exp":"Giải thích ngắn","topic":"abo|mendel|morgan|molecular|physiology|ecology"}]`;
         const arr = parseRobustJson(await callGeminiAPI([{ text: prompt }], false, 1500, true));
         let added = 0;
         if (Array.isArray(arr)) {
@@ -1870,23 +2216,23 @@ Trả về JSON mảng: [{"q":"...","opts":["...","...","...","..."],"ans":0,"ex
     function renderExam() {
       if (!activeExam) activeExam = buildExamData();
       const { mcqs, tfs, shorts } = activeExam;
-      let html = '<h3 class="text-emerald" style="margin-bottom:0.6rem;">PHẦN I. Trắc nghiệm VD/VDC (18 câu • 4,5 điểm)</h3>' + mcqs.map((q, i) => `
-        <div class="glass question-item"><strong>Câu ${i + 1}.</strong>${renderSourceTag(q.sourceTag)} ${escapeHtml(q.q)}
+      let html = `<h3 class="text-emerald" style="margin-bottom:0.6rem;">${appLang === 'en' ? 'PART I. Multiple Choice — Grades 10–12, light theory & calc (18 Qs • 4.5 pts)' : 'PHẦN I. Trắc nghiệm — Lớp 10–12, lý thuyết & tính nhẹ (18 câu • 4,5 điểm)'}</h3>` + mcqs.map((q, i) => `
+        <div class="glass question-item"><strong>${appLang === 'en' ? 'Q' : 'Câu'} ${i + 1}.</strong>${renderSourceTag(q.sourceTag)} ${escapeHtml(q.q)}
           ${q.img ? `<img src="${escapeHtml(q.img)}" class="q-media-img" alt="Hình đề"/>` : ''}
           <div class="mcq-opts">${q.opts.map((o, oi) => `<label><input type="radio" name="mcq_${i}" value="${oi}" /> ${String.fromCharCode(65 + oi)}. ${escapeHtml(o)}</label>`).join('')}</div>
-          <div class="exam-solution-box" id="sol_mcq_${i}">Đáp án đúng: ${String.fromCharCode(65 + q.ans)}. ${escapeHtml(q.opts[q.ans])}</div>
+          <div class="exam-solution-box" id="sol_mcq_${i}">${appLang === 'en' ? 'Answer' : 'Đáp án đúng'}: ${String.fromCharCode(65 + q.ans)}. ${escapeHtml(q.opts[q.ans])}</div>
         </div>`).join('');
-      html += '<h3 class="text-emerald" style="margin:1.1rem 0 0.6rem;">PHẦN II. Đúng / Sai VD/VDC (4 câu • 4,0 điểm)</h3>' + tfs.map((g, gi) => `
-        <div class="glass question-item"><strong>Câu ${gi + 1}.</strong>${renderSourceTag(g.sourceTag)} ${escapeHtml(g.lead)}
-          ${g.items.map((it, ii) => `<div class="tf-row"><span>${escapeHtml(it)}</span><span><label><input type="radio" name="tf_${gi}_${ii}" value="true"/> Đúng</label> <label><input type="radio" name="tf_${gi}_${ii}" value="false"/> Sai</label></span></div>`).join('')}
-          <div class="exam-solution-box" id="sol_tf_${gi}">Khóa: ${g.keys.map((k, idx) => `${String.fromCharCode(97 + idx)}=${k ? 'Đúng' : 'Sai'}`).join(', ')}</div>
+      html += `<h3 class="text-emerald" style="margin:1.1rem 0 0.6rem;">${appLang === 'en' ? 'PART II. True / False — Long, hard & tricky (4 Qs • 4.0 pts)' : 'PHẦN II. Đúng / Sai — Dài, khó & đánh đố (4 câu • 4,0 điểm)'}</h3>` + tfs.map((g, gi) => `
+        <div class="glass question-item"><strong>${appLang === 'en' ? 'Q' : 'Câu'} ${gi + 1}.</strong>${renderSourceTag(g.sourceTag)} ${escapeHtml(g.lead)}
+          ${g.items.map((it, ii) => `<div class="tf-row"><span>${escapeHtml(it)}</span><span><label><input type="radio" name="tf_${gi}_${ii}" value="true"/> ${appLang === 'en' ? 'True' : 'Đúng'}</label> <label><input type="radio" name="tf_${gi}_${ii}" value="false"/> ${appLang === 'en' ? 'False' : 'Sai'}</label></span></div>`).join('')}
+          <div class="exam-solution-box" id="sol_tf_${gi}">${appLang === 'en' ? 'Key' : 'Khóa'}: ${g.keys.map((k, idx) => `${String.fromCharCode(97 + idx)}=${k ? (appLang === 'en' ? 'True' : 'Đúng') : (appLang === 'en' ? 'False' : 'Sai')}`).join(', ')}</div>
         </div>`).join('');
-      html += '<h3 class="text-emerald" style="margin:1.1rem 0 0.6rem;">PHẦN III. Điền số ngắn VD/VDC (6 câu • 1,5 điểm)</h3>' + shorts.map((q, si) => `
-        <div class="glass question-item"><strong>Câu ${si + 1}.</strong>${renderSourceTag(q.sourceTag)} ${escapeHtml(q.q)}<br>
-          <input class="short-input" style="margin-top:0.45rem;" id="short_${si}" inputmode="decimal" placeholder="Nhập số..." />
-          <div class="exam-solution-box" id="sol_short_${si}">Đáp án: ${q.ans}</div>
+      html += `<h3 class="text-emerald" style="margin:1.1rem 0 0.6rem;">${appLang === 'en' ? 'PART III. Short Answer — Hard & tricky (6 Qs • 1.5 pts)' : 'PHẦN III. Điền số ngắn — Khó & đánh đố (6 câu • 1,5 điểm)'}</h3>` + shorts.map((q, si) => `
+        <div class="glass question-item"><strong>${appLang === 'en' ? 'Q' : 'Câu'} ${si + 1}.</strong>${renderSourceTag(q.sourceTag)} ${escapeHtml(q.q)}<br>
+          <input class="short-input" style="margin-top:0.45rem;" id="short_${si}" inputmode="decimal" placeholder="${appLang === 'en' ? 'Enter number...' : 'Nhập số...'}" />
+          <div class="exam-solution-box" id="sol_short_${si}">${appLang === 'en' ? 'Answer' : 'Đáp án'}: ${q.ans}</div>
         </div>`).join('');
-      html += '<button class="submit-exam-btn" id="btnSubmitThpt" onclick="submitThptExam()">NỘP BÀI (28 CÂU)</button>';
+      html += `<button class="submit-exam-btn" id="btnSubmitThpt" onclick="submitThptExam()">${appLang === 'en' ? 'SUBMIT EXAM (28 Qs)' : 'NỘP BÀI (28 CÂU)'}</button>`;
       document.getElementById('examContainer').innerHTML = html;
       updateBufferBadges();
     }
@@ -2050,14 +2396,17 @@ Trả về JSON mảng: [{"q":"...","opts":["...","...","...","..."],"ans":0,"ex
       showToast(`Đã chấm Đề Tự Tạo: ${okCount}/${lastMatrixQuestions.length}`);
     }
 
-    // ===== GAME (PATH OF MEDICINE) =====
+    // ===== GAME (PATH OF MEDICINE — Lớp 10–12, trộn độ khó ít dễ nhiều vừa/khó) =====
     const FALLBACK_GAME = [
-      { q: 'Nhóm máu AB ở người được quy định bởi kiểu gen nào?', opts: ['IᴬIᴮ', 'IᴬIᴼ', 'IᴼIᴼ', 'IᴬIᴬ'], ans: 0, exp: 'Đồng trội giữa Iᴬ và Iᴮ.', topic: 'abo', img: '' },
-      { q: 'Đai Caspary ở rễ có vai trò gì?', opts: ['Kiểm soát dòng nước qua tế bào chất', 'Quang hợp', 'Dự trữ tinh bột', 'Thoát hơi nước'], ans: 0, exp: 'Đai Caspary chặn dòng gian bào, buộc nước và khoáng đi qua màng tế bào.', topic: 'physiology', img: '' },
-      { q: 'Enzim nào chịu trách nhiệm nối các đoạn Okazaki khi nhân đôi DNA?', opts: ['Helicase', 'DNA ligase', 'RNA polymerase', 'Topoisomerase'], ans: 1, exp: 'DNA ligase hình thành liên kết phosphodiester nối các đoạn Okazaki.', topic: 'molecular', img: '' },
-      { q: 'Phép lai nào dùng để kiểm tra kiểu gen cá thể mang tính trạng trội?', opts: ['Lai thuận nghịch', 'Lai phân tích', 'Tự thụ phấn', 'Lai khác loài'], ans: 1, exp: 'Lai phân tích là lai cá thể trội cần xác định kiểu gen với cá thể đồng hợp lặn.', topic: 'mendel', img: '' },
-      { q: 'Ở người, tần số hoán vị gen tối đa giữa hai gen liên kết là:', opts: ['25%', '50%', '75%', '100%'], ans: 1, exp: 'Tần số hoán vị gen f luôn ≤ 50% do chỉ trao đổi chéo giữa 2 trong 4 crômatit.', topic: 'morgan', img: '' },
-      { q: 'Bậc dinh dưỡng cấp 1 trong hệ sinh thái trên cạn thuộc về:', opts: ['Sinh vật ăn thịt', 'Sinh vật sản xuất', 'Sinh vật ăn cỏ', 'Sinh vật phân giải'], ans: 1, exp: 'Thực vật và vi khuẩn quang hợp tự tổng hợp chất hữu cơ.', topic: 'ecology', img: '' }
+      { q: '[Lớp 10 • Vừa] Bào quan nào tổng hợp ATP chính nhờ hô hấp tế bào hiếu khí ở sinh vật nhân thực?', opts: ['Ribosome', 'Ti thể', 'Bộ máy Golgi', 'Peroxisome'], ans: 1, exp: 'Ti thể có màng trong gấp nếp tạo mào chứa chuỗi truyền electron và ATP synthase.', topic: 'physiology', img: '', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 10 • Khó] Một tế bào sinh dục sơ khai 2n = 8 nguyên phân 2 lần rồi tất cả các tế bào con bước vào giảm phân bình thường tạo tinh trùng. Tổng số tinh trùng hình thành là:', opts: ['4', '8', '16', '32'], ans: 2, exp: '2² = 4 tinh bào bậc 1; mỗi tinh bào giảm phân tạo 4 tinh trùng → 4 × 4 = 16.', topic: 'physiology', img: '', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 11 • Dễ] Đai Caspary ở nội bì rễ có vai trò gì?', opts: ['Kiểm soát dòng nước và khoáng qua tế bào chất', 'Quang hợp', 'Dự trữ tinh bột', 'Thoát hơi nước'], ans: 0, exp: 'Đai Caspary chặn dòng gian bào, buộc nước và khoáng đi qua màng tế bào.', topic: 'physiology', img: '', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 11 • Khó] Vì sao trong điều kiện khô nóng, thực vật C₄ ít bị giảm năng suất quang hợp hơn thực vật C₃?', opts: ['Chỉ quang hợp ban đêm', 'PEP-carboxylase có ái lực cao với CO₂ và không có hoạt tính oxygenase, hạn chế hô hấp sáng', 'Không cần ATP ở pha tối', 'Khí khổng mở hoàn toàn suốt ngày'], ans: 1, exp: 'C₄ tách không gian cố định CO₂ lần 1 ở mô giậu và chu trình Calvin ở bao bó mạch.', topic: 'physiology', img: '', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 12 • Dễ] Nhóm máu AB ở người được quy định bởi kiểu gen nào?', opts: ['IᴬIᴮ', 'IᴬIᴼ', 'IᴼIᴼ', 'IᴬIᴬ'], ans: 0, exp: 'Đồng trội giữa Iᴬ và Iᴮ tạo cả hai kháng nguyên A và B.', topic: 'abo', img: '', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12 • Vừa] Enzim nào chịu trách nhiệm nối các đoạn Okazaki khi nhân đôi DNA?', opts: ['Helicase', 'DNA ligase', 'RNA polymerase', 'Topoisomerase'], ans: 1, exp: 'DNA ligase hình thành liên kết phosphodiester nối các đoạn Okazaki.', topic: 'molecular', img: '', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12 • Khó] Cặp vợ chồng có kiểu gen IᴬIᴼ × IᴮIᴼ sinh một người con KHÔNG mang nhóm máu O. Xác suất để người con đó có nhóm máu AB là:', opts: ['1/4', '1/3', '1/2', '2/3'], ans: 1, exp: 'Loại nhóm O (1/4), còn lại A (1/4), B (1/4), AB (1/4) → P(AB | không O) = 1/3.', topic: 'abo', img: '', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12 • Khó] Ở ruồi giấm, hoán vị gen chỉ xảy ra ở giới cái. Phép lai ♀ AB/ab (f = 20%) × ♂ AB/ab cho tỉ lệ kiểu hình đồng hợp lặn aabb ở F₁ là:', opts: ['16%', '20%', '25%', '10%'], ans: 1, exp: '♀ cho ab = 40%, ♂ liên kết hoàn toàn cho ab = 50% → aabb = 0,4 × 0,5 = 20%.', topic: 'morgan', img: '', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12 • Vừa] Bậc dinh dưỡng cấp 1 trong hệ sinh thái trên cạn thuộc về:', opts: ['Sinh vật ăn thịt', 'Sinh vật sản xuất', 'Sinh vật ăn cỏ', 'Sinh vật phân giải'], ans: 1, exp: 'Thực vật và vi khuẩn quang hợp tự tổng hợp chất hữu cơ.', topic: 'ecology', img: '', sourceTag: 'Lớp 12' }
     ];
 
     function setGender(g) {
@@ -2409,83 +2758,89 @@ Trả về JSON mảng: [{"q":"...","opts":["...","...","...","..."],"ans":0,"ex
       gameAnimRunning = true;
       tAnim += 0.035;
 
-      // 1. Sky gradient bands
-      pxRect(0, 0, 520, 42, '#78c6f7');
-      pxRect(0, 42, 520, 42, '#9ad9fb');
-      pxRect(0, 84, 520, 42, '#bfe8fc');
+      // 1. Sky gradient bands matching screenshot
+      pxRect(0, 0, 520, 44, '#7bc8f9');
+      pxRect(0, 44, 520, 40, '#9bdbfa');
+      pxRect(0, 84, 520, 38, '#c2e9fd');
 
-      // Peeking pale yellow sun on top-right
-      pxRect(438, 42, 24, 18, '#fef08a');
-      // Small white pixel cloud under center of banner
-      pxRect(246, 44, 34, 8, '#ffffff');
-      pxRect(250, 40, 26, 4, '#ffffff');
+      // Peeking pale yellow sun on far top-right behind 50:50 button
+      pxRect(472, 34, 48, 38, '#fef08a');
+      pxRect(478, 30, 42, 6, '#fef9c3');
+      // Crisp white pixel cloud right under Score / Streak gap
+      pxRect(348, 42, 36, 10, '#ffffff');
+      pxRect(354, 38, 24, 6, '#ffffff');
 
-      // 2. Three layered snow-capped mountains
-      drawPixelMountain(92, 68, 124, 62, 18);
-      drawPixelMountain(254, 62, 124, 82, 20);
-      drawPixelMountain(408, 70, 124, 68, 16);
+      // 2. Three layered snow-capped mountains matching exact peak positions
+      drawPixelMountain(86, 56, 122, 66, 20);
+      drawPixelMountain(252, 42, 122, 86, 24);
+      drawPixelMountain(432, 56, 126, 76, 19);
 
-      // 3. Distant green shoreline strip + grey rocks
-      pxRect(0, 122, 520, 6, '#15803d');
+      // 3. Distant green shoreline strip + grey rock slabs
+      pxRect(0, 120, 520, 6, '#15803d');
       for (let gx = 0; gx < 520; gx += 16) {
-        pxRect(gx + 2, 122, 10, 4, '#4ade80');
+        pxRect(gx + 2, 120, 10, 4, '#4ade80');
       }
-      // Left & right grey shoreline slabs
-      pxRect(22, 120, 38, 18, '#475569');
-      pxRect(22, 120, 38, 4, '#64748b');
-      pxRect(432, 122, 34, 16, '#475569');
-      pxRect(432, 122, 34, 4, '#64748b');
+      // Left, center-left, and right grey shoreline slabs
+      pxRect(26, 118, 38, 16, '#475569');
+      pxRect(26, 118, 38, 4, '#64748b');
+      pxRect(118, 118, 26, 14, '#475569');
+      pxRect(436, 118, 38, 16, '#475569');
+      pxRect(436, 118, 38, 4, '#64748b');
 
       // 4. Layered ocean water bands
-      pxRect(0, 128, 520, 38, '#28b2ea');
-      pxRect(0, 166, 520, 56, '#1590d1');
+      pxRect(0, 126, 520, 40, '#27b0e8');
+      pxRect(0, 166, 520, 56, '#1490d0');
       pxRect(0, 222, 520, 74, '#0d73b2');
       pxRect(0, 296, 520, 84, '#095e96');
 
       // Gently drifting horizontal water ripples
-      const drift = Math.sin(tAnim * 0.9) * 8;
+      const drift = Math.sin(tAnim * 0.9) * 7;
       for (let i = 0; i < WATER_DASHES.length; i++) {
         const [wx, wy, ww] = WATER_DASHES[i];
         const dir = i % 2 === 0 ? 1 : -1;
         pxRect(((wx + drift * dir) % 520 + 520) % 520, wy, ww, 3, '#bae6fd');
       }
 
-      // 5. Back wooden support pilings dipping into water
-      const bobLily = Math.sin(tAnim * 1.4) * 1.5;
-      pxRect(92, 158, 10, 62, '#451a03');
-      pxRect(94, 158, 4, 62, '#5c2808');
+      // 5. Back wooden pilings & right lily pads peeking behind bridge
+      const bobLily = Math.sin(tAnim * 1.4) * 1.4;
+      pxRect(96, 152, 10, 62, '#451a03');
+      pxRect(98, 152, 4, 62, '#5c2808');
+      // Subtle dark timber post rising behind left shoulder of doctor (exact screenshot detail)
+      pxRect(228, 156, 10, 42, '#5c2808');
+      pxRect(230, 156, 4, 42, '#78350f');
 
-      // Lily pad tucked behind lower-right pier
-      drawLilyPad(396, 250, 26, 5.2, bobLily);
+      // Two lily pads peeking out on far-right behind pier & bottom-right edge
+      drawLilyPad(378, 228, 26, 5.2, bobLily);
+      drawLilyPad(414, 268, 26, 5.8, -bobLily * 0.7);
 
-      // 6. Diagonal 3D wooden pier bridge (upper-left -> lower-right)
-      const steps = 13;
+      // 6. Diagonal 3D wooden pier bridge (14 planks upper-left -> lower-right)
+      const steps = 14;
       for (let i = 0; i < steps; i++) {
-        const px = 112 + i * 21;
-        const py = 134 + i * 11.2;
+        const px = 104 + i * 21.5;
+        const py = 122 + i * 10.6;
         if (i === 5) {
-          // Middle support piling
-          pxRect(px + 2, py + 24, 10, 62, '#451a03');
-          pxRect(px + 4, py + 24, 4, 62, '#5c2808');
+          // Middle support piling plunging straight into the middle lily pad
+          pxRect(px + 10, py + 24, 10, 64, '#451a03');
+          pxRect(px + 12, py + 24, 4, 64, '#5c2808');
         }
         if (i === 11) {
           // Lower-right support piling
-          pxRect(px + 18, py + 28, 10, 60, '#451a03');
-          pxRect(px + 20, py + 28, 4, 60, '#5c2808');
+          pxRect(px + 18, py + 26, 10, 60, '#451a03');
+          pxRect(px + 20, py + 26, 4, 60, '#5c2808');
         }
         drawPierPlank(px, py, 36, 20, 12, i % 2 === 0);
       }
 
-      // 7. Foreground lily pads matching exact screenshot placement
-      drawLilyPad(96, 254, 28, 5.5, bobLily);
-      drawLilyPad(134, 282, 27, 5.5, -bobLily);
-      drawLilyPad(228, 256, 28, 6.0, bobLily * 0.8);
+      // 7. Foreground lily pads matching exact overlapping left pair & center pad
+      drawLilyPad(98, 232, 28, 5.5, bobLily);
+      drawLilyPad(134, 260, 27, 5.4, -bobLily);
+      drawLilyPad(224, 240, 28, 6.0, bobLily * 0.8);
 
-      // 8. Chibi doctor standing squarely on plank #7 & black pixel cat sitting on plank #10
+      // 8. Chibi doctor standing on pier & black pixel cat sitting to the right
       const idleBob = Math.round(Math.sin(tAnim * 2.2) * 2);
       const wag = Math.sin(tAnim * 3.8) > 0 ? -2 : 0;
-      drawChibiDoctor(272, 214, playerGender, idleBob);
-      drawPixelCat(344, 256, idleBob, wag);
+      drawChibiDoctor(272, 202, playerGender, idleBob);
+      drawPixelCat(346, 238, idleBob, wag);
 
       requestAnimationFrame(drawGameScene);
     }
@@ -2643,18 +2998,21 @@ Trả về JSON mảng: [{"q":"...","opts":["...","...","...","..."],"ans":0,"ex
       renderChatUI();
     }
 
-    // ===== API KEY MODAL =====
+    // ===== API KEY MODAL (CHỈ CHỦ SỞ HỮU) =====
     const openApiKeyModal = () => {
+      if (!requireOwner()) return;
       document.getElementById('apiKeyInput').value = GEMINI_API_KEY;
       document.getElementById('apiKeyModal').classList.add('open');
       setTimeout(() => document.getElementById('apiKeyInput').focus(), 50);
     };
     const closeApiKeyModal = () => document.getElementById('apiKeyModal').classList.remove('open');
     function requestSaveApiKey() {
+      if (!requireOwner()) return;
       const val = document.getElementById('apiKeyInput').value.trim();
       closeApiKeyModal();
       const msg = val ? 'Lưu Gemini API Key này cho thiết bị hiện tại?' : 'Xóa Gemini API Key khỏi thiết bị hiện tại?';
       askInAppSave(msg, () => {
+        if (!requireOwner()) return;
         GEMINI_API_KEY = val;
         if (val) {
           localStorage.setItem('bioquest_gemini_key', val);
@@ -2666,7 +3024,13 @@ Trả về JSON mảng: [{"q":"...","opts":["...","...","...","..."],"ans":0,"ex
         showToast(val ? 'Đã lưu API Key & tự động nạp đệm AI' : 'Đã xóa API Key');
       }, val ? 'Lưu ngay' : 'Xóa key');
     }
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeApiKeyModal(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeApiKeyModal(); closeLibViewer(); }
+      if (viewerAssetId && document.getElementById('libViewerModal')?.classList.contains('open')) {
+        if (e.key === 'ArrowLeft') viewerPrevImg();
+        if (e.key === 'ArrowRight') viewerNextImg();
+      }
+    });
 
     // ===== AUTH & NAV =====
     const firebaseConfig = {
@@ -2695,10 +3059,11 @@ Trả về JSON mảng: [{"q":"...","opts":["...","...","...","..."],"ans":0,"ex
     if (auth) {
       auth.onAuthStateChanged(async (u) => {
         currentUser = u;
-        document.getElementById('authBtnLabel').textContent = u ? 'Đăng xuất' : 'Đăng nhập Google';
-        document.getElementById('userProfileName').textContent = u ? (u.displayName || u.email) : 'Khách (Chế độ cục bộ)';
-        document.getElementById('userProfileSub').textContent = u ? u.email : 'Đăng nhập để cá nhân hóa & đồng bộ';
-        document.getElementById('bentoUser').textContent = u ? (u.displayName?.split(' ')[0] || u.email) : 'Khách';
+        document.getElementById('authBtnLabel').textContent = u ? tr('auth_out') : tr('auth_in');
+        document.getElementById('userProfileName').textContent = u ? (u.displayName || u.email) : tr('guest');
+        document.getElementById('userProfileSub').textContent = u ? u.email : tr('guest_sub');
+        document.getElementById('bentoUser').textContent = u ? (u.displayName?.split(' ')[0] || u.email) : tr('guest_short');
+        syncOwnerControls();
         loadUserData();
         renderLibrary();
         if (u) await syncFromCloud();
@@ -2745,7 +3110,7 @@ Trả về JSON mảng: [{"q":"...","opts":["...","...","...","..."],"ans":0,"ex
     function applyTheme(isDark) {
       document.body.classList.toggle('dark-mode', isDark);
       document.getElementById('themeIcon').textContent = isDark ? '☀️' : '🌙';
-      document.getElementById('themeLabel').textContent = isDark ? 'Chế độ Sáng' : 'Chế độ Tối';
+      document.getElementById('themeLabel').textContent = isDark ? tr('theme_light') : tr('theme_dark');
     }
     const toggleDarkMode = () => {
       const d = !document.body.classList.contains('dark-mode');
@@ -2763,6 +3128,9 @@ Trả về JSON mảng: [{"q":"...","opts":["...","...","...","..."],"ans":0,"ex
 
     window.addEventListener('DOMContentLoaded', async () => {
       applyTheme(localStorage.getItem('bioquest_theme') === 'dark');
+      applyLanguage(appLang);
+      applyHandbookUrl();
+      syncOwnerControls();
       loadUserData();
       await loadAssets();
       activeExam = buildExamData();
