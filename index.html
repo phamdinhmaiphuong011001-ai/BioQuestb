@@ -98,18 +98,19 @@
     .bento-stats { padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.65rem; }
     .stat-pill { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.6rem 0.85rem; border-radius: 10px; background: var(--surface-alt); }
 
-    /* GAME */
+    /* GAME — Exact match to Path of Medicine pixel-art card */
     .game-char-bar { max-width: 580px; margin: 0 auto 0.7rem; padding: 0.55rem 0.85rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
-    .rpg-card { max-width: 580px; margin: 0 auto; border-radius: 16px; overflow: hidden; border: 2px solid #2dd4bf; background: #071626; }
-    .rpg-stage { position: relative; width: 100%; aspect-ratio: 520 / 380; overflow: hidden; }
-    #pixelStageCanvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
-    .rpg-hud-banner { position: absolute; top: 0.55rem; left: 0.55rem; right: 0.55rem; z-index: 6; display: flex; justify-content: space-between; align-items: center; gap: 0.45rem; flex-wrap: wrap; padding: 0.42rem 0.7rem; border-radius: 12px; background: rgba(6,56,52,0.92); border: 1.5px solid rgba(52,211,153,0.8); color: #ecfdf5; pointer-events: none; }
-    .rpg-hud-pills { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
-    .rpg-hud-pill { padding: 0.18rem 0.48rem; border-radius: 8px; font-size: 0.76rem; font-weight: 800; background: rgba(4,29,36,0.88); border: 1px solid rgba(45,212,191,0.5); font-family: ui-monospace, monospace; }
-    .rpg-side-tools { position: absolute; right: 0.55rem; bottom: 0.55rem; z-index: 6; display: flex; flex-direction: column; gap: 0.45rem; }
-    .rpg-side-btn { width: 66px; padding: 0.42rem 0.3rem; border-radius: 10px; border: 1.5px solid #38bdf8; background: rgba(14,74,110,0.92); color: #f0f9ff; font-weight: 800; font-size: 0.72rem; cursor: pointer; }
-    .rpg-side-btn:disabled { opacity: 0.36; cursor: not-allowed; }
-    .rpg-dialog { background: linear-gradient(180deg, #0b1e36 0%, #061222 100%); border-top: 2px solid #2dd4bf; padding: 0.95rem 1rem 1.1rem; color: #f8fafc; }
+    .rpg-card { max-width: 580px; margin: 0 auto; border-radius: 18px; overflow: hidden; border: 3px solid #2dd4bf; background: #071626; box-shadow: 0 12px 32px rgba(7, 22, 38, 0.35); }
+    .rpg-stage { position: relative; width: 100%; aspect-ratio: 520 / 380; overflow: hidden; background: #8ed6fb; }
+    #pixelStageCanvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+    .rpg-hud-banner { position: absolute; top: 0.5rem; left: 0.5rem; right: 0.5rem; z-index: 6; display: flex; justify-content: space-between; align-items: center; gap: 0.45rem; flex-wrap: wrap; padding: 0.48rem 0.78rem; border-radius: 12px; background: rgba(6, 56, 52, 0.92); border: 2px solid #2dd4bf; color: #ecfdf5; pointer-events: none; box-shadow: 0 3px 10px rgba(0,0,0,0.28); }
+    .rpg-hud-pills { display: flex; align-items: center; gap: 0.38rem; flex-wrap: wrap; }
+    .rpg-hud-pill { padding: 0.2rem 0.52rem; border-radius: 8px; font-size: 0.78rem; font-weight: 800; color: #fef08a; background: rgba(4, 29, 36, 0.9); border: 1.5px solid rgba(250, 204, 21, 0.55); font-family: ui-monospace, monospace; }
+    .rpg-side-tools { position: absolute; right: 0.5rem; top: 4.15rem; z-index: 6; display: flex; flex-direction: column; gap: 0.4rem; }
+    .rpg-side-btn { width: 62px; padding: 0.38rem 0.25rem; border-radius: 10px; border: 1.5px solid #38bdf8; background: linear-gradient(180deg, #164e7a 0%, #0d3659 100%); color: #f0f9ff; font-weight: 800; font-size: 0.72rem; line-height: 1.2; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.35); }
+    .rpg-side-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .rpg-dialog { background: #071326; border-top: 2px solid #2dd4bf; padding: 1.05rem 1.2rem 1.25rem; color: #f8fafc; }
+    #gameActionBtn { border-radius: 999px; padding: 0.7rem 1.85rem; font-size: 0.95rem; font-weight: 800; background: linear-gradient(180deg, #10b981 0%, #059669 100%); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); }
     .q-media-img { max-width: 100%; max-height: 190px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border-accent); background: #fff; margin: 0.55rem 0; display: block; }
     .rpg-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; margin-top: 0.65rem; }
     .rpg-opt { display: flex; align-items: center; gap: 0.55rem; text-align: left; padding: 0.65rem 0.78rem; border-radius: 10px; cursor: pointer; background: rgba(13,33,60,0.95); border: 2px solid #2563eb; color: #f8fafc; font-weight: 700; }
@@ -117,6 +118,14 @@
     .rpg-opt.wrong { border-color: #fb7185 !important; background: rgba(127,29,29,0.55) !important; }
     .rpg-opt.eliminated { opacity: 0.25; pointer-events: none; text-decoration: line-through; }
     .rpg-exp { margin-top: 0.75rem; padding: 0.7rem 0.85rem; border-radius: 9px; background: rgba(16,185,129,0.16); border-left: 3px solid #34d399; color: #d1fae5; font-size: 0.85rem; display: none; }
+    .buffer-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--text-muted); padding: 0.5rem 0.8rem; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border); margin-top: 0.65rem; }
+    .lib-edit-box { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; padding: 0.65rem; border-radius: 10px; background: var(--surface); border: 1px dashed var(--emerald); margin-bottom: 0.65rem; }
+    .lib-img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.65rem; margin-top: 0.55rem; }
+    .lib-img-card { position: relative; padding: 0.45rem; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.4rem; }
+    .lib-img-card img { width: 100%; height: 150px; object-fit: contain; border-radius: 6px; background: var(--surface-alt); }
+    .source-tag { display: inline-block; font-size: 0.72rem; padding: 1px 7px; border-radius: 999px; font-weight: 700; margin-left: 0.35rem; background: rgba(2,132,199,0.14); color: var(--cyan); }
+    .source-tag.ai { background: rgba(16,185,129,0.15); color: var(--accent-text); }
+    .source-tag.lib { background: rgba(217,119,6,0.16); color: var(--amber); }
 
     /* LAB */
     .filter-pills, .exam-subtabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
@@ -209,7 +218,8 @@
     }
     @media (max-width: 480px) {
       .rpg-hud-banner { font-size: 0.72rem; }
-      .rpg-side-btn { width: 58px; font-size: 0.68rem; padding: 0.35rem 0.2rem; }
+      .rpg-side-tools { top: 4.95rem; }
+      .rpg-side-btn { width: 56px; font-size: 0.67rem; padding: 0.34rem 0.2rem; }
     }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -298,7 +308,10 @@
               <button class="exam-subbtn active" id="btnCharGirl" onclick="setGender('female')">👧 Nữ Bác Sĩ</button>
               <button class="exam-subbtn" id="btnCharBoy" onclick="setGender('male')">👦 Nam Bác Sĩ</button>
             </div>
-            <span id="gameCorpusBadge" style="font-size:0.76rem; color:var(--accent-text); font-weight:700;">📚 Tư liệu: 0</span>
+            <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+              <span id="gameCorpusBadge" style="font-size:0.76rem; color:var(--accent-text); font-weight:700;">🧠 Đệm AI: 0 • 📚 Tư liệu: 0</span>
+              <button class="btn-secondary" id="btnRefillGameBuffer" style="padding:0.28rem 0.6rem;font-size:0.74rem;" onclick="ensureGameBuffer(true)">⚡ Nạp đệm</button>
+            </div>
           </div>
 
           <div class="rpg-card">
@@ -399,15 +412,24 @@
           </div>
 
           <div id="subViewThpt">
-            <div class="glass" style="padding:1rem 1.25rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; margin-bottom:1.1rem;">
-              <div>
-                <strong style="font-size:1.1rem; color:var(--amber);" id="examCodeTag">MÃ ĐỀ: 0430</strong>
-                <div style="font-size:0.86rem; color:var(--text-muted);">18 Trắc nghiệm + 4 Đúng/Sai (16 ý) + 6 Điền số ngắn • Thang điểm 10 chuẩn THPT</div>
+            <div class="glass" style="padding:1rem 1.25rem; margin-bottom:1.1rem;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
+                <div>
+                  <strong style="font-size:1.1rem; color:var(--amber);" id="examCodeTag">MÃ ĐỀ: 0430</strong>
+                  <div style="font-size:0.86rem; color:var(--text-muted);">18 Trắc nghiệm + 4 Đúng/Sai (16 ý) + 6 Điền số ngắn • Độ khó Vận dụng / Vận dụng cao</div>
+                </div>
+                <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+                  <span class="cat-pill" id="thptTimerDisplay" style="font-size:0.95rem; padding:0.4rem 0.85rem;">50:00</span>
+                  <button class="btn-primary" id="btnStartThptTimer" onclick="toggleThptTimer()">▶️ Bắt đầu làm bài</button>
+                  <button class="btn-secondary" onclick="generateNewExam()">🔄 Đổi đề mới</button>
+                </div>
               </div>
-              <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
-                <span class="cat-pill" id="thptTimerDisplay" style="font-size:0.95rem; padding:0.4rem 0.85rem;">50:00</span>
-                <button class="btn-primary" id="btnStartThptTimer" onclick="toggleThptTimer()">▶️ Bắt đầu làm bài</button>
-                <button class="btn-secondary" onclick="generateNewExam()">🔄 Đổi đề mới</button>
+              <div class="buffer-bar">
+                <span id="examBufferStatus">🧠 Đệm AI: 0 câu • 📚 Thư viện: 0 • 🛡️ Đã chống trùng: 0 câu</span>
+                <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                  <button class="btn-secondary" id="btnRefillExamBuffer" style="padding:0.28rem 0.65rem;font-size:0.76rem;" onclick="ensureExamBuffer(true)">⚡ Nạp đệm AI ngay</button>
+                  <button class="btn-secondary" style="padding:0.28rem 0.65rem;font-size:0.76rem;" onclick="resetSeenHistory()">🧹 Xóa lịch sử chống trùng</button>
+                </div>
               </div>
             </div>
             <div id="examScoreSummary" class="exam-score-box hidden"></div>
@@ -457,11 +479,13 @@
                   <option value="thpt">Đề thi THPT Quốc gia</option>
                 </select>
                 <button class="btn-primary" onclick="document.getElementById('libFileInput').click()">📄 Tải File/PDF</button>
-                <button class="btn-secondary" onclick="document.getElementById('libImageInput').click()">🖼️ Tải Ảnh</button>
+                <button class="btn-secondary" onclick="document.getElementById('libImageInput').click()">🖼️ Tạo Mục Ảnh (Nhiều Ảnh)</button>
               </div>
             </div>
             <input type="file" id="libFileInput" accept="application/pdf,.txt,.md" style="display:none;" onchange="handleLibFileUpload(event)" />
             <input type="file" id="libImageInput" accept="image/*" multiple style="display:none;" onchange="handleLibImageUpload(event)" />
+            <input type="file" id="libAppendImageInput" accept="image/*" multiple style="display:none;" onchange="handleAppendImagesInput(event)" />
+            <input type="file" id="libReplaceFileInput" accept="application/pdf,.txt,.md" style="display:none;" onchange="handleReplaceFileInput(event)" />
             <div class="private-lib-box" id="privateLibraryList"></div>
           </div>
         </section>
@@ -535,6 +559,13 @@
 
     // Library
     let privateAssets = [], libraryCorpusText = '', libraryImageUrls = [];
+    let editingAssetId = null, targetAppendAssetId = null, targetReplaceAssetId = null;
+
+    // Anti-duplicate & AI Buffers
+    let seenQuestionKeys = new Set();
+    let gameAiBuffer = [];
+    let examAiBuffer = { mcqs: [], tfs: [], shorts: [] };
+    let gameBufferBusy = false, examBufferBusy = false;
 
     // Exam
     let thptTimerSec = DEFAULT_THPT_SECONDS, thptInt = null, thptRunning = false, thptSubmitted = false;
@@ -726,11 +757,24 @@
           remain5050 = 2; remainAdrenaline = 2; playerGender = 'female';
         }
       } catch (_) {}
+      try {
+        const seenArr = JSON.parse(localStorage.getItem(`bioquest_seen_${k}`) || '[]');
+        seenQuestionKeys = new Set(Array.isArray(seenArr) ? seenArr : []);
+      } catch (_) { seenQuestionKeys = new Set(); }
+      try {
+        const gb = JSON.parse(localStorage.getItem(`bioquest_gamebuf_${k}`) || '[]');
+        gameAiBuffer = Array.isArray(gb) ? gb : [];
+      } catch (_) { gameAiBuffer = []; }
+      try {
+        const eb = JSON.parse(localStorage.getItem(`bioquest_exambuf_${k}`) || 'null');
+        examAiBuffer = eb && Array.isArray(eb.mcqs) ? eb : { mcqs: [], tfs: [], shorts: [] };
+      } catch (_) { examAiBuffer = { mcqs: [], tfs: [], shorts: [] }; }
       syncGenderButtons();
       loadChatSessions();
       updateMistakeBadge();
       renderMistakes();
       updateHud();
+      updateBufferBadges();
     }
 
     async function syncFromCloud() {
@@ -773,6 +817,13 @@
         localStorage.setItem(`bioquest_mem_${k}`, JSON.stringify(activityMemory));
         localStorage.setItem(`bioquest_synthesis_${k}`, customTheorySynthesis);
         localStorage.setItem(`bioquest_game_${k}`, JSON.stringify({ gameLevel, gameScore, gameStreak, gameHearts, remain5050, remainAdrenaline, playerGender }));
+        localStorage.setItem(`bioquest_seen_${k}`, JSON.stringify([...seenQuestionKeys].slice(-1200)));
+        localStorage.setItem(`bioquest_gamebuf_${k}`, JSON.stringify(gameAiBuffer.slice(0, 30)));
+        localStorage.setItem(`bioquest_exambuf_${k}`, JSON.stringify({
+          mcqs: (examAiBuffer.mcqs || []).slice(0, 40),
+          tfs: (examAiBuffer.tfs || []).slice(0, 12),
+          shorts: (examAiBuffer.shorts || []).slice(0, 16)
+        }));
       } catch (_) {
         showToast('Bộ nhớ trình duyệt đã đầy, hãy xóa bớt dữ liệu cũ.', true);
       }
@@ -1165,6 +1216,52 @@
       return u;
     }
 
+    function requireOwner() {
+      if (!isOwner()) {
+        showToast(`Chỉ chủ sở hữu (${OWNER_EMAIL}) mới có quyền chỉnh sửa thư viện.`, true);
+        return false;
+      }
+      return true;
+    }
+
+    function normalizeQuestionKey(text) {
+      return String(text || '')
+        .toLowerCase()
+        .replace(/^câu\s*\d+\s*[:.)\-]?\s*/i, '')
+        .replace(/[^\p{L}\p{N}]+/gu, ' ')
+        .trim()
+        .slice(0, 180);
+    }
+    function isQuestionSeen(text) {
+      const k = normalizeQuestionKey(text);
+      return !k || seenQuestionKeys.has(k);
+    }
+    function markQuestionSeen(text) {
+      const k = normalizeQuestionKey(text);
+      if (k) seenQuestionKeys.add(k);
+    }
+    function resetSeenHistory() {
+      askInAppSave('Xóa lịch sử chống trùng lặp để có thể gặp lại các câu cũ?', () => {
+        seenQuestionKeys = new Set();
+        saveUserData(false);
+        updateBufferBadges();
+        showToast('Đã xóa lịch sử chống trùng lặp');
+      }, 'Xóa lịch sử');
+    }
+
+    function updateBufferBadges() {
+      const gBadge = document.getElementById('gameCorpusBadge');
+      if (gBadge) {
+        gBadge.textContent = `🧠 Đệm AI: ${gameAiBuffer.length}${gameBufferBusy ? '…' : ''} • 📚 Tư liệu: ${privateAssets.length}`;
+      }
+      const eStatus = document.getElementById('examBufferStatus');
+      if (eStatus) {
+        const libQs = parseLibraryQuestions(libraryCorpusText).length;
+        const aiCount = (examAiBuffer.mcqs?.length || 0) + (examAiBuffer.tfs?.length || 0) + (examAiBuffer.shorts?.length || 0);
+        eStatus.textContent = `🧠 Đệm AI: ${aiCount}${examBufferBusy ? ' (đang nạp...)' : ''} (TN:${examAiBuffer.mcqs?.length || 0} • Đ/S:${examAiBuffer.tfs?.length || 0} • Ngắn:${examAiBuffer.shorts?.length || 0}) • 📚 Thư viện: ${privateAssets.length} mục (${libQs} câu tách được) • 🛡️ Đã lọc trùng: ${seenQuestionKeys.size}`;
+      }
+    }
+
     function rebuildCorpus() {
       libraryCorpusText = privateAssets
         .filter((a) => a.type === 'file' && a.text)
@@ -1177,7 +1274,28 @@
           a.blobs.forEach((b, i) => libraryImageUrls.push({ title: a.title, url: getAssetUrl(`${a.id}_${i}`, b) }));
         }
       });
-      document.getElementById('gameCorpusBadge').textContent = `📚 Tư liệu: ${privateAssets.length}`;
+      updateBufferBadges();
+    }
+
+    function parseLibraryQuestions(corpus) {
+      const text = String(corpus || '');
+      if (!text.trim()) return [];
+      const out = [];
+      const seenLocal = new Set();
+      const blocks = text.split(/(?=Câu\s+\d+\s*[:.)])/i);
+      for (const blk of blocks) {
+        const m = blk.match(/^Câu\s+\d+\s*[:.)]\s*([\s\S]+?)\s*A[.)]\s*([^\n]+?)\s*B[.)]\s*([^\n]+?)\s*C[.)]\s*([^\n]+?)\s*D[.)]\s*([^\n]+)/i);
+        if (!m) continue;
+        const q = m[1].replace(/\s+/g, ' ').trim();
+        const opts = [m[2], m[3], m[4], m[5]].map((x) => x.replace(/\s+/g, ' ').trim());
+        const keyMatch = blk.match(/(?:Đáp\s*án|Khóa|Key)\s*[:\-]?\s*([ABCD])/i);
+        const ans = keyMatch ? 'ABCD'.indexOf(keyMatch[1].toUpperCase()) : 0;
+        const nk = normalizeQuestionKey(q);
+        if (q.length < 12 || opts.some((o) => !o) || seenLocal.has(nk)) continue;
+        seenLocal.add(nk);
+        out.push({ q, opts, ans, topic: inferTopic(q), sourceTag: 'Thư viện', exp: 'Câu hỏi trích xuất từ đề bạn đã tải lên Thư Viện.' });
+      }
+      return out;
     }
 
     function openRawAsset(id, idx) {
@@ -1189,15 +1307,128 @@
       window.open(url, '_blank', 'noopener');
     }
 
+    function startEditLibraryAsset(id) {
+      if (!requireOwner()) return;
+      editingAssetId = id;
+      renderLibrary();
+    }
+    function cancelLibraryAssetEdit() {
+      editingAssetId = null;
+      renderLibrary();
+    }
+    async function saveLibraryAssetEdit(id) {
+      if (!requireOwner()) return;
+      const a = privateAssets.find((x) => x.id === id);
+      if (!a) return;
+      const titleInput = document.getElementById(`editTitle_${id}`);
+      const catInput = document.getElementById(`editCat_${id}`);
+      const newTitle = (titleInput?.value || '').trim();
+      if (!newTitle) { showToast('Tên đề không được để trống.', true); return; }
+      a.title = newTitle;
+      if (catInput?.value) a.category = catInput.value;
+      a.updatedAt = Date.now();
+      try {
+        await idbPut(a);
+        editingAssetId = null;
+        rebuildCorpus();
+        renderLibrary();
+        showToast('Đã cập nhật thông tin đề');
+      } catch (err) {
+        showToast(`Lỗi cập nhật: ${err?.message || err}`, true);
+      }
+    }
+
+    function triggerAppendImages(id) {
+      if (!requireOwner()) return;
+      targetAppendAssetId = id;
+      document.getElementById('libAppendImageInput').click();
+    }
+    async function handleAppendImagesInput(e) {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      const id = targetAppendAssetId;
+      targetAppendAssetId = null;
+      if (!files.length || !id || !requireOwner()) return;
+      const a = privateAssets.find((x) => x.id === id);
+      if (!a || a.type !== 'image') return;
+      try {
+        if (!Array.isArray(a.blobs)) a.blobs = [];
+        a.blobs.push(...files);
+        a.updatedAt = Date.now();
+        await idbPut(a);
+        rebuildCorpus();
+        renderLibrary();
+        showToast(`Đã thêm ${files.length} ảnh vào "${a.title}"`);
+      } catch (err) {
+        showToast(`Lỗi thêm ảnh: ${err?.message || err}`, true);
+      }
+    }
+
+    async function removeImageFromAsset(id, imgIdx) {
+      if (!requireOwner()) return;
+      const a = privateAssets.find((x) => x.id === id);
+      if (!a || a.type !== 'image' || !Array.isArray(a.blobs)) return;
+      askInAppSave(`Xóa ảnh #${imgIdx + 1} khỏi mục "${a.title}"?`, async () => {
+        if (!requireOwner()) return;
+        try {
+          // Revoke cached URLs for this asset because indices shift
+          for (const [k, u] of [...blobUrlCache.entries()]) {
+            if (k.startsWith(id + '_')) { URL.revokeObjectURL(u); blobUrlCache.delete(k); }
+          }
+          a.blobs.splice(imgIdx, 1);
+          a.updatedAt = Date.now();
+          await idbPut(a);
+          rebuildCorpus();
+          renderLibrary();
+          showToast('Đã xóa ảnh khỏi mục');
+        } catch (err) {
+          showToast(`Lỗi xóa ảnh: ${err?.message || err}`, true);
+        }
+      }, 'Xóa ảnh');
+    }
+
+    function triggerReplaceFile(id) {
+      if (!requireOwner()) return;
+      targetReplaceAssetId = id;
+      document.getElementById('libReplaceFileInput').click();
+    }
+    async function handleReplaceFileInput(e) {
+      const f = e.target.files?.[0];
+      e.target.value = '';
+      const id = targetReplaceAssetId;
+      targetReplaceAssetId = null;
+      if (!f || !id || !requireOwner()) return;
+      const a = privateAssets.find((x) => x.id === id);
+      if (!a || a.type !== 'file') return;
+      try {
+        let text = '';
+        try { text = await extractPdfText(f); } catch (err) { showToast(`Không trích được chữ (${err.message}), vẫn cập nhật file gốc.`, true); }
+        for (const [k, u] of [...blobUrlCache.entries()]) {
+          if (k.startsWith(id + '_')) { URL.revokeObjectURL(u); blobUrlCache.delete(k); }
+        }
+        a.fileBlob = f;
+        a.text = text;
+        a.updatedAt = Date.now();
+        await idbPut(a);
+        rebuildCorpus();
+        renderLibrary();
+        showToast(`Đã cập nhật tệp gốc cho "${a.title}"`);
+      } catch (err) {
+        showToast(`Lỗi thay file: ${err?.message || err}`, true);
+      }
+    }
+
     async function deleteLibraryAsset(id) {
-      if (!isOwner()) return;
-      askInAppSave('Xóa tài liệu này khỏi Thư Viện Đề?', async () => {
+      if (!requireOwner()) return;
+      askInAppSave('Xóa toàn bộ mục tài liệu này khỏi Thư Viện Đề?', async () => {
+        if (!requireOwner()) return;
         try {
           await idbDelete(id);
           for (const [k, u] of [...blobUrlCache.entries()]) {
             if (k.startsWith(id + '_')) { URL.revokeObjectURL(u); blobUrlCache.delete(k); }
           }
           privateAssets = privateAssets.filter((x) => x.id !== id);
+          if (editingAssetId === id) editingAssetId = null;
           rebuildCorpus();
           renderLibrary();
           showToast('Đã xóa tài liệu khỏi thư viện');
@@ -1226,7 +1457,7 @@
     async function handleLibFileUpload(e) {
       const f = e.target.files?.[0];
       e.target.value = '';
-      if (!f || !isOwner()) return;
+      if (!f || !requireOwner()) return;
       try {
         let text = '';
         try { text = await extractPdfText(f); } catch (err) { showToast(`Không trích được chữ (${err.message}), vẫn lưu file gốc.`, true); }
@@ -1244,97 +1475,266 @@
     async function handleLibImageUpload(e) {
       const files = Array.from(e.target.files || []);
       e.target.value = '';
-      if (!files.length || !isOwner()) return;
+      if (!files.length || !requireOwner()) return;
       try {
-        const a = { id: 'i_' + Date.now(), createdAt: Date.now(), type: 'image', title: files[0].name, category: document.getElementById('uploadCategorySelect').value, blobs: files };
+        const title = files.length > 1 ? `Bộ ảnh (${files.length} ảnh) - ${files[0].name}` : files[0].name;
+        const a = { id: 'i_' + Date.now(), createdAt: Date.now(), type: 'image', title, category: document.getElementById('uploadCategorySelect').value, blobs: files };
         await idbPut(a);
         privateAssets.unshift(a);
         rebuildCorpus();
         renderLibrary();
-        showToast('Đã lưu ảnh gốc & làm tư liệu');
+        showToast(`Đã tạo mục ảnh mới gồm ${files.length} ảnh`);
       } catch (err) {
         showToast(`Lỗi lưu ảnh: ${err?.message || err}`, true);
       }
     }
 
     function renderLibrary() {
-      document.getElementById('ownerUploadToolbar').classList.toggle('hidden', !isOwner());
+      const owner = isOwner();
+      document.getElementById('ownerUploadToolbar').classList.toggle('hidden', !owner);
       const el = document.getElementById('privateLibraryList');
-      if (!privateAssets.length) { el.innerHTML = 'Chưa có đề nào trong thư viện.'; return; }
-      el.innerHTML = privateAssets.map((a, i) => `
-        <div class="exam-row-card" id="libRow_${i}">
+      if (!privateAssets.length) {
+        el.innerHTML = owner
+          ? 'Chưa có đề nào trong thư viện. Bạn có thể tải File/PDF hoặc tạo Mục Ảnh (nhiều ảnh).'
+          : 'Chưa có đề nào trong thư viện.';
+        return;
+      }
+      el.innerHTML = privateAssets.map((a, i) => {
+        const isEditing = owner && editingAssetId === a.id;
+        const catLabel = { grade10: 'Lớp 10', grade11: 'Lớp 11', grade12: 'Lớp 12', thpt: 'THPT QG' }[a.category] || a.category;
+        const countBadge = a.type === 'image' ? ` (${(a.blobs || []).length} ảnh)` : '';
+        return `
+        <div class="exam-row-card ${isEditing ? 'expanded' : ''}" id="libRow_${i}">
           <div class="exam-row-header" onclick="document.getElementById('libRow_${i}').classList.toggle('expanded')">
-            <strong>${a.type === 'image' ? '🖼️' : '📄'} ${escapeHtml(a.title)}</strong>
-            <span class="cat-pill">${escapeHtml(a.category)}</span>
+            <strong>${a.type === 'image' ? '🖼️' : '📄'} ${escapeHtml(a.title)}${countBadge}</strong>
+            <span class="cat-pill">${escapeHtml(catLabel)}</span>
           </div>
           <div class="exam-row-body">
-            <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.5rem;">
-              ${a.type === 'image'
-                ? (a.blobs || []).map((b, bi) => `<button class="btn-secondary" onclick="openRawAsset('${escapeHtml(a.id)}',${bi})">Mở ảnh gốc #${bi + 1} ↗</button>`).join('')
-                : `<button class="btn-secondary" onclick="openRawAsset('${escapeHtml(a.id)}','file')">Mở file gốc ↗</button>`}
-              ${isOwner() ? `<button class="btn-secondary" style="color:var(--rose);" onclick="deleteLibraryAsset('${escapeHtml(a.id)}')">🗑️ Xóa</button>` : ''}
+            ${isEditing ? `
+              <div class="lib-edit-box">
+                <input type="text" class="search-box" id="editTitle_${escapeHtml(a.id)}" value="${escapeHtml(a.title)}" style="flex:1;min-width:200px;padding:0.45rem 0.7rem;" />
+                <select class="lab-select" id="editCat_${escapeHtml(a.id)}" style="width:auto;padding:0.45rem 0.6rem;">
+                  <option value="grade10" ${a.category === 'grade10' ? 'selected' : ''}>Đề lớp 10</option>
+                  <option value="grade11" ${a.category === 'grade11' ? 'selected' : ''}>Đề lớp 11</option>
+                  <option value="grade12" ${a.category === 'grade12' ? 'selected' : ''}>Đề lớp 12</option>
+                  <option value="thpt" ${a.category === 'thpt' ? 'selected' : ''}>Đề thi THPT Quốc gia</option>
+                </select>
+                <button class="btn-primary" style="padding:0.45rem 0.8rem;" data-aid="${escapeHtml(a.id)}" onclick="saveLibraryAssetEdit(this.dataset.aid)">💾 Lưu</button>
+                <button class="btn-secondary" style="padding:0.45rem 0.8rem;" onclick="cancelLibraryAssetEdit()">Hủy</button>
+              </div>
+            ` : ''}
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.55rem;">
+              ${a.type === 'file' ? `<button class="btn-secondary" data-aid="${escapeHtml(a.id)}" onclick="openRawAsset(this.dataset.aid,'file')">Mở file gốc ↗</button>` : ''}
+              ${owner ? `
+                <button class="btn-secondary" data-aid="${escapeHtml(a.id)}" onclick="startEditLibraryAsset(this.dataset.aid)">✏️ Đổi tên / Phân loại</button>
+                ${a.type === 'image'
+                  ? `<button class="btn-primary" data-aid="${escapeHtml(a.id)}" onclick="triggerAppendImages(this.dataset.aid)">➕ Thêm nhiều ảnh</button>`
+                  : `<button class="btn-secondary" data-aid="${escapeHtml(a.id)}" onclick="triggerReplaceFile(this.dataset.aid)">🔄 Cập nhật file gốc</button>`}
+                <button class="btn-secondary" style="color:var(--rose);" data-aid="${escapeHtml(a.id)}" onclick="deleteLibraryAsset(this.dataset.aid)">🗑️ Xóa mục</button>
+              ` : ''}
             </div>
             ${a.type === 'image'
-              ? (a.blobs || []).map((b, bi) => `<img src="${getAssetUrl(`${a.id}_${bi}`, b)}" class="exam-raw-img" alt="Ảnh đề #${bi + 1}"/>`).join('')
+              ? ((a.blobs || []).length
+                  ? `<div class="lib-img-grid">${(a.blobs || []).map((b, bi) => `
+                      <div class="lib-img-card">
+                        <img src="${getAssetUrl(`${a.id}_${bi}`, b)}" alt="Ảnh #${bi + 1}" />
+                        <div style="display:flex; gap:0.35rem; justify-content:space-between;">
+                          <button class="btn-secondary" style="padding:0.3rem 0.55rem;font-size:0.76rem;flex:1;" data-aid="${escapeHtml(a.id)}" onclick="openRawAsset(this.dataset.aid,${bi})">Mở #${bi + 1} ↗</button>
+                          ${owner ? `<button class="btn-secondary" style="padding:0.3rem 0.5rem;font-size:0.76rem;color:var(--rose);" data-aid="${escapeHtml(a.id)}" onclick="removeImageFromAsset(this.dataset.aid,${bi})" title="Xóa ảnh #${bi + 1}">✕</button>` : ''}
+                        </div>
+                      </div>`).join('')}</div>`
+                  : '<div style="color:var(--text-soft);font-size:0.84rem;">Mục này chưa có ảnh nào.</div>')
               : `<pre style="white-space:pre-wrap;font-size:0.82rem;margin-top:0.5rem;">${escapeHtml((a.text || '(Không có văn bản trích xuất)').slice(0, 1500))}</pre>`}
           </div>
-        </div>
-      `).join('');
+        </div>`;
+      }).join('');
     }
 
-    // ===== EXAM (28 CÂU CHUẨN THPT + MA TRẬN) =====
+    // ===== EXAM (28 CÂU CHUẨN THPT — ĐỘ KHÓ VD/VDC + ĐỆM AI + THƯ VIỆN + CHỐNG TRÙNG) =====
     const THPT_MCQ_BANK = [
-      { q: 'Nhóm máu AB ở người có kiểu gen quy định là gì?', opts: ['IᴬIᴮ', 'IᴬIᴼ', 'IᴼIᴼ', 'IᴮIᴼ'], ans: 0, topic: 'abo' },
-      { q: 'Trong quá trình nhân đôi DNA, enzim nối các đoạn Okazaki với nhau là:', opts: ['DNA polymerase', 'Ligase', 'Helicase', 'RNA polymerase'], ans: 1, topic: 'molecular' },
-      { q: 'Đai Caspary ở nội bì rễ có vai trò gì?', opts: ['Tăng tốc độ thoát hơi nước', 'Kiểm soát dòng nước và khoáng qua tế bào chất', 'Tổng hợp tinh bột dự trữ', 'Hấp thụ khí CO₂'], ans: 1, topic: 'physiology' },
-      { q: 'Trong cơ chế điều hòa hoạt động của operon lac ở E. coli, chất cảm ứng là:', opts: ['Glucose', 'Allolactose', 'Protein ức chế', 'RNA polymerase'], ans: 1, topic: 'molecular' },
-      { q: 'Theo Mendel, phép lai nào sau đây là phép lai phân tích?', opts: ['Aa × Aa', 'AA × Aa', 'Aa × aa', 'AA × AA'], ans: 2, topic: 'mendel' },
-      { q: 'Mạch khuôn của gen tổng hợp mRNA theo chiều nào?', opts: ['5′ → 3′', '3′ → 5′', 'Ngẫu nhiên hai chiều', 'Chỉ từ giữa gen ra'], ans: 1, topic: 'molecular' },
-      { q: 'Cơ sở tế bào học của hiện tượng hoán vị gen là:', opts: ['Tự nhân đôi của DNA', 'Phân li độc lập của NST', 'Trao đổi chéo giữa các crômatit khác nguồn ở kì đầu I', 'Đột biến cấu trúc NST'], ans: 2, topic: 'morgan' },
-      { q: 'Trong quần thể cân bằng Hardy-Weinberg có p(A) = 0,6 và q(a) = 0,4. Tỉ lệ kiểu gen dị hợp Aa là:', opts: ['0,36', '0,16', '0,48', '0,24'], ans: 2, topic: 'ecology' },
-      { q: 'Bào quan nào thực hiện hô hấp tế bào hiếu khí tạo phần lớn ATP?', opts: ['Ribosome', 'Ti thể', 'Bộ máy Golgi', 'Peroxisome'], ans: 1, topic: 'physiology' },
-      { q: 'Ở người, bố nhóm máu O (IᴼIᴼ) và mẹ nhóm máu AB (IᴬIᴮ) có thể sinh con nhóm máu nào?', opts: ['Chỉ A hoặc B', 'Chỉ O hoặc AB', 'A, B hoặc O', 'Chỉ AB'], ans: 0, topic: 'abo' },
-      { q: 'Các đoạn mã hóa axit amin trên pre-mRNA ở sinh vật nhân thực gọi là:', opts: ['Intron', 'Exon', 'Promoter', 'Operator'], ans: 1, topic: 'molecular' },
-      { q: 'Khi lai hai cá thể P thuần chủng khác nhau về một cặp tính trạng tương phản trội không hoàn toàn, tỉ lệ kiểu hình F₂ là:', opts: ['3 : 1', '1 : 2 : 1', '1 : 1', '9 : 3 : 3 : 1'], ans: 1, topic: 'mendel' },
-      { q: 'Bộ ba nào sau đây là mã kết thúc trên mRNA?', opts: ['AUG', 'UAG', 'UGG', 'GGU'], ans: 1, topic: 'molecular' },
-      { q: 'Ở thực vật C₃, pha tối diễn ra ở đâu của lục lạp?', opts: ['Màng thylakoid', 'Chất nền stroma', 'Khoang giữa hai màng', 'Vách tế bào'], ans: 1, topic: 'physiology' },
-      { q: 'Nhân tố tiến hóa nào có thể tạo ra alen mới trong quần thể?', opts: ['Chọn lọc tự nhiên', 'Đột biến', 'Giao phối ngẫu nhiên', 'Các yếu tố ngẫu nhiên'], ans: 1, topic: 'ecology' },
-      { q: 'Trong chuỗi thức ăn trên cạn, sinh vật ở bậc dinh dưỡng cấp 1 là:', opts: ['Động vật ăn thịt', 'Động vật ăn cỏ', 'Sinh vật sản xuất (thực vật)', 'Sinh vật phân giải'], ans: 2, topic: 'ecology' },
-      { q: 'Cơ thể có kiểu gen AB/ab giảm phân có tần số hoán vị gen f = 20% tạo ra giao tử Ab chiếm tỉ lệ:', opts: ['10%', '20%', '40%', '50%'], ans: 0, topic: 'morgan' },
-      { q: 'Máu chảy chậm nhất trong hệ tuần hoàn kín của động vật tại:', opts: ['Động mạch chủ', 'Tĩnh mạch chủ', 'Mao mạch', 'Tâm thất trái'], ans: 2, topic: 'physiology' }
+      { q: 'Một gen dài 510 nm có tỉ lệ A/G = 2/3. Khi gen nhân đôi 3 lần liên tiếp, tổng số nucleotide loại G môi trường cung cấp là:', opts: ['6300', '5400', '7200', '4200'], ans: 0, topic: 'molecular', sourceTag: 'VDC' },
+      { q: 'Một gen có 400 A và 600 G bị đột biến thay thế 1 cặp A-T bằng 1 cặp G-X. Số liên kết hiđrô của gen sau đột biến là:', opts: ['2599', '2601', '2602', '2600'], ans: 1, topic: 'molecular', sourceTag: 'VDC' },
+      { q: 'Quần thể ban đầu có cấu trúc 0,4 AA : 0,4 Aa : 0,2 aa ngẫu phối đạt cân bằng di truyền. Trong số các cá thể mang kiểu hình trội ở thế hệ cân bằng, tỉ lệ cá thể dị hợp là:', opts: ['48%', '4/7', '2/3', '3/7'], ans: 1, topic: 'ecology', sourceTag: 'VDC' },
+      { q: 'Phép lai P: AB/ab × AB/ab có hoán vị gen xảy ra ở cả hai giới với tần số f = 20% (trội hoàn toàn). Tỉ lệ kiểu hình A-B- ở đời F₁ là:', opts: ['54%', '66%', '59%', '62,25%'], ans: 1, topic: 'morgan', sourceTag: 'VDC' },
+      { q: 'Phép lai P: AB/ab × Ab/aB có hoán vị gen xảy ra ở cả hai giới với tần số f = 20% (trội hoàn toàn). Tỉ lệ kiểu hình A-bb ở đời F₁ là:', opts: ['21%', '16%', '24%', '9%'], ans: 0, topic: 'morgan', sourceTag: 'VDC' },
+      { q: 'Bố nhóm máu A (ông nội nhóm máu O), mẹ nhóm máu B (bà ngoại nhóm máu O). Xác suất để cặp vợ chồng này sinh được 2 người con đều có nhóm máu O là:', opts: ['1/4', '1/8', '1/16', '3/16'], ans: 2, topic: 'abo', sourceTag: 'VDC' },
+      { q: 'Cặp vợ chồng đều dị hợp (IᴬIᴼ × IᴮIᴼ) sinh một người con KHÔNG mang nhóm máu O. Xác suất để người con đó có nhóm máu AB là:', opts: ['1/4', '1/3', '1/2', '2/3'], ans: 1, topic: 'abo', sourceTag: 'VDC' },
+      { q: 'Quần thể tự thụ phấn có cấu trúc ban đầu 0,4 AA : 0,6 Aa. Sau 2 thế hệ tự thụ phấn liên tiếp, tỉ lệ kiểu gen aa là:', opts: ['15%', '22,5%', '30%', '26,25%'], ans: 1, topic: 'mendel', sourceTag: 'VDC' },
+      { q: 'Ở cà chua (2n = 24), thực hiện phép lai AAaa × Aa (giảm phân bình thường, hạt phấn n sống). Tỉ lệ kiểu hình lặn (aaa) ở đời con là:', opts: ['1/6', '1/12', '1/4', '1/18'], ans: 1, topic: 'mendel', sourceTag: 'VDC' },
+      { q: 'Ở operon lac của E. coli, trong môi trường KHÔNG có lactose, dạng đột biến nào sau đây làm cho các gen cấu trúc lacZ, lacY, lacA vẫn phiên mã liên tục?', opts: ['Đột biến làm hỏng vùng khởi động P', 'Đột biến làm hỏng vùng vận hành O khiến protein ức chế không gắn được', 'Đột biến mất đoạn gen lacZ', 'Đột biến tăng ái lực của protein ức chế với vùng O'], ans: 1, topic: 'molecular', sourceTag: 'VDC' },
+      { q: 'Một phân tử mRNA trưởng thành có chiều dài 408 nm. Số axit amin trong chuỗi polypeptide hoàn chỉnh (không kể axit amin mở đầu) được tổng hợp từ mRNA đó là:', opts: ['399', '398', '400', '397'], ans: 1, topic: 'molecular', sourceTag: 'VDC' },
+      { q: 'Màu hoa di truyền theo tương tác bổ trợ 9 A-B- (đỏ) : 7 (A-bb, aaB-, aabb) (trắng). Phép lai AaBb × AaBb tạo F₁. Chọn ngẫu nhiên 1 cây hoa trắng ở F₁, xác suất thu được cây thuần chủng là:', opts: ['1/7', '3/7', '2/7', '4/7'], ans: 1, topic: 'mendel', sourceTag: 'VDC' },
+      { q: 'Bệnh mù màu đỏ - lục do gen lặn m nằm trên NST X (không có alen trên Y). Bố bình thường kết hôn với mẹ bình thường (mẹ có bố bị mù màu). Xác suất cặp vợ chồng sinh con trai bị mù màu là:', opts: ['12,5%', '25%', '50%', '0%'], ans: 1, topic: 'morgan', sourceTag: 'VDC' },
+      { q: 'Một hệ sinh thái có năng lượng tích lũy ở sinh vật sản xuất là 10⁶ kcal. Hiệu suất sinh thái bậc 1→2 là 10%, bậc 2→3 là 8%, bậc 3→4 là 10%. Năng lượng tích lũy ở bậc dinh dưỡng cấp 4 là:', opts: ['8000 kcal', '800 kcal', '80 kcal', '1000 kcal'], ans: 1, topic: 'ecology', sourceTag: 'VDC' },
+      { q: 'Đặc điểm phân biệt cơ chế cố định CO₂ của thực vật C₄ so với thực vật C₃ giúp giảm hô hấp sáng là:', opts: ['Cố định CO₂ lần 1 ở tế bào mô giậu (PEP-carboxylase), chu trình Calvin ở tế bào bao bó mạch', 'Đóng khí khổng hoàn toàn vào ban đêm', 'Chỉ sử dụng ánh sáng xanh để quang phân li nước', 'Thực hiện cả hai giai đoạn trong tế bào khí khổng'], ans: 0, topic: 'physiology', sourceTag: 'VDC' },
+      { q: 'Nguyên nhân chính khiến áp lực máu và hiệu quả trao đổi khí ở chim và thú cao hơn hẳn cá là:', opts: ['Tim chỉ có 2 ngăn nên bơm nhanh hơn', 'Máu giàu O₂ không bị pha trộn với máu giàu CO₂ và được bơm đi với áp lực cao', 'Không có hệ mao mạch cản trở dòng máu', 'Vận tốc máu ở mao mạch lớn hơn động mạch'], ans: 1, topic: 'physiology', sourceTag: 'VDC' },
+      { q: 'Nếu một bệnh di truyền do đột biến gen nằm trong DNA ti thể, người mẹ bị bệnh (100% ti thể mang alen bệnh) kết hôn với người chồng bình thường thì tỉ lệ con mang gen bệnh là:', opts: ['50% chỉ ở con trai', '50% chỉ ở con gái', '100% cả con trai và con gái', '0% nếu là con trai'], ans: 2, topic: 'molecular', sourceTag: 'VDC' },
+      { q: 'Trong một quần thể cân bằng Hardy-Weinberg, tỉ lệ người bị bạch tạng (aa) là 1/10000. Hai người bình thường trong quần thể kết hôn với nhau, xác suất sinh con đầu lòng bị bạch tạng là:', opts: ['1/10000', '1/10201', '1/400', '1/5100'], ans: 1, topic: 'ecology', sourceTag: 'VDC' }
     ];
 
     const THPT_TF_BANK = [
       {
-        lead: 'Về cơ chế nhân đôi DNA ở sinh vật nhân sơ:',
-        items: ['a) Quá trình nhân đôi diễn ra theo nguyên tắc bổ sung và bán bảo toàn.', 'b) Enzim DNA polymerase tổng hợp mạch mới theo chiều 3′ → 5′.', 'c) Mạch dẫn đầu được tổng hợp liên tục.', 'd) Mỗi phân tử DNA con chứa một mạch cũ và một mạch mới.'],
-        keys: [true, false, true, true], topic: 'molecular'
+        lead: 'Một vi khuẩn E. coli chỉ chứa ¹⁵N ở DNA được chuyển sang nuôi trong môi trường chỉ có ¹⁴N và nhân đôi liên tiếp 3 lần:',
+        items: [
+          'a) Sau 3 lần nhân đôi, số phân tử DNA con chỉ chứa ¹⁴N là 6.',
+          'b) Sau 3 lần nhân đôi, tổng số mạch polynucleotide chứa ¹⁵N còn lại là 4.',
+          'c) Số phân tử DNA lai (chứa một mạch ¹⁴N và một mạch ¹⁵N) luôn không đổi bằng 2.',
+          'd) Nếu tiếp tục nhân đôi đến lần thứ 4, tỉ lệ phân tử DNA lai trong tổng số DNA con giảm còn 1/8.'
+        ],
+        keys: [true, false, true, true], topic: 'molecular', sourceTag: 'VDC'
       },
       {
-        lead: 'Về hệ nhóm máu ABO ở người (Iᴬ, Iᴮ đồng trội > Iᴼ):',
-        items: ['a) Người có nhóm máu A có thể có kiểu gen IᴬIᴬ hoặc IᴬIᴼ.', 'b) Hai bố mẹ đều nhóm máu A không thể sinh con nhóm máu O.', 'c) Người nhóm máu AB có cả hai kháng nguyên A và B trên màng hồng cầu.', 'd) Bố nhóm máu O và mẹ nhóm máu O chỉ sinh con nhóm máu O.'],
-        keys: [true, false, true, true], topic: 'abo'
+        lead: 'Phân tích cơ chế điều hòa và đột biến ở operon lac của vi khuẩn E. coli:',
+        items: [
+          'a) Khi có lactose, allolactose liên kết với protein ức chế làm biến đổi cấu hình không gian và bất hoạt nó.',
+          'b) Nếu vùng khởi động P của operon lac bị đột biến mất khả năng gắn RNA polymerase, chỉ cần thêm lactose thì gen Z, Y, A vẫn phiên mã bình thường.',
+          'c) Gen điều hòa lacI nằm ngoài operon lac và phiên mã độc lập với sự có mặt của lactose.',
+          'd) Đột biến thay thế nucleotide làm thay đổi sản phẩm lacZ không nhất thiết làm thay đổi mức phiên mã của lacY và lacA.'
+        ],
+        keys: [true, false, true, true], topic: 'molecular', sourceTag: 'VDC'
       },
       {
-        lead: 'Về liên kết gen và hoán vị gen (Morgan):',
-        items: ['a) Tần số hoán vị gen không bao giờ vượt quá 50%.', 'b) Hoán vị gen luôn làm tăng số lượng NST trong tế bào.', 'c) Khoảng cách giữa hai gen càng xa thì tần số hoán vị càng lớn.', 'd) Ở ruồi giấm đực không xảy ra hoán vị gen.'],
-        keys: [true, false, true, true], topic: 'morgan'
+        lead: 'Ở ruồi giấm (hoán vị chỉ xảy ra ở giới cái, giới đực liên kết hoàn toàn), xét phép lai ♀ AB/ab (f = 20%) × ♂ Ab/aB (trội hoàn toàn):',
+        items: [
+          'a) Đời F₁ hoàn toàn không xuất hiện kiểu hình đồng hợp lặn (aabb).',
+          'b) Tỉ lệ kiểu hình mang hai tính trạng trội (A-B-) ở đời F₁ là 54%.',
+          'c) Số loại kiểu gen tối đa thu được ở đời F₁ là 7.',
+          'd) Tỉ lệ kiểu hình A-bb bằng tỉ lệ kiểu hình aaB- và đều bằng 25%.'
+        ],
+        keys: [true, false, true, true], topic: 'morgan', sourceTag: 'VDC'
       },
       {
-        lead: 'Về sinh thái học quần thể và hệ sinh thái:',
-        items: ['a) Năng lượng trong hệ sinh thái được truyền một chiều và giảm dần qua các bậc dinh dưỡng.', 'b) Chu trình vật chất không thể tái sử dụng giữa sinh vật và môi trường.', 'c) Chọn lọc tự nhiên tác động trực tiếp lên kiểu hình.', 'd) Di - nhập gen có thể làm thay đổi tần số alen của quần thể.'],
-        keys: [true, false, true, true], topic: 'ecology'
+        lead: 'Xét di truyền hệ nhóm máu ABO ở người (Iᴬ, Iᴮ đồng trội > Iᴼ) trong một quần thể cân bằng có p(Iᴬ) = 0,3; q(Iᴮ) = 0,2; r(Iᴼ) = 0,5:',
+        items: [
+          'a) Cặp vợ chồng IᴬIᴼ × IᴮIᴼ có thể sinh con đủ 4 nhóm máu với xác suất bằng nhau (25%).',
+          'b) Tỉ lệ người có nhóm máu O trong quần thể cân bằng này là 50%.',
+          'c) Tỉ lệ người có nhóm máu AB trong quần thể cân bằng này là 12%.',
+          'd) Tỉ lệ người có nhóm máu A (IᴬIᴬ + IᴬIᴼ) trong quần thể này là 39%.'
+        ],
+        keys: [true, false, true, true], topic: 'abo', sourceTag: 'VDC'
       }
     ];
 
     const THPT_SHORT_BANK = [
-      { q: 'Một gen có chiều dài 510 nm. Tổng số nucleotide của gen là bao nhiêu?', ans: 3000, topic: 'molecular' },
-      { q: 'Cơ thể dị hợp 2 cặp gen AaBb (phân li độc lập) giảm phân tạo tối đa bao nhiêu loại giao tử?', ans: 4, topic: 'mendel' },
-      { q: 'Lai hai cá thể Aa × Aa, tỉ lệ (%) kiểu hình trội ở đời con là bao nhiêu?', ans: 75, topic: 'mendel' },
-      { q: 'Phép lai AB/ab × ab/ab thu được 200 cá thể, trong đó có 40 cá thể mang kiểu hình hoán vị. Tần số hoán vị gen (%) là bao nhiêu?', ans: 20, topic: 'morgan' },
-      { q: 'Quần thể cân bằng Hardy-Weinberg có tần số alen a = 0,2. Tỉ lệ (%) kiểu gen đồng hợp lặn aa là bao nhiêu?', ans: 4, topic: 'ecology' },
-      { q: 'Trong bộ mã di truyền, có tất cả bao nhiêu bộ ba mã hóa axit amin (không tính 3 bộ ba kết thúc)?', ans: 61, topic: 'molecular' }
+      { q: 'Một gen dài 408 nm có A chiếm 20% tổng số nucleotide. Sau khi gen xảy ra đột biến mất 2 cặp A-T và 1 cặp G-X, tổng số liên kết hiđrô của gen đột biến là bao nhiêu?', ans: 3113, topic: 'molecular', sourceTag: 'VDC' },
+      { q: 'Ở phép lai AB/ab × AB/ab, hoán vị gen xảy ra ở cả hai giới với tần số f = 30%. Tỉ lệ (%) kiểu hình A-B- ở đời F₁ là bao nhiêu? (nhập số thập phân dùng dấu chấm hoặc phẩy)', ans: 62.25, topic: 'morgan', sourceTag: 'VDC' },
+      { q: 'Một quần thể tự thụ phấn có cấu trúc ban đầu 0,2 AA : 0,8 Aa. Sau 3 thế hệ tự thụ phấn liên tiếp, tỉ lệ (%) kiểu gen aa là bao nhiêu?', ans: 35, topic: 'mendel', sourceTag: 'VDC' },
+      { q: 'Một quần thể cân bằng Hardy-Weinberg có 36% cá thể mang kiểu hình lặn aa. Trong số các cá thể mang kiểu hình trội (A-), tỉ lệ (%) cá thể dị hợp Aa là bao nhiêu?', ans: 75, topic: 'ecology', sourceTag: 'VDC' },
+      { q: 'Thực vật tích lũy 2×10⁶ kcal năng lượng. Hiệu suất sinh thái bậc 1→2 là 10%, bậc 2→3 là 5%, bậc 3→4 là 8%. Năng lượng tích lũy ở sinh vật tiêu thụ bậc 3 (bậc dinh dưỡng cấp 4) là bao nhiêu kcal?', ans: 800, topic: 'ecology', sourceTag: 'VDC' },
+      { q: 'Bố có kiểu gen IᴬIᴼ, mẹ có kiểu gen IᴮIᴼ. Xác suất (%) để cặp vợ chồng này sinh 2 người con KHÁC nhóm máu nhau là bao nhiêu?', ans: 75, topic: 'abo', sourceTag: 'VDC' }
     ];
+
+    // ===== AI BUFFER ENGINE (Ưu tiên nạp đệm AI + lấy từ Thư viện khi có + chống trùng lặp) =====
+    async function ensureExamBuffer(force = false) {
+      if (examBufferBusy) return;
+      const needMcq = Math.max(0, 18 - (examAiBuffer.mcqs?.length || 0));
+      const needTf = Math.max(0, 4 - (examAiBuffer.tfs?.length || 0));
+      const needShort = Math.max(0, 6 - (examAiBuffer.shorts?.length || 0));
+      if (!force && needMcq <= 4 && needTf <= 1 && needShort <= 1) { updateBufferBadges(); return; }
+      if (!GEMINI_API_KEY) {
+        if (force) showToast('Hãy cấu hình Gemini API Key để nạp đệm câu hỏi AI.', true);
+        updateBufferBadges();
+        return;
+      }
+
+      examBufferBusy = true;
+      const btn = document.getElementById('btnRefillExamBuffer');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang nạp...'; }
+      updateBufferBadges();
+
+      try {
+        const recentAvoid = [...seenQuestionKeys].slice(-25).join(' | ');
+        const libContext = libraryCorpusText ? `\nTư liệu đề từ Thư Viện (ưu tiên tham khảo & nâng độ khó):\n${libraryCorpusText.slice(0, 3500)}` : '';
+        const prompt = `Bạn là giáo viên ra đề Sinh học THPT Quốc gia. Hãy tạo bộ câu hỏi MỚI ĐỘ KHÓ VẬN DỤNG & VẬN DỤNG CAO (tính toán nhiều bước, phả hệ, hoán vị gen, Hardy-Weinberg, operon lac đột biến, DNA/dịch mã, sinh thái).
+KHÔNG được trùng lặp hoặc gần giống với các câu sau: ${recentAvoid || '(chưa có)'}${libContext}
+Trả về JSON đúng cấu trúc:
+{
+  "mcqs": [6 câu {"q":"...","opts":["...","...","...","..."],"ans":0,"topic":"molecular|mendel|morgan|abo|physiology|ecology"}],
+  "tfs": [2 câu {"lead":"...","items":["a) ...","b) ...","c) ...","d) ..."],"keys":[true,false,true,true],"topic":"..."}],
+  "shorts": [3 câu {"q":"...","ans":12.5,"topic":"..."}]
+}
+Đảm bảo mọi đáp án số liệu chính xác tuyệt đối.`;
+        const data = parseRobustJson(await callGeminiAPI([{ text: prompt }], false, 3000, true));
+        let added = 0;
+
+        if (Array.isArray(data?.mcqs)) {
+          for (const q of data.mcqs) {
+            if (!q?.q || !Array.isArray(q.opts) || q.opts.length !== 4 || !Number.isInteger(q.ans) || q.ans < 0 || q.ans > 3) continue;
+            const nk = normalizeQuestionKey(q.q);
+            if (!nk || seenQuestionKeys.has(nk) || examAiBuffer.mcqs.some((x) => normalizeQuestionKey(x.q) === nk)) continue;
+            examAiBuffer.mcqs.push({ q: q.q, opts: q.opts, ans: q.ans, topic: q.topic || inferTopic(q.q), sourceTag: 'Đệm AI' });
+            added++;
+          }
+        }
+        if (Array.isArray(data?.tfs)) {
+          for (const g of data.tfs) {
+            if (!g?.lead || !Array.isArray(g.items) || g.items.length !== 4 || !Array.isArray(g.keys) || g.keys.length !== 4) continue;
+            const nk = normalizeQuestionKey(g.lead);
+            if (!nk || seenQuestionKeys.has(nk) || examAiBuffer.tfs.some((x) => normalizeQuestionKey(x.lead) === nk)) continue;
+            examAiBuffer.tfs.push({ lead: g.lead, items: g.items, keys: g.keys.map(Boolean), topic: g.topic || inferTopic(g.lead), sourceTag: 'Đệm AI' });
+            added++;
+          }
+        }
+        if (Array.isArray(data?.shorts)) {
+          for (const s of data.shorts) {
+            const num = Number(String(s?.ans ?? '').replace(',', '.'));
+            if (!s?.q || !Number.isFinite(num)) continue;
+            const nk = normalizeQuestionKey(s.q);
+            if (!nk || seenQuestionKeys.has(nk) || examAiBuffer.shorts.some((x) => normalizeQuestionKey(x.q) === nk)) continue;
+            examAiBuffer.shorts.push({ q: s.q, ans: num, topic: s.topic || inferTopic(s.q), sourceTag: 'Đệm AI' });
+            added++;
+          }
+        }
+        saveUserData(false);
+        if (force) showToast(added ? `Đã nạp thêm ${added} câu VD/VDC mới vào đệm AI` : 'Không có câu mới hợp lệ hoặc bị lọc trùng.');
+      } catch (err) {
+        if (force) showToast(`Nạp đệm AI thất bại: ${err.message}`, true);
+      } finally {
+        examBufferBusy = false;
+        if (btn) { btn.disabled = false; btn.textContent = '⚡ Nạp đệm AI ngay'; }
+        updateBufferBadges();
+      }
+    }
+
+    async function ensureGameBuffer(force = false) {
+      if (gameBufferBusy) return;
+      if (!force && gameAiBuffer.length >= 4) { updateBufferBadges(); return; }
+      if (!GEMINI_API_KEY) {
+        if (force) showToast('Hãy cấu hình Gemini API Key để nạp đệm AI cho Game.', true);
+        updateBufferBadges();
+        return;
+      }
+      gameBufferBusy = true;
+      const btn = document.getElementById('btnRefillGameBuffer');
+      if (btn) { btn.disabled = true; btn.textContent = '⏳…'; }
+      updateBufferBadges();
+      try {
+        const recentAvoid = [...seenQuestionKeys].slice(-20).join(' | ');
+        const libContext = libraryCorpusText ? `\nTham khảo tư liệu thư viện:\n${libraryCorpusText.slice(0, 2200)}` : '';
+        const prompt = `Tạo 4 câu trắc nghiệm Sinh học THPT độ khó Khá - Vận dụng cao cho game Path of Medicine.
+KHÔNG trùng lặp với: ${recentAvoid || '(chưa có)'}${libContext}
+Trả về JSON mảng: [{"q":"...","opts":["...","...","...","..."],"ans":0,"exp":"Giải thích ngắn","topic":"abo|mendel|morgan|molecular|physiology|ecology"}]`;
+        const arr = parseRobustJson(await callGeminiAPI([{ text: prompt }], false, 1500, true));
+        let added = 0;
+        if (Array.isArray(arr)) {
+          for (const q of arr) {
+            if (!q?.q || !Array.isArray(q.opts) || q.opts.length !== 4 || !Number.isInteger(q.ans) || q.ans < 0 || q.ans > 3) continue;
+            const nk = normalizeQuestionKey(q.q);
+            if (!nk || seenQuestionKeys.has(nk) || gameAiBuffer.some((x) => normalizeQuestionKey(x.q) === nk)) continue;
+            gameAiBuffer.push({ q: q.q, opts: q.opts, ans: q.ans, exp: q.exp || '', topic: q.topic || inferTopic(q.q), img: '', sourceTag: 'Đệm AI' });
+            added++;
+          }
+        }
+        saveUserData(false);
+        if (force) showToast(added ? `Đã nạp ${added} câu mới vào đệm Game` : 'Không thêm được câu mới.');
+      } catch (err) {
+        if (force) showToast(`Nạp đệm Game lỗi: ${err.message}`, true);
+      } finally {
+        gameBufferBusy = false;
+        if (btn) { btn.disabled = false; btn.textContent = '⚡ Nạp đệm'; }
+        updateBufferBadges();
+      }
+    }
 
     function shuffle(arr) {
       const a = arr.slice();
@@ -1345,19 +1745,73 @@
       return a;
     }
 
+    function pickFromPools(needed, pools, getStem) {
+      const picked = [];
+      const usedKeys = new Set();
+      // Pass 1: strictly unseen items in pool priority order (AI buffer -> Library -> Fallback)
+      for (const pool of pools) {
+        const kept = [];
+        for (const item of pool.list) {
+          const nk = normalizeQuestionKey(getStem(item));
+          if (picked.length < needed && nk && !usedKeys.has(nk) && !seenQuestionKeys.has(nk)) {
+            usedKeys.add(nk);
+            picked.push({ ...item, sourceTag: item.sourceTag || pool.tag });
+          } else {
+            kept.push(item);
+          }
+        }
+        if (pool.mutate) pool.mutate(kept);
+      }
+      // Pass 2: if still short (e.g. user finished entire bank without API key), fill without duplicating inside this exam
+      if (picked.length < needed) {
+        for (const pool of pools) {
+          for (const item of shuffle(pool.list)) {
+            const nk = normalizeQuestionKey(getStem(item));
+            if (picked.length < needed && nk && !usedKeys.has(nk)) {
+              usedKeys.add(nk);
+              picked.push({ ...item, sourceTag: item.sourceTag || pool.tag });
+            }
+          }
+        }
+      }
+      picked.forEach((x) => markQuestionSeen(getStem(x)));
+      return picked;
+    }
+
     function buildExamData() {
-      const mcqs = shuffle(THPT_MCQ_BANK).map((q) => {
+      const libMcqs = parseLibraryQuestions(libraryCorpusText);
+      const rawMcqs = pickFromPools(18, [
+        { list: examAiBuffer.mcqs || [], tag: 'Đệm AI', mutate: (rest) => { examAiBuffer.mcqs = rest; } },
+        { list: libMcqs, tag: 'Thư viện' },
+        { list: shuffle(THPT_MCQ_BANK), tag: 'VDC' }
+      ], (x) => x.q);
+
+      const mcqs = shuffle(rawMcqs).map((q) => {
         const indexed = q.opts.map((text, idx) => ({ text, ok: idx === q.ans }));
         const shuffledOpts = shuffle(indexed);
         return {
           q: q.q,
           opts: shuffledOpts.map((x) => x.text),
           ans: shuffledOpts.findIndex((x) => x.ok),
-          topic: q.topic,
+          topic: q.topic || inferTopic(q.q),
+          sourceTag: q.sourceTag || 'VDC',
           img: ''
         };
       });
-      return { mcqs, tfs: shuffle(THPT_TF_BANK), shorts: shuffle(THPT_SHORT_BANK) };
+
+      const tfs = pickFromPools(4, [
+        { list: examAiBuffer.tfs || [], tag: 'Đệm AI', mutate: (rest) => { examAiBuffer.tfs = rest; } },
+        { list: shuffle(THPT_TF_BANK), tag: 'VDC' }
+      ], (x) => x.lead);
+
+      const shorts = pickFromPools(6, [
+        { list: examAiBuffer.shorts || [], tag: 'Đệm AI', mutate: (rest) => { examAiBuffer.shorts = rest; } },
+        { list: shuffle(THPT_SHORT_BANK), tag: 'VDC' }
+      ], (x) => x.q);
+
+      saveUserData(false);
+      updateBufferBadges();
+      return { mcqs, tfs, shorts };
     }
 
     function updateThptTimerDisplay() {
@@ -1405,29 +1859,36 @@
       document.getElementById('examScoreSummary').classList.add('hidden');
       activeExam = buildExamData();
       renderExam();
+      ensureExamBuffer(false);
+    }
+
+    function renderSourceTag(tag) {
+      const cls = tag === 'Đệm AI' ? 'ai' : tag === 'Thư viện' ? 'lib' : '';
+      return `<span class="source-tag ${cls}">${escapeHtml(tag || 'VDC')}</span>`;
     }
 
     function renderExam() {
       if (!activeExam) activeExam = buildExamData();
       const { mcqs, tfs, shorts } = activeExam;
-      let html = '<h3 class="text-emerald" style="margin-bottom:0.6rem;">PHẦN I. Trắc nghiệm (18 câu • 4,5 điểm)</h3>' + mcqs.map((q, i) => `
-        <div class="glass question-item"><strong>Câu ${i + 1}.</strong> ${escapeHtml(q.q)}
+      let html = '<h3 class="text-emerald" style="margin-bottom:0.6rem;">PHẦN I. Trắc nghiệm VD/VDC (18 câu • 4,5 điểm)</h3>' + mcqs.map((q, i) => `
+        <div class="glass question-item"><strong>Câu ${i + 1}.</strong>${renderSourceTag(q.sourceTag)} ${escapeHtml(q.q)}
           ${q.img ? `<img src="${escapeHtml(q.img)}" class="q-media-img" alt="Hình đề"/>` : ''}
           <div class="mcq-opts">${q.opts.map((o, oi) => `<label><input type="radio" name="mcq_${i}" value="${oi}" /> ${String.fromCharCode(65 + oi)}. ${escapeHtml(o)}</label>`).join('')}</div>
           <div class="exam-solution-box" id="sol_mcq_${i}">Đáp án đúng: ${String.fromCharCode(65 + q.ans)}. ${escapeHtml(q.opts[q.ans])}</div>
         </div>`).join('');
-      html += '<h3 class="text-emerald" style="margin:1.1rem 0 0.6rem;">PHẦN II. Đúng / Sai (4 câu • 4,0 điểm)</h3>' + tfs.map((g, gi) => `
-        <div class="glass question-item"><strong>Câu ${gi + 1}.</strong> ${escapeHtml(g.lead)}
+      html += '<h3 class="text-emerald" style="margin:1.1rem 0 0.6rem;">PHẦN II. Đúng / Sai VD/VDC (4 câu • 4,0 điểm)</h3>' + tfs.map((g, gi) => `
+        <div class="glass question-item"><strong>Câu ${gi + 1}.</strong>${renderSourceTag(g.sourceTag)} ${escapeHtml(g.lead)}
           ${g.items.map((it, ii) => `<div class="tf-row"><span>${escapeHtml(it)}</span><span><label><input type="radio" name="tf_${gi}_${ii}" value="true"/> Đúng</label> <label><input type="radio" name="tf_${gi}_${ii}" value="false"/> Sai</label></span></div>`).join('')}
           <div class="exam-solution-box" id="sol_tf_${gi}">Khóa: ${g.keys.map((k, idx) => `${String.fromCharCode(97 + idx)}=${k ? 'Đúng' : 'Sai'}`).join(', ')}</div>
         </div>`).join('');
-      html += '<h3 class="text-emerald" style="margin:1.1rem 0 0.6rem;">PHẦN III. Điền số ngắn (6 câu • 1,5 điểm)</h3>' + shorts.map((q, si) => `
-        <div class="glass question-item"><strong>Câu ${si + 1}.</strong> ${escapeHtml(q.q)}<br>
+      html += '<h3 class="text-emerald" style="margin:1.1rem 0 0.6rem;">PHẦN III. Điền số ngắn VD/VDC (6 câu • 1,5 điểm)</h3>' + shorts.map((q, si) => `
+        <div class="glass question-item"><strong>Câu ${si + 1}.</strong>${renderSourceTag(q.sourceTag)} ${escapeHtml(q.q)}<br>
           <input class="short-input" style="margin-top:0.45rem;" id="short_${si}" inputmode="decimal" placeholder="Nhập số..." />
           <div class="exam-solution-box" id="sol_short_${si}">Đáp án: ${q.ans}</div>
         </div>`).join('');
       html += '<button class="submit-exam-btn" id="btnSubmitThpt" onclick="submitThptExam()">NỘP BÀI (28 CÂU)</button>';
       document.getElementById('examContainer').innerHTML = html;
+      updateBufferBadges();
     }
 
     function submitThptExam() {
@@ -1700,23 +2161,31 @@
       document.getElementById('gameActionBtn').disabled = true;
       document.getElementById('gameActionBtn').textContent = 'Đang trả lời...';
 
-      let q = FALLBACK_GAME[(gameLevel - 1) % FALLBACK_GAME.length];
-      if (GEMINI_API_KEY && libraryCorpusText) {
-        try {
-          const parsed = parseRobustJson(await callGeminiAPI([{
-            text: `Tạo 1 câu trắc nghiệm Sinh học THPT ngắn dựa trên tư liệu sau:\n${libraryCorpusText.slice(0, 2500)}\nTrả JSON {"q":"...","opts":["...","...","...","..."],"ans":0,"exp":"...","topic":"molecular"}`
-          }], false, 450, true));
-          if (parsed && parsed.q && Array.isArray(parsed.opts) && parsed.opts.length === 4 && Number.isInteger(parsed.ans)) {
-            q = { ...parsed, img: '' };
-          }
-        } catch (_) {}
+      let q = null;
+      // Ưu tiên 1: Đệm AI (chưa từng gặp)
+      while (gameAiBuffer.length) {
+        const cand = gameAiBuffer.shift();
+        if (cand?.q && !isQuestionSeen(cand.q)) { q = cand; break; }
       }
+      // Ưu tiên 2: Câu hỏi tách từ Thư Viện Đề (nếu có và chưa trùng)
+      if (!q && libraryCorpusText) {
+        const libQs = shuffle(parseLibraryQuestions(libraryCorpusText));
+        q = libQs.find((x) => !isQuestionSeen(x.q)) || null;
+      }
+      // Ưu tiên 3: Ngân hàng mặc định (chưa trùng trước, hết mới lặp lại)
+      if (!q) {
+        q = FALLBACK_GAME.find((x) => !isQuestionSeen(x.q)) || FALLBACK_GAME[(gameLevel - 1) % FALLBACK_GAME.length];
+      }
+      markQuestionSeen(q.q);
+      saveUserData(false);
+      updateBufferBadges();
 
       currentGameQuestion = q;
       const imgUrl = q.img || '';
       lastGameTerm = q.topic;
       lastGameImg = imgUrl;
-      document.getElementById('gameQuestion').textContent = `Câu ${gameLevel}: ${q.q}`;
+      const srcTag = q.sourceTag ? ` [${q.sourceTag}]` : '';
+      document.getElementById('gameQuestion').innerHTML = `Câu ${gameLevel}:${renderSourceTag(q.sourceTag || 'Cơ bản')} ${escapeHtml(q.q)}`;
       const imgEl = document.getElementById('gameQuestionImg');
       if (imgUrl) { imgEl.src = imgUrl; imgEl.classList.remove('hidden'); } else imgEl.classList.add('hidden');
 
@@ -1735,6 +2204,7 @@
       remTime = 30;
       updateHud();
       startGameTimer();
+      ensureGameBuffer(false);
     }
 
     function use5050() {
@@ -1756,27 +2226,267 @@
       saveUserData(false);
     }
 
+    // ===== PIXEL-ART SCENE — Exact match to uploaded screenshot =====
     const pCanvas = document.getElementById('pixelStageCanvas');
     const pCtx = pCanvas.getContext('2d');
+    pCtx.imageSmoothingEnabled = false;
     let tAnim = 0;
+
+    function pxRect(x, y, w, h, color) {
+      pCtx.fillStyle = color;
+      pCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawPixelMountain(cx, peakY, baseY, halfW, snowH) {
+      const h = baseY - peakY;
+      for (let row = 0; row < h; row += 2) {
+        const ratio = row / h;
+        const hw = Math.max(2, Math.round(halfW * ratio));
+        const y = peakY + row;
+        // Left sunlit slate-grey slope
+        pxRect(cx - hw, y, hw, 2, '#5a6b73');
+        // Subtle darker left ridge edge
+        pxRect(cx - hw, y, Math.min(4, hw), 2, '#475569');
+        // Right shaded deep teal-green slope
+        pxRect(cx, y, hw, 2, '#2d574c');
+        // Crisp triangular white snow cap at peak
+        if (row < snowH) {
+          const jagged = ((row >> 1) % 3 === 0) ? 2 : 0;
+          pxRect(cx - hw, y, hw, 2, '#f8fafc');
+          pxRect(cx, y, Math.max(2, hw - jagged), 2, '#e2e8f0');
+        }
+      }
+    }
+
+    function drawLilyPad(cx, cy, r, notchAngle, bob) {
+      const y = cy + bob;
+      // Dark green shaded rim underneath (3D pixel depth)
+      pCtx.save();
+      pCtx.beginPath();
+      pCtx.arc(cx, y + 6, r, notchAngle + 0.35, notchAngle + Math.PI * 2 - 0.35);
+      pCtx.lineTo(cx, y + 6);
+      pCtx.closePath();
+      pCtx.fillStyle = '#15803d';
+      pCtx.fill();
+
+      // Lighter outer ring on top
+      pCtx.beginPath();
+      pCtx.arc(cx, y, r, notchAngle + 0.35, notchAngle + Math.PI * 2 - 0.35);
+      pCtx.lineTo(cx, y);
+      pCtx.closePath();
+      pCtx.fillStyle = '#16a34a';
+      pCtx.fill();
+
+      // Bright mint-green inner top
+      pCtx.beginPath();
+      pCtx.arc(cx, y, r - 4, notchAngle + 0.38, notchAngle + Math.PI * 2 - 0.38);
+      pCtx.lineTo(cx, y);
+      pCtx.closePath();
+      pCtx.fillStyle = '#4ade80';
+      pCtx.fill();
+      pCtx.restore();
+    }
+
+    function drawPierPlank(x, y, w, h, d, alt) {
+      // Dark bottom/back rim
+      pxRect(x, y + d, w, h, '#78350f');
+      // Right/front vertical face (burnt orange-brown)
+      pxRect(x, y + d, w, h - 2, alt ? '#b45309' : '#a14408');
+      // Slight shadow edge on left side of block
+      pxRect(x, y + d, 2, h - 2, '#7c3408');
+      // Sunlit top face
+      pxRect(x, y, w, d + 2, alt ? '#e08214' : '#d97706');
+      // Subtle top highlight stripe
+      pxRect(x + 2, y + 2, w - 4, 2, '#f59e0b');
+    }
+
+    function drawChibiDoctor(cx, footY, gender, bob) {
+      const y = footY + bob;
+      // Ground shadow on wooden plank
+      pxRect(cx - 16, footY - 2, 32, 4, 'rgba(69,26,3,0.45)');
+
+      // Shoes & navy pants
+      pxRect(cx - 10, y - 12, 8, 12, '#1e293b');
+      pxRect(cx + 2, y - 12, 8, 12, '#1e293b');
+      pxRect(cx - 11, y - 4, 9, 4, '#0f172a');
+      pxRect(cx + 2, y - 4, 9, 4, '#0f172a');
+
+      // White doctor lab coat body
+      pxRect(cx - 16, y - 40, 32, 29, '#f8fafc');
+      // Soft side shading
+      pxRect(cx - 16, y - 40, 4, 28, '#e2e8f0');
+      pxRect(cx + 12, y - 40, 4, 28, '#cbd5e1');
+      // Coat center seam
+      pxRect(cx - 1, y - 28, 2, 16, '#cbd5e1');
+
+      // Mint/teal clipboard held on right side
+      pxRect(cx + 12, y - 34, 14, 18, '#6ee7b7');
+      pxRect(cx + 14, y - 32, 10, 14, '#ecfdf5');
+      pxRect(cx + 16, y - 29, 6, 2, '#94a3b8');
+      pxRect(cx + 16, y - 25, 6, 2, '#94a3b8');
+
+      // Turquoise/cyan scrub collar / stethoscope
+      pxRect(cx - 14, y - 44, 28, 7, '#06b6d4');
+      pxRect(cx - 10, y - 42, 20, 4, '#22d3ee');
+
+      // Head / face
+      if (gender === 'female') {
+        // Red bow ribbon on back-left of head
+        pxRect(cx - 26, y - 66, 8, 10, '#ef4444');
+        pxRect(cx - 26, y - 60, 8, 4, '#dc2626');
+        // Back ponytail hair
+        pxRect(cx - 24, y - 58, 6, 16, '#6b2f11');
+      }
+      // Face skin (big cute square chibi head)
+      pxRect(cx - 20, y - 74, 40, 32, '#fde8c5');
+      // Hair top & sides
+      const hairMain = gender === 'female' ? '#6b2f11' : '#1f2937';
+      const hairHi = gender === 'female' ? '#85401d' : '#334155';
+      pxRect(cx - 22, y - 80, 44, 12, hairMain);
+      pxRect(cx - 18, y - 78, 36, 4, hairHi);
+      // Side bangs
+      pxRect(cx - 22, y - 72, 6, gender === 'female' ? 24 : 14, hairMain);
+      pxRect(cx + 16, y - 72, 6, gender === 'female' ? 24 : 14, hairMain);
+      // Forehead fringe
+      pxRect(cx - 16, y - 70, 32, 4, hairMain);
+
+      // Big cute square eyes with brown frame & white catchlight
+      pxRect(cx - 14, y - 60, 10, 10, '#451a03');
+      pxRect(cx - 12, y - 58, 6, 6, '#ffffff');
+      pxRect(cx - 10, y - 57, 4, 4, '#451a03');
+
+      pxRect(cx + 4, y - 60, 10, 10, '#451a03');
+      pxRect(cx + 6, y - 58, 6, 6, '#ffffff');
+      pxRect(cx + 8, y - 57, 4, 4, '#451a03');
+
+      // Pink blush cheeks
+      pxRect(cx - 15, y - 49, 6, 4, '#fda4af');
+      pxRect(cx + 9, y - 49, 6, 4, '#fda4af');
+    }
+
+    function drawPixelCat(cx, footY, bob, wag) {
+      const y = footY + bob * 0.6;
+      // Ground shadow
+      pxRect(cx - 12, footY - 2, 24, 4, 'rgba(15,23,42,0.4)');
+      // Tail wagging to the right
+      pxRect(cx + 10, y - 8 + wag, 12, 4, '#0f172a');
+      // Body
+      pxRect(cx - 10, y - 20, 22, 18, '#0f172a');
+      // Legs/paws
+      pxRect(cx - 8, y - 4, 6, 4, '#1e293b');
+      pxRect(cx + 4, y - 4, 6, 4, '#1e293b');
+      // Head
+      pxRect(cx - 12, y - 34, 24, 16, '#0f172a');
+      // Pointy ears
+      pxRect(cx - 12, y - 40, 6, 6, '#0f172a');
+      pxRect(cx + 6, y - 40, 6, 6, '#0f172a');
+      pxRect(cx - 10, y - 38, 2, 4, '#334155');
+      pxRect(cx + 8, y - 38, 2, 4, '#334155');
+      // Glowing yellow pixel eyes
+      pxRect(cx - 8, y - 28, 6, 4, '#facc15');
+      pxRect(cx + 2, y - 28, 6, 4, '#facc15');
+      pxRect(cx - 6, y - 28, 2, 4, '#0f172a');
+      pxRect(cx + 4, y - 28, 2, 4, '#0f172a');
+    }
+
+    const WATER_DASHES = [
+      [12,138,24],[88,136,28],[196,142,20],[312,138,26],[442,140,22],
+      [48,162,24],[144,160,22],[288,164,26],[394,160,24],[478,166,22],
+      [20,188,26],[112,190,22],[226,186,20],[356,192,24],[462,186,26],
+      [62,216,26],[168,218,24],[284,214,22],[416,218,26],[490,214,20],
+      [18,244,24],[124,246,22],[244,242,26],[362,248,24],[468,242,26],
+      [44,272,26],[166,274,24],[298,270,22],[424,276,26],
+      [16,300,26],[110,304,24],[228,298,26],[344,302,24],[462,298,26],
+      [58,328,28],[172,330,24],[288,326,26],[404,332,26],[486,326,20],
+      [24,356,26],[140,358,28],[262,354,24],[378,358,26],[468,354,22]
+    ];
+
     function drawGameScene() {
       if (!document.getElementById('game').classList.contains('active')) {
         gameAnimRunning = false;
         return;
       }
       gameAnimRunning = true;
-      tAnim += 0.04;
-      pCtx.fillStyle = '#38bdf8'; pCtx.fillRect(0, 0, 520, 128);
-      pCtx.fillStyle = '#0ea5e9'; pCtx.fillRect(0, 130, 520, 250);
-      for (let i = 0; i < 12; i++) {
-        pCtx.fillStyle = i % 2 === 0 ? '#d97706' : '#b45309';
-        pCtx.fillRect(98 + i * 24, 145 + i * 11, 38, 26);
+      tAnim += 0.035;
+
+      // 1. Sky gradient bands
+      pxRect(0, 0, 520, 42, '#78c6f7');
+      pxRect(0, 42, 520, 42, '#9ad9fb');
+      pxRect(0, 84, 520, 42, '#bfe8fc');
+
+      // Peeking pale yellow sun on top-right
+      pxRect(438, 42, 24, 18, '#fef08a');
+      // Small white pixel cloud under center of banner
+      pxRect(246, 44, 34, 8, '#ffffff');
+      pxRect(250, 40, 26, 4, '#ffffff');
+
+      // 2. Three layered snow-capped mountains
+      drawPixelMountain(92, 68, 124, 62, 18);
+      drawPixelMountain(254, 62, 124, 82, 20);
+      drawPixelMountain(408, 70, 124, 68, 16);
+
+      // 3. Distant green shoreline strip + grey rocks
+      pxRect(0, 122, 520, 6, '#15803d');
+      for (let gx = 0; gx < 520; gx += 16) {
+        pxRect(gx + 2, 122, 10, 4, '#4ade80');
       }
-      const bob = Math.sin(tAnim * 2.5) * 3;
-      pCtx.fillStyle = '#f8fafc'; pCtx.fillRect(250, 185 + bob, 36, 42);
-      pCtx.fillStyle = '#fde68a'; pCtx.fillRect(248, 150 + bob, 40, 36);
-      pCtx.fillStyle = playerGender === 'female' ? '#6b341c' : '#1f2937';
-      pCtx.fillRect(246, 144 + bob, 44, 14);
+      // Left & right grey shoreline slabs
+      pxRect(22, 120, 38, 18, '#475569');
+      pxRect(22, 120, 38, 4, '#64748b');
+      pxRect(432, 122, 34, 16, '#475569');
+      pxRect(432, 122, 34, 4, '#64748b');
+
+      // 4. Layered ocean water bands
+      pxRect(0, 128, 520, 38, '#28b2ea');
+      pxRect(0, 166, 520, 56, '#1590d1');
+      pxRect(0, 222, 520, 74, '#0d73b2');
+      pxRect(0, 296, 520, 84, '#095e96');
+
+      // Gently drifting horizontal water ripples
+      const drift = Math.sin(tAnim * 0.9) * 8;
+      for (let i = 0; i < WATER_DASHES.length; i++) {
+        const [wx, wy, ww] = WATER_DASHES[i];
+        const dir = i % 2 === 0 ? 1 : -1;
+        pxRect(((wx + drift * dir) % 520 + 520) % 520, wy, ww, 3, '#bae6fd');
+      }
+
+      // 5. Back wooden support pilings dipping into water
+      const bobLily = Math.sin(tAnim * 1.4) * 1.5;
+      pxRect(92, 158, 10, 62, '#451a03');
+      pxRect(94, 158, 4, 62, '#5c2808');
+
+      // Lily pad tucked behind lower-right pier
+      drawLilyPad(396, 250, 26, 5.2, bobLily);
+
+      // 6. Diagonal 3D wooden pier bridge (upper-left -> lower-right)
+      const steps = 13;
+      for (let i = 0; i < steps; i++) {
+        const px = 112 + i * 21;
+        const py = 134 + i * 11.2;
+        if (i === 5) {
+          // Middle support piling
+          pxRect(px + 2, py + 24, 10, 62, '#451a03');
+          pxRect(px + 4, py + 24, 4, 62, '#5c2808');
+        }
+        if (i === 11) {
+          // Lower-right support piling
+          pxRect(px + 18, py + 28, 10, 60, '#451a03');
+          pxRect(px + 20, py + 28, 4, 60, '#5c2808');
+        }
+        drawPierPlank(px, py, 36, 20, 12, i % 2 === 0);
+      }
+
+      // 7. Foreground lily pads matching exact screenshot placement
+      drawLilyPad(96, 254, 28, 5.5, bobLily);
+      drawLilyPad(134, 282, 27, 5.5, -bobLily);
+      drawLilyPad(228, 256, 28, 6.0, bobLily * 0.8);
+
+      // 8. Chibi doctor standing squarely on plank #7 & black pixel cat sitting on plank #10
+      const idleBob = Math.round(Math.sin(tAnim * 2.2) * 2);
+      const wag = Math.sin(tAnim * 3.8) > 0 ? -2 : 0;
+      drawChibiDoctor(272, 214, playerGender, idleBob);
+      drawPixelCat(344, 256, idleBob, wag);
+
       requestAnimationFrame(drawGameScene);
     }
     function ensureGameLoop() {
@@ -1946,9 +2656,14 @@
       const msg = val ? 'Lưu Gemini API Key này cho thiết bị hiện tại?' : 'Xóa Gemini API Key khỏi thiết bị hiện tại?';
       askInAppSave(msg, () => {
         GEMINI_API_KEY = val;
-        if (val) localStorage.setItem('bioquest_gemini_key', val);
-        else localStorage.removeItem('bioquest_gemini_key');
-        showToast(val ? 'Đã lưu API Key' : 'Đã xóa API Key');
+        if (val) {
+          localStorage.setItem('bioquest_gemini_key', val);
+          ensureGameBuffer(false);
+          ensureExamBuffer(false);
+        } else {
+          localStorage.removeItem('bioquest_gemini_key');
+        }
+        showToast(val ? 'Đã lưu API Key & tự động nạp đệm AI' : 'Đã xóa API Key');
       }, val ? 'Lưu ngay' : 'Xóa key');
     }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeApiKeyModal(); });
@@ -2013,7 +2728,16 @@
       if (id === 'wiki') renderWikiGrid();
       if (id === 'lab') { renderLabControls(); renderLab(); }
       if (id === 'library') renderLibrary();
-      if (id === 'exam' && !activeExam) renderExam();
+      // Check: trigger proactive AI buffer refill on switching into exam or game if needed
+      if (id === 'exam') {
+        if (!activeExam) renderExam();
+        updateBufferBadges();
+        ensureExamBuffer(false);
+      }
+      if (id === 'game') {
+        updateBufferBadges();
+        ensureGameBuffer(false);
+      }
     }
 
     document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -2046,6 +2770,9 @@
       renderWikiGrid();
       setLabMode('abo');
       ensureGameLoop();
+      // Chủ động nạp đệm AI ngay khi vào app (có tư liệu thư viện thì kèm theo, không có vẫn tự nạp)
+      ensureGameBuffer(false);
+      ensureExamBuffer(false);
     });
   </script>
 </body>
