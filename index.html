@@ -142,6 +142,15 @@
     .source-tag { display: inline-block; font-size: 0.72rem; padding: 1px 7px; border-radius: 999px; font-weight: 700; margin-left: 0.35rem; background: rgba(2,132,199,0.14); color: var(--cyan); }
     .source-tag.ai { background: rgba(16,185,129,0.15); color: var(--accent-text); }
     .source-tag.lib { background: rgba(217,119,6,0.16); color: var(--amber); }
+    /* Crisp biology/math formula formatting (fractions, superscripts, subscripts, underline) */
+    .gen-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.08; font-size: 0.84em; margin: 0 2px; padding: 0 1px; }
+    .gen-frac .gen-num { border-bottom: 1.4px solid currentColor; padding: 0 3px 1px; width: 100%; text-align: center; }
+    .gen-frac .gen-den { padding: 1px 3px 0; width: 100%; text-align: center; }
+    .bio-u { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1.4px; }
+    .bio-over { text-decoration: overline; }
+    sup, sub { font-size: 0.72em; line-height: 0; position: relative; vertical-align: baseline; }
+    sup { top: -0.45em; }
+    sub { bottom: -0.22em; }
 
     /* LAB */
     .filter-pills, .exam-subtabs { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
@@ -796,6 +805,94 @@
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
+
+    // Universal biology/math formatter: turns raw LaTeX ($...$, \frac{}{}, \underline{}, ^, _, symbols) & markdown into crisp HTML (XSS-safe)
+    const BIO_NO_LATEX_RULE = 'QUY ƯỚC KÍ HIỆU: KHÔNG dùng LaTeX (KHÔNG dùng $, \\frac, \\underline, \\text, ^, _). Viết trực tiếp kí hiệu Sinh học chuẩn Unicode dễ đọc như: AB/ab, Ab/aB, XᴰXᵈ, XᴰYᵈ, IᴬIᴼ, IᴮIᴼ, CO₂, H₂O, ¹⁵N, ¹⁴N, ×, →, ≤, ≥, ≠, %.';
+
+    function formatBioText(raw, allowNewlines = false) {
+      let s = String(raw ?? '');
+      // Recover LaTeX commands accidentally corrupted by JSON escape characters (\f -> form-feed, \t -> tab, \b -> backspace, \r -> CR)
+      s = s.replace(/\x0c(?=rac\{|rac\s)/g, '\\f');
+      s = s.replace(/\t(?=imes\b|ext\{|frac\{|o\b)/g, '\\t');
+      s = s.replace(/\x08(?=eta\b)/g, '\\b');
+      s = s.replace(/\r(?=ightarrow\b|ight\b)/g, '\\r');
+      // Fix double-escaped backslashes sometimes produced by JSON
+      s = s.replace(/\\\\(?=(?:frac|dfrac|tfrac|underline|overline|text|mathrm|mathbf|textit|mathit|sqrt|times|cdot|div|pm|to|rightarrow|longrightarrow|leftrightarrow|Rightarrow|leq|le|geq|ge|neq|ne|approx|alpha|beta|gamma|delta|Delta|mu|pi|Sigma|Omega|circ|prime|female|male|left|right|quad|qquad|%))/g, '\\');
+
+      // Strip math delimiters wrapping expressions ($...$, $$...$$, \(...\), \[...\]) without stripping literal prices like $100
+      s = s.replace(/\\\[([\s\S]+?)\\\]/g, '$1');
+      s = s.replace(/\\\(([\s\S]+?)\\\)/g, '$1');
+      s = s.replace(/\$\$([\s\S]+?)\$\$/g, '$1');
+      s = s.replace(/\$([^$\n]+?)\$/g, (m, inner) => {
+        if (/[\\^_{}]/.test(inner) || /^[A-Za-z0-9+\-*/=<>.,()\s]+$/.test(inner.trim()) && !/^\s*\d/.test(inner)) {
+          return inner;
+        }
+        return m;
+      });
+
+      // Escape HTML FIRST for full XSS safety
+      let h = escapeHtml(s);
+
+      // Clean spacing commands & \left / \right
+      h = h.replace(/\\left|\\right|\\quad|\\qquad|\\,|\\;|\\!/g, '');
+      h = h.replace(/\\%/g, '%');
+
+      // Common LaTeX symbols -> crisp Unicode
+      const symMap = [
+        [/\\times(?![a-zA-Z])/g, '×'],
+        [/\\cdot(?![a-zA-Z])/g, '·'],
+        [/\\div(?![a-zA-Z])/g, '÷'],
+        [/\\pm(?![a-zA-Z])/g, '±'],
+        [/\\longrightarrow|\\rightarrow|\\to(?![a-zA-Z])/g, '→'],
+        [/\\leftrightarrow(?![a-zA-Z])/g, '↔'],
+        [/\\Rightarrow(?![a-zA-Z])/g, '⇒'],
+        [/\\leq|\\le(?![a-zA-Z])/g, '≤'],
+        [/\\geq|\\ge(?![a-zA-Z])/g, '≥'],
+        [/\\neq|\\ne(?![a-zA-Z])/g, '≠'],
+        [/\\approx(?![a-zA-Z])/g, '≈'],
+        [/\\alpha(?![a-zA-Z])/g, 'α'],
+        [/\\beta(?![a-zA-Z])/g, 'β'],
+        [/\\gamma(?![a-zA-Z])/g, 'γ'],
+        [/\\delta(?![a-zA-Z])/g, 'δ'],
+        [/\\Delta(?![a-zA-Z])/g, 'Δ'],
+        [/\\mu(?![a-zA-Z])/g, 'μ'],
+        [/\\pi(?![a-zA-Z])/g, 'π'],
+        [/\\Sigma(?![a-zA-Z])/g, 'Σ'],
+        [/\\Omega(?![a-zA-Z])/g, 'Ω'],
+        [/\\circ(?![a-zA-Z])/g, '°'],
+        [/\\prime(?![a-zA-Z])/g, '′'],
+        [/\\female(?![a-zA-Z])/g, '♀'],
+        [/\\male(?![a-zA-Z])/g, '♂']
+      ];
+      for (const [re, rep] of symMap) h = h.replace(re, rep);
+
+      // Iterate to cleanly resolve nested \text{}, \frac{}{}, \underline{}, \overline{}, \sqrt{}, ^{}, _{}
+      for (let pass = 0; pass < 3; pass++) {
+        h = h.replace(/\\(?:text|mathrm)\{([^{}]*)\}/g, '$1');
+        h = h.replace(/\\mathbf\{([^{}]*)\}/g, '<strong>$1</strong>');
+        h = h.replace(/\\(?:textit|mathit)\{([^{}]*)\}/g, '<em>$1</em>');
+        h = h.replace(/\\underline\{([^{}]*)\}/g, '<u class="bio-u">$1</u>');
+        h = h.replace(/\\overline\{([^{}]*)\}/g, '<span class="bio-over">$1</span>');
+        h = h.replace(/\\sqrt\{([^{}]*)\}/g, '√($1)');
+        h = h.replace(/\\(?:d|t)?frac\{([^{}]*)\}\{([^{}]*)\}/g, '<span class="gen-frac"><span class="gen-num">$1</span><span class="gen-den">$2</span></span>');
+        h = h.replace(/\^\{([^{}]*)\}/g, '<sup>$1</sup>');
+        h = h.replace(/_\{([^{}]*)\}/g, '<sub>$1</sub>');
+      }
+
+      // Single-token unbraced superscripts (e.g. X^DY^d, I^AI^B, 2^n, 10^6)
+      h = h.replace(/([A-Za-z0-9\)>\]])\^([A-Za-z0-9′]|[+\-])/g, '$1<sup>$2</sup>');
+      // Single-token unbraced subscripts (e.g. CO_2, H_2O, F_1, H_m)
+      h = h.replace(/([A-Za-z\)>\]])_([0-9]|[a-zA-Z](?![a-zA-Z]))/g, '$1<sub>$2</sub>');
+
+      // Basic Markdown bold **...** & inline code `...`
+      h = h.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      h = h.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+      // Clean any stray single backslashes before plain letters from unsupported LaTeX wrappers
+      h = h.replace(/\\(?=[a-zA-Z])/g, '');
+      if (allowNewlines) h = h.replace(/\n/g, '<br>');
+      return h;
+    }
     const userKey = () => (currentUser?.uid || currentUser?.email || 'guest').replace(/[^a-zA-Z0-9_-]/g, '_');
     const isOwner = () => Boolean(currentUser?.email && currentUser.email.toLowerCase() === OWNER_EMAIL.toLowerCase());
 
@@ -874,6 +971,7 @@
       if (!key) throw new Error('Chưa cấu hình Gemini API Key.');
       const payload = {
         contents: isChat ? partsOrMessages : [{ parts: partsOrMessages }],
+        ...(isChat ? { systemInstruction: { parts: [{ text: 'Bạn là Dr. Coda, trợ lý gia sư Sinh học THPT thông minh và thân thiện. ' + BIO_NO_LATEX_RULE }] } } : {}),
         generationConfig: {
           maxOutputTokens: maxTokens,
           temperature: 0.4,
@@ -1114,9 +1212,9 @@
         if (GEMINI_API_KEY) {
           try {
             const ai = await callGeminiAPI([{
-              text: `Tổng hợp ngắn gọn lý thuyết trọng tâm cho học sinh THPT từ các câu sai:\n${list.slice(0, 10).map((m) => `- [${m.topic}] ${m.question} (Sai: ${m.userAnswer}, Đúng: ${m.correctAnswer})`).join('\n')}`
+              text: `Tổng hợp ngắn gọn lý thuyết trọng tâm cho học sinh THPT từ các câu sai.\n${BIO_NO_LATEX_RULE}\n${list.slice(0, 10).map((m) => `- [${m.topic}] ${m.question} (Sai: ${m.userAnswer}, Đúng: ${m.correctAnswer})`).join('\n')}`
             }], false, 850);
-            text += `<hr style="margin:0.6rem 0;border:none;border-top:1px solid var(--border);">${escapeHtml(ai).replace(/\n/g, '<br>')}`;
+            text += `<hr style="margin:0.6rem 0;border:none;border-top:1px solid var(--border);">${formatBioText(ai, true)}`;
           } catch (err) {
             showToast(`Không gọi được AI (${err.message}), dùng bản tổng hợp cục bộ.`, true);
           }
@@ -1147,11 +1245,11 @@
             <span><strong>${escapeHtml(m.source)}</strong> • <span class="cat-pill">${escapeHtml(m.topic)}</span> • Sai ${m.count || 1} lần</span>
             <span>${m.reviewed ? '✅ Đã ôn' : '⏳ Chưa ôn'}</span>
           </div>
-          <h4>${escapeHtml(m.question)}</h4>
+          <h4>${formatBioText(m.question)}</h4>
           ${m.imageUrl ? `<img src="${escapeHtml(m.imageUrl)}" class="q-media-img" alt="Ảnh câu hỏi"/>` : ''}
           <div class="mistake-diff">
-            <div class="diff-bad"><strong>Bạn chọn:</strong> ${escapeHtml(m.userAnswer || '(Trống)')}</div>
-            <div class="diff-good"><strong>Đáp án đúng:</strong> ${escapeHtml(m.correctAnswer || '')}</div>
+            <div class="diff-bad"><strong>Bạn chọn:</strong> ${formatBioText(m.userAnswer || '(Trống)')}</div>
+            <div class="diff-good"><strong>Đáp án đúng:</strong> ${formatBioText(m.correctAnswer || '')}</div>
           </div>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
             <button class="btn-secondary" onclick="openWikiForTerm('${escapeHtml(m.topic)}')">📖 Tra lý thuyết</button>
@@ -1201,7 +1299,7 @@
         spot.innerHTML = '<div class="glass wiki-card highlight">Đang tra cứu...</div>';
         try {
           const parsed = parseRobustJson(await callGeminiAPI([{
-            text: `Giải thích ngắn gọn thuật ngữ Sinh học THPT "${raw}". Trả về JSON đúng định dạng {"term":"...","formula":"...","summary":"..."}`
+            text: `Giải thích ngắn gọn thuật ngữ Sinh học THPT "${raw}". ${BIO_NO_LATEX_RULE} Trả về JSON đúng định dạng {"term":"...","formula":"...","summary":"..."}`
           }], false, 650, true));
           if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) entry = parsed;
         } catch (err) {
@@ -1213,7 +1311,7 @@
       if (!entry) {
         entry = { term: raw, formula: 'Cần Gemini API Key cho thuật ngữ mới', summary: 'Hãy nhập API Key để tra cứu không giới hạn.' };
       }
-      spot.innerHTML = `<div class="glass wiki-card highlight"><h3>🔎 ${escapeHtml(entry.term || raw)}</h3><div class="wiki-formula">${escapeHtml(entry.formula || '')}</div><p>${escapeHtml(entry.summary || '')}</p></div>`;
+      spot.innerHTML = `<div class="glass wiki-card highlight"><h3>🔎 ${formatBioText(entry.term || raw)}</h3><div class="wiki-formula">${formatBioText(entry.formula || '')}</div><p>${formatBioText(entry.summary || '', true)}</p></div>`;
       renderWikiGrid();
     }
 
@@ -1225,9 +1323,9 @@
       const all = [...hist, ...SEED_WIKI];
       document.getElementById('wikiGrid').innerHTML = all.map((a) => `
         <article class="glass wiki-card clickable" data-term="${escapeHtml(a.term)}" onclick="openWikiForTerm(this.dataset.term)">
-          <h4>${escapeHtml(a.term)}</h4>
-          <div class="wiki-formula">${escapeHtml(a.formula)}</div>
-          <p style="font-size:0.86rem;color:var(--text-muted);">${escapeHtml(a.summary)}</p>
+          <h4>${formatBioText(a.term)}</h4>
+          <div class="wiki-formula">${formatBioText(a.formula)}</div>
+          <p style="font-size:0.86rem;color:var(--text-muted);">${formatBioText(a.summary)}</p>
         </article>
       `).join('');
     }
@@ -1992,6 +2090,7 @@ PHÂN HÓA ĐỘ KHÓ RẤT QUAN TRỌNG:
 - "tfs" (2 câu Đúng/Sai): BẮT BUỘC DÀI, KHÓ, CÓ TÍNH ĐÁNH ĐỐ (cả lý thuyết bẫy lẫn tính toán nhiều bước).
 - "shorts" (3 câu Điền số ngắn): BẮT BUỘC KHÓ, DÀI, ĐÁNH ĐỐ (tính toán nhiều bước hoặc bẫy điều kiện sinh học/xác suất có điều kiện).
 KHÔNG được trùng lặp hoặc gần giống với các câu sau: ${recentAvoid || '(chưa có)'}${libContext}
+${BIO_NO_LATEX_RULE}
 Trả về JSON đúng cấu trúc:
 {
   "mcqs": [{"q":"[Lớp 10/11/12] ...","opts":["...","...","...","..."],"ans":0,"topic":"molecular|mendel|morgan|abo|physiology|ecology"}],
@@ -2059,6 +2158,7 @@ Trả về JSON đúng cấu trúc:
         const prompt = `Tạo 4 câu trắc nghiệm Sinh học THPT cho game Path of Medicine, kiến thức trải dài từ LỚP 10 (tế bào, enzim, phân bào, vi sinh), LỚP 11 (sinh lí thực vật & động vật), đến LỚP 12 (di truyền, tiến hóa, sinh thái).
 Phân hóa độ khó: ít câu dễ (1 câu dễ/nhận biết, 2 câu trung bình/thông hiểu, 1 câu khó/vận dụng cao đánh đố).
 KHÔNG trùng lặp với: ${recentAvoid || '(chưa có)'}${libContext}
+${BIO_NO_LATEX_RULE}
 Trả về JSON mảng: [{"q":"[Lớp 10/11/12] ...","opts":["...","...","...","..."],"ans":0,"exp":"Giải thích ngắn","topic":"abo|mendel|morgan|molecular|physiology|ecology"}]`;
         const arr = parseRobustJson(await callGeminiAPI([{ text: prompt }], false, 1500, true));
         let added = 0;
@@ -2217,18 +2317,18 @@ Trả về JSON mảng: [{"q":"[Lớp 10/11/12] ...","opts":["...","...","...","
       if (!activeExam) activeExam = buildExamData();
       const { mcqs, tfs, shorts } = activeExam;
       let html = `<h3 class="text-emerald" style="margin-bottom:0.6rem;">${appLang === 'en' ? 'PART I. Multiple Choice — Grades 10–12, light theory & calc (18 Qs • 4.5 pts)' : 'PHẦN I. Trắc nghiệm — Lớp 10–12, lý thuyết & tính nhẹ (18 câu • 4,5 điểm)'}</h3>` + mcqs.map((q, i) => `
-        <div class="glass question-item"><strong>${appLang === 'en' ? 'Q' : 'Câu'} ${i + 1}.</strong>${renderSourceTag(q.sourceTag)} ${escapeHtml(q.q)}
+        <div class="glass question-item"><strong>${appLang === 'en' ? 'Q' : 'Câu'} ${i + 1}.</strong>${renderSourceTag(q.sourceTag)} ${formatBioText(q.q)}
           ${q.img ? `<img src="${escapeHtml(q.img)}" class="q-media-img" alt="Hình đề"/>` : ''}
-          <div class="mcq-opts">${q.opts.map((o, oi) => `<label><input type="radio" name="mcq_${i}" value="${oi}" /> ${String.fromCharCode(65 + oi)}. ${escapeHtml(o)}</label>`).join('')}</div>
-          <div class="exam-solution-box" id="sol_mcq_${i}">${appLang === 'en' ? 'Answer' : 'Đáp án đúng'}: ${String.fromCharCode(65 + q.ans)}. ${escapeHtml(q.opts[q.ans])}</div>
+          <div class="mcq-opts">${q.opts.map((o, oi) => `<label><input type="radio" name="mcq_${i}" value="${oi}" /> ${String.fromCharCode(65 + oi)}. ${formatBioText(o)}</label>`).join('')}</div>
+          <div class="exam-solution-box" id="sol_mcq_${i}">${appLang === 'en' ? 'Answer' : 'Đáp án đúng'}: ${String.fromCharCode(65 + q.ans)}. ${formatBioText(q.opts[q.ans])}</div>
         </div>`).join('');
       html += `<h3 class="text-emerald" style="margin:1.1rem 0 0.6rem;">${appLang === 'en' ? 'PART II. True / False — Long, hard & tricky (4 Qs • 4.0 pts)' : 'PHẦN II. Đúng / Sai — Dài, khó & đánh đố (4 câu • 4,0 điểm)'}</h3>` + tfs.map((g, gi) => `
-        <div class="glass question-item"><strong>${appLang === 'en' ? 'Q' : 'Câu'} ${gi + 1}.</strong>${renderSourceTag(g.sourceTag)} ${escapeHtml(g.lead)}
-          ${g.items.map((it, ii) => `<div class="tf-row"><span>${escapeHtml(it)}</span><span><label><input type="radio" name="tf_${gi}_${ii}" value="true"/> ${appLang === 'en' ? 'True' : 'Đúng'}</label> <label><input type="radio" name="tf_${gi}_${ii}" value="false"/> ${appLang === 'en' ? 'False' : 'Sai'}</label></span></div>`).join('')}
+        <div class="glass question-item"><strong>${appLang === 'en' ? 'Q' : 'Câu'} ${gi + 1}.</strong>${renderSourceTag(g.sourceTag)} ${formatBioText(g.lead)}
+          ${g.items.map((it, ii) => `<div class="tf-row"><span>${formatBioText(it)}</span><span><label><input type="radio" name="tf_${gi}_${ii}" value="true"/> ${appLang === 'en' ? 'True' : 'Đúng'}</label> <label><input type="radio" name="tf_${gi}_${ii}" value="false"/> ${appLang === 'en' ? 'False' : 'Sai'}</label></span></div>`).join('')}
           <div class="exam-solution-box" id="sol_tf_${gi}">${appLang === 'en' ? 'Key' : 'Khóa'}: ${g.keys.map((k, idx) => `${String.fromCharCode(97 + idx)}=${k ? (appLang === 'en' ? 'True' : 'Đúng') : (appLang === 'en' ? 'False' : 'Sai')}`).join(', ')}</div>
         </div>`).join('');
       html += `<h3 class="text-emerald" style="margin:1.1rem 0 0.6rem;">${appLang === 'en' ? 'PART III. Short Answer — Hard & tricky (6 Qs • 1.5 pts)' : 'PHẦN III. Điền số ngắn — Khó & đánh đố (6 câu • 1,5 điểm)'}</h3>` + shorts.map((q, si) => `
-        <div class="glass question-item"><strong>${appLang === 'en' ? 'Q' : 'Câu'} ${si + 1}.</strong>${renderSourceTag(q.sourceTag)} ${escapeHtml(q.q)}<br>
+        <div class="glass question-item"><strong>${appLang === 'en' ? 'Q' : 'Câu'} ${si + 1}.</strong>${renderSourceTag(q.sourceTag)} ${formatBioText(q.q)}<br>
           <input class="short-input" style="margin-top:0.45rem;" id="short_${si}" inputmode="decimal" placeholder="${appLang === 'en' ? 'Enter number...' : 'Nhập số...'}" />
           <div class="exam-solution-box" id="sol_short_${si}">${appLang === 'en' ? 'Answer' : 'Đáp án'}: ${q.ans}</div>
         </div>`).join('');
@@ -2348,7 +2448,7 @@ Trả về JSON mảng: [{"q":"[Lớp 10/11/12] ...","opts":["...","...","...","
       btn.disabled = true;
       try {
         const parts = [{
-          text: `Tạo 6 câu trắc nghiệm Sinh học bám sát PDF, ảnh ma trận & Thư Viện.\nYêu cầu: ${document.getElementById('matrixTextPrompt').value || 'Sinh học THPT'}\nPDF:\n${matrixPdfText}\nThư viện:\n${libraryCorpusText}\nTrả về JSON mảng [{"q":"...","opts":["...","...","...","..."],"ans":0,"exp":"..."}]`
+          text: `Tạo 6 câu trắc nghiệm Sinh học bám sát PDF, ảnh ma trận & Thư Viện.\nYêu cầu: ${document.getElementById('matrixTextPrompt').value || 'Sinh học THPT'}\n${BIO_NO_LATEX_RULE}\nPDF:\n${matrixPdfText}\nThư viện:\n${libraryCorpusText}\nTrả về JSON mảng [{"q":"...","opts":["...","...","...","..."],"ans":0,"exp":"..."}]`
         }];
         matrixImages.forEach((im) => parts.push({ inline_data: { mime_type: im.mimeType, data: im.base64 } }));
         const qs = parseRobustJson(await callGeminiAPI(parts, false, 2200, true));
@@ -2360,9 +2460,9 @@ Trả về JSON mảng: [{"q":"[Lớp 10/11/12] ...","opts":["...","...","...","
           : '';
         box.innerHTML = refImgsHtml + qs.map((q, i) => `
           <div class="glass question-item">
-            <strong>Câu ${i + 1}.</strong> ${escapeHtml(q.q)}
-            <div class="mcq-opts">${(q.opts || []).map((o, oi) => `<label><input type="radio" name="mx_${i}" value="${oi}"/> ${String.fromCharCode(65 + oi)}. ${escapeHtml(o)}</label>`).join('')}</div>
-            <div class="exam-solution-box" id="sol_mx_${i}">Khóa: ${String.fromCharCode(65 + (q.ans ?? 0))}. 💡 ${escapeHtml(q.exp || '')}</div>
+            <strong>Câu ${i + 1}.</strong> ${formatBioText(q.q)}
+            <div class="mcq-opts">${(q.opts || []).map((o, oi) => `<label><input type="radio" name="mx_${i}" value="${oi}"/> ${String.fromCharCode(65 + oi)}. ${formatBioText(o)}</label>`).join('')}</div>
+            <div class="exam-solution-box" id="sol_mx_${i}">Khóa: ${String.fromCharCode(65 + (q.ans ?? 0))}. 💡 ${formatBioText(q.exp || '', true)}</div>
           </div>
         `).join('') + '<button class="submit-exam-btn" onclick="gradeMatrixExam()">CHẤM ĐIỂM & XEM GIẢI THÍCH</button><div id="matrixScoreOut" style="text-align:center;font-weight:800;margin-top:0.7rem;"></div>';
       } catch (e) {
@@ -2461,11 +2561,11 @@ Trả về JSON mảng: [{"q":"[Lớp 10/11/12] ...","opts":["...","...","...","
       if (!timedOut && pickedIdx === q.ans) {
         gameScore += 10;
         gameStreak++;
-        exp.textContent = '✓ ' + q.exp;
+        exp.innerHTML = '✅ ' + formatBioText(q.exp, true);
       } else {
         gameStreak = 0;
         gameHearts = Math.max(0, gameHearts - 1);
-        exp.textContent = (timedOut ? '⏰ Hết giờ! ' : '✗ ') + q.exp;
+        exp.innerHTML = (timedOut ? '⏰ Hết giờ! ' : '❌ ') + formatBioText(q.exp, true);
         recordMistake({
           source: 'Path of Medicine',
           question: q.q,
@@ -2534,7 +2634,7 @@ Trả về JSON mảng: [{"q":"[Lớp 10/11/12] ...","opts":["...","...","...","
       lastGameTerm = q.topic;
       lastGameImg = imgUrl;
       const srcTag = q.sourceTag ? ` [${q.sourceTag}]` : '';
-      document.getElementById('gameQuestion').innerHTML = `Câu ${gameLevel}:${renderSourceTag(q.sourceTag || 'Cơ bản')} ${escapeHtml(q.q)}`;
+      document.getElementById('gameQuestion').innerHTML = `Câu ${gameLevel}:${renderSourceTag(q.sourceTag || 'Cơ bản')} ${formatBioText(q.q)}`;
       const imgEl = document.getElementById('gameQuestionImg');
       if (imgUrl) { imgEl.src = imgUrl; imgEl.classList.remove('hidden'); } else imgEl.classList.add('hidden');
 
@@ -2544,7 +2644,7 @@ Trả về JSON mảng: [{"q":"[Lớp 10/11/12] ...","opts":["...","...","...","
         const b = document.createElement('button');
         b.className = 'rpg-opt';
         b.dataset.ok = i === q.ans ? '1' : '0';
-        b.innerHTML = `<strong>${String.fromCharCode(65 + i)}.</strong> <span>${escapeHtml(opt)}</span>`;
+        b.innerHTML = `<strong>${String.fromCharCode(65 + i)}.</strong> <span>${formatBioText(opt)}</span>`;
         b.onclick = () => { if (!answered) revealGameAnswer(i, false); };
         box.appendChild(b);
       });
@@ -2906,7 +3006,7 @@ Trả về JSON mảng: [{"q":"[Lớp 10/11/12] ...","opts":["...","...","...","
       const cur = chatSessions.find((s) => s.id === activeChatId) || chatSessions[0];
       const msgBox = document.getElementById('chatMessages');
       msgBox.innerHTML = (cur?.messages || []).map((m) =>
-        `<div class="msg ${m.role === 'user' ? 'user' : 'bot'}">${escapeHtml(m.text).replace(/\n/g, '<br>')}${m.img ? `<img src="${escapeHtml(m.img)}" class="msg-img" alt="Ảnh đính kèm"/>` : ''}</div>`
+        `<div class="msg ${m.role === 'user' ? 'user' : 'bot'}">${formatBioText(m.text, true)}${m.img ? `<img src="${escapeHtml(m.img)}" class="msg-img" alt="Ảnh đính kèm"/>` : ''}</div>`
       ).join('') + (chatBusy ? '<div class="msg bot" style="opacity:0.7;">Dr. Coda đang suy nghĩ...</div>' : '');
       msgBox.scrollTop = msgBox.scrollHeight;
     }
