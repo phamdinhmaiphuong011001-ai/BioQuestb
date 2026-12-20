@@ -1803,46 +1803,119 @@
       }
     }
 
+    // Strip heavy inline base64 images before saving to localStorage/Firestore (imgRef + cropBox re-renders them on demand!)
+    function stripHeavyBufItem(item) {
+      if (!item || typeof item !== 'object') return item;
+      const copy = { ...item };
+      if (typeof copy.croppedImg === 'string' && copy.croppedImg.startsWith('data:image/')) delete copy.croppedImg;
+      if (typeof copy.img === 'string' && copy.img.startsWith('data:image/')) copy.img = '';
+      if (typeof copy.imageUrl === 'string' && copy.imageUrl.startsWith('data:image/')) copy.imageUrl = '';
+      return copy;
+    }
+
+    function safeSetLocal(key, val) {
+      try {
+        localStorage.setItem(key, val);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function pruneOldLocalCaches(keepKey) {
+      try {
+        const drop = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const lk = localStorage.key(i);
+          if (!lk) continue;
+          // Clear heavy optional caches from other users or oversized token arrays first
+          if (/^bioquest_(tokens|gamebuf|exambuf)_/.test(lk) && !lk.endsWith('_' + keepKey)) drop.push(lk);
+        }
+        drop.forEach((d) => localStorage.removeItem(d));
+        // Also strip inline image blobs from stored chats if present
+        const chatKey = `bioquest_chats_${keepKey}`;
+        const rawChats = localStorage.getItem(chatKey);
+        if (rawChats && rawChats.includes('data:image/')) {
+          const parsed = JSON.parse(rawChats);
+          if (Array.isArray(parsed)) {
+            const slim = parsed.slice(0, 10).map((s) => ({
+              ...s,
+              messages: (s.messages || []).slice(-30).map((m) => ({
+                ...m,
+                img: (typeof m.img === 'string' && m.img.startsWith('data:image/')) ? '' : (m.img || '')
+              }))
+            }));
+            localStorage.setItem(chatKey, JSON.stringify(slim));
+          }
+        }
+      } catch (_) {}
+    }
+
     function saveUserData(syncCloud = true) {
       updateMistakeBadge();
       // Strict guest privacy: do NOT persist progress or personal data when logged out
       if (!currentUser) return;
       const k = userKey();
-      try {
-        localStorage.setItem(`bioquest_mistakes_${k}`, JSON.stringify(mistakeLog.slice(0, 300)));
-        localStorage.setItem(`bioquest_mem_${k}`, JSON.stringify(activityMemory));
-        localStorage.setItem(`bioquest_synthesis_${k}`, customTheorySynthesis);
-        localStorage.setItem(`bioquest_game_${k}`, JSON.stringify({ gameLevel, gameScore, gameStreak, gameCorrect, gameAttempted, gameCertUnlocked, remain5050, remainAdrenaline, playerGender }));
-        localStorage.setItem(`bioquest_seen_${k}`, JSON.stringify([...seenQuestionKeys].slice(-2500)));
-        localStorage.setItem(`bioquest_tokens_${k}`, JSON.stringify(seenTokenSets.slice(-350).map((s) => [...s])));
-        localStorage.setItem(`bioquest_asked_${k}`, JSON.stringify(recentAskedReadable.slice(-80)));
-        localStorage.setItem(`bioquest_anssig_${k}`, JSON.stringify(recentAnswerSigs.slice(-120)));
-        localStorage.setItem(`bioquest_micro_${k}`, JSON.stringify(usedMicroTopics.slice(-80)));
-        localStorage.setItem(`bioquest_recentg_${k}`, JSON.stringify(recentGameKeys.slice(-300)));
-        localStorage.setItem(`bioquest_recente_${k}`, JSON.stringify(recentExamKeys.slice(-300)));
-        localStorage.setItem(`bioquest_gamebuf_${k}`, JSON.stringify({
-          vi: (gameAiBuffers.vi || []).slice(0, 30),
-          en: (gameAiBuffers.en || []).slice(0, 30)
+      const slimMistakes = mistakeLog.slice(0, 200).map(stripHeavyBufItem);
+      const slimGameBuf = {
+        vi: (gameAiBuffers.vi || []).slice(0, 25).map(stripHeavyBufItem),
+        en: (gameAiBuffers.en || []).slice(0, 25).map(stripHeavyBufItem)
+      };
+      const slimExamBuf = {
+        vi: {
+          mcqs: (examAiBuffers.vi.mcqs || []).slice(0, 32).map(stripHeavyBufItem),
+          tfs: (examAiBuffers.vi.tfs || []).slice(0, 10),
+          shorts: (examAiBuffers.vi.shorts || []).slice(0, 14)
+        },
+        en: {
+          mcqs: (examAiBuffers.en.mcqs || []).slice(0, 32).map(stripHeavyBufItem),
+          tfs: (examAiBuffers.en.tfs || []).slice(0, 10),
+          shorts: (examAiBuffers.en.shorts || []).slice(0, 14)
+        }
+      };
+
+      const entries = [
+        [`bioquest_mistakes_${k}`, JSON.stringify(slimMistakes)],
+        [`bioquest_mem_${k}`, JSON.stringify(activityMemory)],
+        [`bioquest_synthesis_${k}`, customTheorySynthesis],
+        [`bioquest_game_${k}`, JSON.stringify({ gameLevel, gameScore, gameStreak, gameCorrect, gameAttempted, gameCertUnlocked, remain5050, remainAdrenaline, playerGender })],
+        [`bioquest_seen_${k}`, JSON.stringify([...seenQuestionKeys].slice(-1200))],
+        [`bioquest_asked_${k}`, JSON.stringify(recentAskedReadable.slice(-60))],
+        [`bioquest_anssig_${k}`, JSON.stringify(recentAnswerSigs.slice(-100))],
+        [`bioquest_micro_${k}`, JSON.stringify(usedMicroTopics.slice(-64))],
+        [`bioquest_recentg_${k}`, JSON.stringify(recentGameKeys.slice(-200))],
+        [`bioquest_recente_${k}`, JSON.stringify(recentExamKeys.slice(-200))],
+        [`bioquest_tokens_${k}`, JSON.stringify(seenTokenSets.slice(-180).map((s) => [...s]))],
+        [`bioquest_gamebuf_${k}`, JSON.stringify(slimGameBuf)],
+        [`bioquest_exambuf_${k}`, JSON.stringify(slimExamBuf)]
+      ];
+
+      let failed = false;
+      for (const [ek, ev] of entries) {
+        if (!safeSetLocal(ek, ev)) failed = true;
+      }
+      if (failed) {
+        // Auto-recover by pruning heavy image caches / other accounts' buffers & retrying core user data
+        pruneOldLocalCaches(k);
+        localStorage.removeItem(`bioquest_tokens_${k}`);
+        const criticalOk =
+          safeSetLocal(`bioquest_mistakes_${k}`, JSON.stringify(slimMistakes.slice(0, 100))) &&
+          safeSetLocal(`bioquest_game_${k}`, JSON.stringify({ gameLevel, gameScore, gameStreak, gameCorrect, gameAttempted, gameCertUnlocked, remain5050, remainAdrenaline, playerGender })) &&
+          safeSetLocal(`bioquest_synthesis_${k}`, customTheorySynthesis.slice(0, 80000));
+        // Retry smaller AI buffers silently without blocking user
+        safeSetLocal(`bioquest_gamebuf_${k}`, JSON.stringify({ vi: slimGameBuf.vi.slice(0, 12), en: slimGameBuf.en.slice(0, 12) }));
+        safeSetLocal(`bioquest_exambuf_${k}`, JSON.stringify({
+          vi: { mcqs: slimExamBuf.vi.mcqs.slice(0, 14), tfs: slimExamBuf.vi.tfs.slice(0, 6), shorts: slimExamBuf.vi.shorts.slice(0, 8) },
+          en: { mcqs: slimExamBuf.en.mcqs.slice(0, 14), tfs: slimExamBuf.en.tfs.slice(0, 6), shorts: slimExamBuf.en.shorts.slice(0, 8) }
         }));
-        localStorage.setItem(`bioquest_exambuf_${k}`, JSON.stringify({
-          vi: {
-            mcqs: (examAiBuffers.vi.mcqs || []).slice(0, 40),
-            tfs: (examAiBuffers.vi.tfs || []).slice(0, 12),
-            shorts: (examAiBuffers.vi.shorts || []).slice(0, 16)
-          },
-          en: {
-            mcqs: (examAiBuffers.en.mcqs || []).slice(0, 40),
-            tfs: (examAiBuffers.en.tfs || []).slice(0, 12),
-            shorts: (examAiBuffers.en.shorts || []).slice(0, 16)
-          }
-        }));
-      } catch (_) {
-        showToast(isEn() ? 'Browser storage is full, please clear old data.' : 'Bộ nhớ trình duyệt đã đầy, hãy xóa bớt dữ liệu cũ.', true);
+        if (!criticalOk) {
+          showToast(isEn() ? 'Browser storage is full, please clear site cache.' : 'Bộ nhớ trình duyệt đã đầy, hãy xóa bớt ảnh/chat cũ trong trình duyệt.', true);
+        }
       }
       if (syncCloud && db && currentUser) {
         db.collection('users').doc(currentUser.uid).set({
           email: currentUser.email,
-          mistakes: mistakeLog.slice(0, 120),
+          mistakes: slimMistakes.slice(0, 100),
           memory: activityMemory,
           synthesis: customTheorySynthesis,
           game: { gameLevel, gameScore, gameStreak, gameCorrect, gameAttempted, gameCertUnlocked, playerGender },
