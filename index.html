@@ -566,12 +566,12 @@
                 <p style="color:var(--text-muted); font-size:0.88rem;" data-i18n="handbook_desc">Sách lật tương tác — tra cứu nhanh kiến thức trọng tâm lớp 10, 11 và 12.</p>
               </div>
               <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-                <a class="btn-primary" style="text-decoration:none; display:inline-flex; align-items:center;" href="https://heyzine.com/flip-book/66a568c20a.html" target="_blank" rel="noopener noreferrer" id="handbookOpenLink" data-i18n="handbook_open">↗ Mở toàn màn hình</a>
+                <a class="btn-primary" style="text-decoration:none; display:inline-flex; align-items:center;" href="https://heyzine.com/flip-book/133aee2fd8.html" target="_blank" rel="noopener noreferrer" id="handbookOpenLink" data-i18n="handbook_open">↗ Mở toàn màn hình</a>
                 <button class="btn-secondary hidden" id="btnEditHandbookUrl" onclick="promptEditHandbookUrl()" data-i18n="handbook_edit">✏️ Đổi link</button>
               </div>
             </div>
             <div class="handbook-frame-wrap">
-              <iframe id="handbookIframe" class="handbook-frame" src="https://heyzine.com/flip-book/66a568c20a.html" title="Cẩm nang Sinh học BioQuest 2026" allowfullscreen="allowfullscreen" allow="clipboard-write; fullscreen"></iframe>
+              <iframe id="handbookIframe" class="handbook-frame" src="https://heyzine.com/flip-book/133aee2fd8.html" title="Cẩm nang Sinh học BioQuest 2026" allowfullscreen="allowfullscreen" allow="clipboard-write; fullscreen"></iframe>
             </div>
             <p style="font-size:0.8rem; color:var(--text-soft); margin-top:0.65rem;" data-i18n="handbook_note">Nếu trình duyệt chặn khung nhúng, nhấn nút "Mở toàn màn hình" ở góc trên bên phải để xem trực tiếp trên Heyzine.</p>
           </div>
@@ -702,7 +702,8 @@
     const IDB_NAME = 'bioquest_library_db_v3';
     const IDB_STORE = 'assets';
     const DEFAULT_THPT_SECONDS = 50 * 60;
-    const DEFAULT_HANDBOOK_URL = 'https://heyzine.com/flip-book/66a568c20a.html';
+    const DEFAULT_HANDBOOK_URL = 'https://heyzine.com/flip-book/133aee2fd8.html';
+    let publicConfigLoaded = false, publicConfigPromise = null;
 
     let currentUser = null, auth = null, db = null;
     let GEMINI_API_KEY = (localStorage.getItem('bioquest_gemini_key') || '').trim();
@@ -711,7 +712,12 @@
     let sharedCloudAiKey = '';
     let libSyncBusy = false;
     let appLang = localStorage.getItem('bioquest_lang') === 'en' ? 'en' : 'vi';
-    let handbookUrl = (localStorage.getItem('bioquest_handbook_url') || DEFAULT_HANDBOOK_URL).trim() || DEFAULT_HANDBOOK_URL;
+    let handbookUrl = (() => {
+      const saved = (localStorage.getItem('bioquest_handbook_url') || '').trim();
+      // Auto-migrate off the retired flipbook so existing browsers switch cleanly to the new handbook
+      if (!saved || saved.includes('66a568c20a')) return DEFAULT_HANDBOOK_URL;
+      return saved;
+    })();
     let pendingSaveAction = null;
     const blobUrlCache = new Map();
 
@@ -1021,12 +1027,13 @@
     function applyHandbookUrl() {
       const iframe = document.getElementById('handbookIframe');
       const link = document.getElementById('handbookOpenLink');
-      if (iframe && iframe.src !== handbookUrl) iframe.src = handbookUrl;
-      if (link) link.href = handbookUrl;
+      const url = handbookUrl || DEFAULT_HANDBOOK_URL;
+      if (iframe && iframe.src !== url) iframe.src = url;
+      if (link) link.href = url;
     }
     function promptEditHandbookUrl() {
       if (!requireOwner()) return;
-      const val = window.prompt('Nhập URL cẩm nang Flipbook (Heyzine hoặc link https://...):', handbookUrl);
+      const val = window.prompt('Nhập URL Cẩm nang Flipbook (Heyzine hoặc link https://...):', handbookUrl || DEFAULT_HANDBOOK_URL);
       if (!val) return;
       const trimmed = val.trim();
       if (!/^https?:\/\//i.test(trimmed)) {
@@ -1037,7 +1044,11 @@
       localStorage.setItem('bioquest_handbook_url', handbookUrl);
       applyHandbookUrl();
       if (db && isOwner()) {
-        db.collection('public_config').doc('handbook').set({ url: handbookUrl, updatedAt: Date.now(), ownerEmail: currentUser.email }, { merge: true }).catch(() => {});
+        db.collection('public_config').doc('handbook').set({
+          url: handbookUrl,
+          updatedAt: Date.now(),
+          ownerEmail: currentUser.email
+        }, { merge: true }).catch(() => {});
       }
       showToast('Đã cập nhật link Cẩm nang');
     }
@@ -1386,30 +1397,39 @@
     }
 
     async function loadPublicConfigFromCloud() {
-      if (!db) return;
-      try {
-        const hbSnap = await db.collection('public_config').doc('handbook').get();
-        if (hbSnap.exists && hbSnap.data()?.url && /^https?:\/\//i.test(hbSnap.data().url)) {
-          handbookUrl = hbSnap.data().url;
-          applyHandbookUrl();
-        }
-      } catch (_) {}
-      try {
-        const aiSnap = await db.collection('public_config').doc('ai').get();
-        if (aiSnap.exists) {
-          const d = aiSnap.data() || {};
-          if (typeof d.proxyUrl === 'string' && /^https?:\/\//i.test(d.proxyUrl.trim())) {
-            AI_PROXY_URL = d.proxyUrl.trim();
+      if (!db) { publicConfigLoaded = true; return; }
+      if (publicConfigPromise) return publicConfigPromise;
+      publicConfigPromise = (async () => {
+        try {
+          const hbSnap = await db.collection('public_config').doc('handbook').get();
+          if (hbSnap.exists) {
+            const hd = hbSnap.data() || {};
+            if (typeof hd.url === 'string' && /^https?:\/\//i.test(hd.url) && !hd.url.includes('66a568c20a')) {
+              handbookUrl = hd.url;
+              applyHandbookUrl();
+            }
           }
-          if (typeof d.sharedKey === 'string' && d.sharedKey.trim()) {
-            sharedCloudAiKey = d.sharedKey.trim();
+        } catch (_) {}
+        try {
+          const aiSnap = await db.collection('public_config').doc('ai').get();
+          if (aiSnap.exists) {
+            const d = aiSnap.data() || {};
+            if (typeof d.proxyUrl === 'string' && /^https?:\/\//i.test(d.proxyUrl.trim())) {
+              AI_PROXY_URL = d.proxyUrl.trim();
+            }
+            if (typeof d.sharedKey === 'string' && d.sharedKey.trim()) {
+              sharedCloudAiKey = d.sharedKey.trim();
+            }
+            if (isOwner()) {
+              if (d.proxyUrl && !localStorage.getItem('bioquest_ai_proxy')) AI_PROXY_URL = d.proxyUrl.trim();
+              if (d.sharedKey) shareKeyToCloud = true;
+            }
           }
-          if (isOwner()) {
-            if (d.proxyUrl && !localStorage.getItem('bioquest_ai_proxy')) AI_PROXY_URL = d.proxyUrl.trim();
-            if (d.sharedKey) shareKeyToCloud = true;
-          }
-        }
-      } catch (_) {}
+        } catch (_) {}
+        publicConfigLoaded = true;
+        publicConfigPromise = null;
+      })();
+      return publicConfigPromise;
     }
 
     // Self-heal AI MCQ answer index mismatch (e.g. AI writes ans:0 while correctText/explanation concludes option B = 3000 kcal)
@@ -5523,6 +5543,9 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
       document.getElementById('chatSendBtn').disabled = true;
       renderChatUI();
       try {
+        if (!hasActiveAI() && db && !publicConfigLoaded) {
+          await loadPublicConfigFromCloud();
+        }
         if (!hasActiveAI()) {
           sess.messages.push({ role: 'bot', text: offlineDrCodaReply(txt) });
         } else {
@@ -5620,13 +5643,53 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
       if (window.firebase) { auth = firebase.auth(); db = firebase.firestore(); }
     } catch (_) {}
 
+    const isInAppBrowser = () => /FBAN|FBAV|Messenger|Zalo|Instagram|TikTok|BytedanceWebview|Line\/|MicroMessenger|\bwv\b/i.test(navigator.userAgent || '');
+
+    if (auth) {
+      auth.getRedirectResult().then((res) => {
+        if (res?.user) showToast(`Chào mừng ${res.user.displayName || res.user.email}!`);
+      }).catch((err) => {
+        if (err?.code === 'auth/unauthorized-domain') {
+          showToast('Tên miền này chưa được thêm vào Authorized domains trên Firebase Authentication.', true);
+        } else if (err?.code && err.code !== 'auth/popup-closed-by-user') {
+          showToast(err.message || 'Đăng nhập Google không thành công.', true);
+        }
+      });
+    }
+
     document.getElementById('authBtn').addEventListener('click', async () => {
       if (!auth) { showToast('Firebase Auth chưa sẵn sàng.', true); return; }
+      if (currentUser) {
+        try { await auth.signOut(); } catch (err) { showToast(err?.message || 'Đăng xuất không thành công.', true); }
+        return;
+      }
+      if (isInAppBrowser()) {
+        showToast('Google chặn đăng nhập trong trình duyệt của Messenger/Zalo/Facebook. Hãy bấm ⋯ hoặc ⋮ góc trên → chọn "Mở bằng Chrome / Safari" nhé!', true);
+        return;
+      }
+      const provider = new firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: 'select_account' });
       try {
-        if (currentUser) await auth.signOut();
-        else await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider());
+        await auth.signInWithPopup(provider);
       } catch (err) {
-        showToast(err?.message || 'Đăng nhập không thành công.', true);
+        const code = err?.code || '';
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/cancelled-popup-request' || code === 'auth/web-storage-unsupported') {
+          try {
+            showToast('Đang chuyển sang trang đăng nhập Google...');
+            await auth.signInWithRedirect(provider);
+            return;
+          } catch (rErr) {
+            showToast(rErr?.message || 'Không chuyển hướng được tới Google.', true);
+            return;
+          }
+        }
+        if (code === 'auth/unauthorized-domain') {
+          showToast('Tên miền chưa được thêm vào Firebase → Authentication → Settings → Authorized domains.', true);
+        } else if (code === 'auth/network-request-failed') {
+          showToast('Mất kết nối mạng khi đăng nhập Google. Thử tải lại trang.', true);
+        } else if (code !== 'auth/popup-closed-by-user') {
+          showToast(err?.message || 'Đăng nhập không thành công.', true);
+        }
       }
     });
 
