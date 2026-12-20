@@ -239,7 +239,14 @@
     .private-lib-box { padding: 1rem 1.15rem; border-radius: 14px; background: var(--surface-alt); border: 1px solid var(--border-accent); }
     .cat-pill { font-size: 0.72rem; padding: 2px 8px; border-radius: 999px; background: rgba(2,132,199,0.12); color: var(--cyan); font-weight: 700; }
     .exam-row-card { border-radius: 12px; background: var(--surface); border: 1px solid var(--border); margin-top: 0.6rem; overflow: hidden; }
-    .exam-row-header { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.75rem 0.95rem; cursor: pointer; }
+    .exam-row-header { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.75rem 0.95rem; cursor: pointer; flex-wrap: wrap; }
+    .exam-row-title { display: flex; align-items: center; gap: 0.45rem; flex: 1; min-width: 180px; }
+    .lib-card-actions { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+    .lib-mini-btn { padding: 0.25rem 0.55rem; font-size: 0.74rem; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-main); cursor: pointer; font-weight: 700; font-family: inherit; }
+    .lib-mini-btn:hover { border-color: var(--emerald); }
+    .lib-mini-btn.danger { color: var(--rose); }
+    .lib-mini-btn.danger:hover { border-color: var(--rose); background: rgba(225,29,72,0.08); }
+    .lib-sync-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.75rem; padding: 0.5rem 0.8rem; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border); }
     .exam-row-body { display: none; padding: 0.85rem 1rem; border-top: 1px solid var(--border); background: var(--surface-alt); }
     .exam-row-card.expanded .exam-row-body { display: block; }
     .exam-raw-img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border-accent); margin-top: 0.45rem; display: block; }
@@ -518,20 +525,26 @@
               <h3 class="text-emerald" style="margin-bottom:0.35rem;" data-i18n="matrix_title">📝 Đề Tự Tạo Từ File PDF + Ảnh Ma Trận + Thư Viện</h3>
               <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap:1rem; margin:1rem 0;">
                 <div class="upload-drop" onclick="document.getElementById('matrixPdfInput').click()">
-                  <input type="file" id="matrixPdfInput" accept="application/pdf,.txt,.md" style="display:none;" onchange="handleMatrixPdfUpload(event)" />
+                  <input type="file" id="matrixPdfInput" multiple accept="application/pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.txt,.md" style="display:none;" onchange="handleMatrixPdfUpload(event)" />
                   <div style="font-size:1.6rem;">📄</div>
-                  <strong class="text-cyan" data-i18n="matrix_pdf_title">Tải File PDF Tài Liệu</strong>
-                  <div id="matrixPdfStatus" style="font-size:0.82rem; color:var(--text-muted); margin-top:0.35rem;" data-i18n="matrix_pdf_empty">Chưa chọn file PDF</div>
+                  <strong class="text-cyan" data-i18n="matrix_pdf_title">Tải Nhiều File Tài Liệu (PDF / Word / TXT)</strong>
+                  <div id="matrixPdfStatus" style="font-size:0.82rem; color:var(--text-muted); margin-top:0.35rem;" data-i18n="matrix_pdf_empty">Chưa chọn file nào</div>
+                  <div id="matrixFileList" style="display:flex; flex-direction:column; gap:0.3rem; margin-top:0.5rem; text-align:left;" onclick="event.stopPropagation()"></div>
                 </div>
                 <div class="upload-drop" onclick="document.getElementById('matrixFileInput').click()">
                   <input type="file" id="matrixFileInput" accept="image/*" multiple style="display:none;" onchange="handleMatrixUpload(event)" />
                   <div style="font-size:1.6rem;">📷</div>
-                  <strong class="text-emerald" data-i18n="matrix_img_title">Tải Ảnh Ma Trận / Đề Bài</strong>
+                  <strong class="text-emerald" data-i18n="matrix_img_title">Tải Nhiều Ảnh Ma Trận / Đề Bài</strong>
                   <div id="matrixImageCountTag" style="font-size:0.82rem; color:var(--amber); margin-top:0.35rem;">0 ảnh</div>
                   <div id="matrixPreviewGallery" style="display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:center; margin-top:0.5rem;"></div>
                 </div>
               </div>
-              <textarea id="matrixTextPrompt" rows="3" class="search-box" style="margin-bottom:0.9rem;" data-i18n-placeholder="matrix_prompt_ph" placeholder="Yêu cầu chuyên đề, số lượng câu, độ khó..."></textarea>
+              <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:0.65rem; margin-bottom:0.85rem; padding:0.75rem 0.9rem; border-radius:12px; background:var(--surface-alt); border:1px solid var(--border);">
+                <div class="lab-field"><label style="font-size:0.76rem;color:var(--text-muted);font-weight:700;">Số câu Trắc nghiệm</label><input type="number" id="matrixMcqCount" min="0" max="60" class="search-box" style="padding:0.42rem 0.65rem;font-size:0.86rem;" placeholder="Tự theo ma trận" /></div>
+                <div class="lab-field"><label style="font-size:0.76rem;color:var(--text-muted);font-weight:700;">Số câu Đúng / Sai</label><input type="number" id="matrixTfCount" min="0" max="20" class="search-box" style="padding:0.42rem 0.65rem;font-size:0.86rem;" placeholder="Tự theo ma trận" /></div>
+                <div class="lab-field"><label style="font-size:0.76rem;color:var(--text-muted);font-weight:700;">Số câu Điền số ngắn</label><input type="number" id="matrixShortCount" min="0" max="20" class="search-box" style="padding:0.42rem 0.65rem;font-size:0.86rem;" placeholder="Tự theo ma trận" /></div>
+              </div>
+              <textarea id="matrixTextPrompt" rows="3" class="search-box" style="margin-bottom:0.9rem;" data-i18n-placeholder="matrix_prompt_ph" placeholder="Yêu cầu chuyên đề, số lượng câu, độ khó... (Để trống ô số câu ở trên để AI tự đọc chính xác từ ma trận đã tải lên)"></textarea>
               <button class="btn-primary" id="btnGenMatrix" style="width:100%; padding:0.85rem;" onclick="generateExamFromMatrix()" data-i18n="matrix_btn_gen">🚀 Tạo Đề Bám Sát PDF, Ảnh & Thư Viện</button>
               <div id="matrixResultWrap" class="hidden" style="margin-top:1.3rem;">
                 <div id="matrixExamContent" class="glass" style="padding:1.2rem;"></div>
@@ -583,6 +596,10 @@
             <input type="file" id="libImageInput" accept="image/*" multiple style="display:none;" onchange="handleLibImageUpload(event)" />
             <input type="file" id="libAppendImageInput" accept="image/*" multiple style="display:none;" onchange="handleAppendImagesInput(event)" />
             <input type="file" id="libReplaceFileInput" accept="application/pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.txt,.md" style="display:none;" onchange="handleReplaceFileInput(event)" />
+            <div class="lib-sync-bar" id="libSyncBar">
+              <span id="libSyncStatus">☁️ Đang đồng bộ thư viện chung...</span>
+              <button class="btn-secondary" style="padding:0.25rem 0.65rem;font-size:0.75rem;" onclick="syncLibraryFromCloud(true)" id="btnSyncLibNow">🔄 Tải lại từ đám mây</button>
+            </div>
             <div class="filter-pills" id="libCategoryTabs"></div>
             <div class="private-lib-box" id="privateLibraryList"></div>
           </div>
@@ -649,12 +666,21 @@
     </div>
   </div>
 
-  <!-- API KEY MODAL -->
+  <!-- API KEY & SHARED AI CONFIG MODAL (OWNER ONLY) -->
   <div class="modal-overlay" id="apiKeyModal" onclick="if(event.target===this)closeApiKeyModal()">
-    <div class="glass" style="max-width:430px; width:100%; padding:1.4rem;">
-      <h3 class="text-emerald" style="margin-bottom:0.4rem;">🔑 Gemini API Key</h3>
-      <p style="font-size:0.84rem; color:var(--text-muted); margin-bottom:0.75rem;" data-i18n="apikey_desc">Dán key vào ô bên dưới; xác nhận lưu sẽ hiển thị ngay trên web. Để trống để xóa key hiện tại.</p>
-      <input type="text" id="apiKeyInput" name="bq_token_field" autocomplete="off" spellcheck="false" class="search-box masked-key-input" placeholder="AIzaSy..." style="margin-bottom:1rem;" onkeydown="if(event.key==='Enter')requestSaveApiKey()" />
+    <div class="glass" style="max-width:480px; width:100%; padding:1.4rem;">
+      <h3 class="text-emerald" style="margin-bottom:0.4rem;">🔑 Cấu hình AI (Gemini API Key / Proxy)</h3>
+      <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:0.7rem;" data-i18n="apikey_desc">Dán Gemini API Key của bạn bên dưới. Để trống để xóa key hiện tại.</p>
+      <input type="text" id="apiKeyInput" name="bq_token_field" autocomplete="off" spellcheck="false" class="search-box masked-key-input" placeholder="AIzaSy..." style="margin-bottom:0.65rem;" onkeydown="if(event.key==='Enter')requestSaveApiKey()" />
+      <label style="display:flex; align-items:flex-start; gap:0.5rem; font-size:0.8rem; color:var(--text-main); margin-bottom:0.75rem; cursor:pointer; background:rgba(217,119,6,0.1); border:1px solid rgba(217,119,6,0.35); border-radius:10px; padding:0.55rem 0.7rem;">
+        <input type="checkbox" id="shareKeyCloudChk" style="margin-top:0.2rem;" />
+        <span><strong>Chia sẻ AI cho mọi máy người dùng (lưu trên Firestore)</strong><br><span style="color:var(--text-muted);font-size:0.75rem;">Giúp Dr. Coda & nạp câu hỏi hoạt động trên máy người khác. Khuyến nghị khóa <em>HTTP referrer</em> theo tên miền web trong Google AI Studio / Cloud Console để tránh bị dùng trộm key.</span></span>
+      </label>
+      <div style="margin-bottom:0.9rem;">
+        <label style="display:block;font-size:0.78rem;font-weight:700;color:var(--text-muted);margin-bottom:0.3rem;">🌐 Hoặc URL AI Proxy (bảo mật tuyệt đối — tùy chọn)</label>
+        <input type="text" id="aiProxyInput" autocomplete="off" spellcheck="false" class="search-box" placeholder="https://your-worker.workers.dev/gemini" style="padding:0.55rem 0.75rem;font-size:0.84rem;" />
+        <div style="font-size:0.74rem;color:var(--text-soft);margin-top:0.25rem;">Nếu có Cloudflare Worker / Firebase Function proxy, dán URL vào đây để mọi người dùng chung AI mà không lộ API Key.</div>
+      </div>
       <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
         <button class="btn-secondary" onclick="closeApiKeyModal()" data-i18n="btn_close">Đóng</button>
         <button class="btn-primary" onclick="requestSaveApiKey()" data-i18n="btn_save_now">Lưu ngay</button>
@@ -676,6 +702,10 @@
 
     let currentUser = null, auth = null, db = null;
     let GEMINI_API_KEY = (localStorage.getItem('bioquest_gemini_key') || '').trim();
+    let AI_PROXY_URL = (localStorage.getItem('bioquest_ai_proxy') || '').trim();
+    let shareKeyToCloud = localStorage.getItem('bioquest_share_key_cloud') === '1';
+    let sharedCloudAiKey = '';
+    let libSyncBusy = false;
     let appLang = localStorage.getItem('bioquest_lang') === 'en' ? 'en' : 'vi';
     let handbookUrl = (localStorage.getItem('bioquest_handbook_url') || DEFAULT_HANDBOOK_URL).trim() || DEFAULT_HANDBOOK_URL;
     let pendingSaveAction = null;
@@ -707,7 +737,6 @@
     let recentAnswerSigs = [];
     let recentTopicSeq = [];
     let usedMicroTopics = [];
-    let microTopicRound = 1;
     let recentGameKeys = [];
     let recentExamKeys = [];
     let gameAiBuffers = { vi: [], en: [] };
@@ -720,7 +749,7 @@
     // Exam
     let thptTimerSec = DEFAULT_THPT_SECONDS, thptInt = null, thptRunning = false, thptSubmitted = false;
     let activeExam = null;
-    let matrixPdfText = '', matrixImages = [], lastMatrixQuestions = [], matrixGraded = false;
+    let matrixPdfText = '', matrixFiles = [], matrixImages = [], lastMatrixQuestions = [], lastMatrixExam = { mcqs: [], tfs: [], shorts: [] }, matrixGraded = false;
 
     // Game (require 200 correct answers for certificate — no hearts/game over)
     const CERT_TARGET = 200;
@@ -904,13 +933,13 @@
         renderExam(true);
         // Auto-refill active language AI buffer if empty
         ensureExamBuffer(false);
-        if (GEMINI_API_KEY && activeExam.mcqs.some((q) => q.lang && q.lang !== appLang && !q.q_en)) {
+        if (hasActiveAI() && activeExam.mcqs.some((q) => q.lang && q.lang !== appLang && !q.q_en)) {
           translateActiveExamQuestions();
         }
       }
       if (gameActive && currentGameQuestion) {
         if (currentGameQuestion.lang && currentGameQuestion.lang !== appLang && !currentGameQuestion.q_en) {
-          if (GEMINI_API_KEY) {
+          if (hasActiveAI()) {
             await translateSingleGameQuestion(currentGameQuestion);
           } else {
             // Switch smoothly to a matching-language fallback question so wrong language never stays stuck
@@ -948,7 +977,7 @@
     }
 
     async function translateSingleGameQuestion(q) {
-      if (!q || !GEMINI_API_KEY) return;
+      if (!q || !hasActiveAI()) return;
       try {
         const res = parseRobustJson(await callGeminiAPI([{
           text: `Translate this Biology multiple-choice question accurately to ${isEn() ? 'English' : 'Vietnamese'}. ${BIO_NO_LATEX_RULE}\nInput JSON: ${JSON.stringify({ q: q.q, opts: q.opts, exp: q.exp || '' })}\nOutput JSON: {"q":"...","opts":["...","...","...","..."],"exp":"..."}`
@@ -963,7 +992,7 @@
     }
 
     async function translateActiveExamQuestions() {
-      if (!activeExam || !GEMINI_API_KEY) return;
+      if (!activeExam || !hasActiveAI()) return;
       const targetLang = appLang;
       const needMcqs = activeExam.mcqs.filter((q) => q.lang && q.lang !== targetLang && !q.q_en);
       if (!needMcqs.length) return;
@@ -1003,6 +1032,9 @@
       handbookUrl = trimmed;
       localStorage.setItem('bioquest_handbook_url', handbookUrl);
       applyHandbookUrl();
+      if (db && isOwner()) {
+        db.collection('public_config').doc('handbook').set({ url: handbookUrl, updatedAt: Date.now(), ownerEmail: currentUser.email }, { merge: true }).catch(() => {});
+      }
       showToast('Đã cập nhật link Cẩm nang');
     }
 
@@ -1288,9 +1320,12 @@
       }
     }
 
+    const hasActiveAI = () => Boolean((AI_PROXY_URL || '').trim() || (GEMINI_API_KEY || '').trim() || (sharedCloudAiKey || '').trim());
+    const activeGeminiKey = () => (GEMINI_API_KEY || sharedCloudAiKey || '').trim();
+
     async function callGeminiAPI(partsOrMessages, isChat = false, maxTokens = 1600, isJson = false, temperature = 0.4) {
-      const key = (GEMINI_API_KEY || '').trim();
-      if (!key) throw new Error(isEn() ? 'Gemini API Key is not configured.' : 'Chưa cấu hình Gemini API Key.');
+      const proxyUrl = (AI_PROXY_URL || '').trim();
+      const key = activeGeminiKey();
       const payload = {
         contents: isChat ? partsOrMessages : [{ parts: partsOrMessages }],
         ...(isChat ? { systemInstruction: { parts: [{ text: (isEn() ? 'You are Dr. Coda, a friendly high-school Biology tutor. Respond in English. ' : 'Bạn là Dr. Coda, trợ lý gia sư Sinh học THPT thông minh và thân thiện. ') + BIO_NO_LATEX_RULE }] } } : {}),
@@ -1300,6 +1335,29 @@
           ...(isJson ? { responseMimeType: 'application/json' } : {})
         }
       };
+
+      // Priority 1: Secure shared serverless proxy (works on every user's device without exposing API key!)
+      if (proxyUrl) {
+        try {
+          const r = await fetch(proxyUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const j = await r.json().catch(() => ({}));
+          if (r.ok) {
+            const parts = j.candidates?.[0]?.content?.parts || [];
+            const txt = parts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('').trim() || (typeof j.text === 'string' ? j.text.trim() : '');
+            if (txt) return txt;
+          } else {
+            throw new Error(j.error?.message || j.error || `HTTP ${r.status}`);
+          }
+        } catch (err) {
+          if (!key) throw new Error(err?.message || 'Lỗi kết nối AI Proxy.');
+        }
+      }
+
+      if (!key) throw new Error(isEn() ? 'AI is not configured for this device yet.' : 'Chưa cấu hình AI (Gemini API Key / Proxy) cho thiết bị này.');
       let lastErr = 'Không gọi được Gemini API.';
       for (const m of ['gemini-flash-lite-latest', 'gemini-2.5-flash']) {
         try {
@@ -1321,6 +1379,33 @@
         }
       }
       throw new Error(lastErr);
+    }
+
+    async function loadPublicConfigFromCloud() {
+      if (!db) return;
+      try {
+        const hbSnap = await db.collection('public_config').doc('handbook').get();
+        if (hbSnap.exists && hbSnap.data()?.url && /^https?:\/\//i.test(hbSnap.data().url)) {
+          handbookUrl = hbSnap.data().url;
+          applyHandbookUrl();
+        }
+      } catch (_) {}
+      try {
+        const aiSnap = await db.collection('public_config').doc('ai').get();
+        if (aiSnap.exists) {
+          const d = aiSnap.data() || {};
+          if (typeof d.proxyUrl === 'string' && /^https?:\/\//i.test(d.proxyUrl.trim())) {
+            AI_PROXY_URL = d.proxyUrl.trim();
+          }
+          if (typeof d.sharedKey === 'string' && d.sharedKey.trim()) {
+            sharedCloudAiKey = d.sharedKey.trim();
+          }
+          if (isOwner()) {
+            if (d.proxyUrl && !localStorage.getItem('bioquest_ai_proxy')) AI_PROXY_URL = d.proxyUrl.trim();
+            if (d.sharedKey) shareKeyToCloud = true;
+          }
+        }
+      } catch (_) {}
     }
 
     // Self-heal AI MCQ answer index mismatch (e.g. AI writes ans:0 while correctText/explanation concludes option B = 3000 kcal)
@@ -1481,7 +1566,7 @@
         const toDel = [];
         for (let i = 0; i < localStorage.length; i++) {
           const key = localStorage.key(i);
-          if (key && /^bioquest_(mistakes|mem|synthesis|game|seen|gamebuf|exambuf|chats|tokens|recentg|recente|anssig|micro|microround|asked)_guest/i.test(key)) {
+          if (key && /^bioquest_(mistakes|mem|synthesis|game|seen|gamebuf|exambuf|chats|tokens|recentg|recente|anssig|micro|asked)_guest/i.test(key)) {
             toDel.push(key);
           }
         }
@@ -1504,7 +1589,6 @@
       recentAnswerSigs = [];
       recentTopicSeq = [];
       usedMicroTopics = [];
-      microTopicRound = 1;
       recentGameKeys = [];
       recentExamKeys = [];
       gameBufferPromise = null;
@@ -1573,7 +1657,6 @@
         const mt = JSON.parse(localStorage.getItem(`bioquest_micro_${k}`) || '[]');
         usedMicroTopics = Array.isArray(mt) ? mt.slice(-80) : [];
       } catch (_) { usedMicroTopics = []; }
-      microTopicRound = Math.max(1, Number(localStorage.getItem(`bioquest_microround_${k}`) || '1') || 1);
       try {
         const rg = JSON.parse(localStorage.getItem(`bioquest_recentg_${k}`) || '[]');
         recentGameKeys = Array.isArray(rg) ? rg.slice(-300) : [];
@@ -1585,7 +1668,7 @@
       // Rebuild bigram & char shingle indices from loaded token history
       seenBigramSets = [];
       seenShingleSets = [];
-      for (const prevKey of [...seenQuestionKeys].slice(-700)) {
+      for (const prevKey of [...seenQuestionKeys].slice(-180)) {
         seenBigramSets.push(bigramSetFromKey(prevKey));
         seenShingleSets.push(charShingleSet(prevKey));
       }
@@ -1652,6 +1735,22 @@
           gameCertUnlocked = Boolean(gameCertUnlocked || data.game.gameCertUnlocked || gameCorrect >= CERT_TARGET);
           playerGender = data.game.playerGender || playerGender;
         }
+        // Merge cross-device anti-repetition history so same account never repeats questions on another device
+        if (Array.isArray(data.seenKeys)) {
+          for (const sk of data.seenKeys) {
+            if (typeof sk === 'string' && sk) seenQuestionKeys.add(sk);
+          }
+          seenHistorySnippets = [...seenQuestionKeys].slice(-75);
+        }
+        if (Array.isArray(data.recentGameKeys)) {
+          recentGameKeys = [...new Set([...recentGameKeys, ...data.recentGameKeys])].slice(-300);
+        }
+        if (Array.isArray(data.usedMicroTopics)) {
+          usedMicroTopics = [...new Set([...usedMicroTopics, ...data.usedMicroTopics])].slice(-64);
+        }
+        if (Array.isArray(data.recentAskedReadable)) {
+          recentAskedReadable = [...new Set([...recentAskedReadable, ...data.recentAskedReadable])].slice(-75);
+        }
         syncGenderButtons();
         saveUserData(false);
         renderMistakes();
@@ -1671,12 +1770,11 @@
         localStorage.setItem(`bioquest_mem_${k}`, JSON.stringify(activityMemory));
         localStorage.setItem(`bioquest_synthesis_${k}`, customTheorySynthesis);
         localStorage.setItem(`bioquest_game_${k}`, JSON.stringify({ gameLevel, gameScore, gameStreak, gameCorrect, gameAttempted, gameCertUnlocked, remain5050, remainAdrenaline, playerGender }));
-        localStorage.setItem(`bioquest_seen_${k}`, JSON.stringify([...seenQuestionKeys].slice(-10000)));
-        localStorage.setItem(`bioquest_tokens_${k}`, JSON.stringify(seenTokenSets.slice(-1200).map((s) => [...s])));
-        localStorage.setItem(`bioquest_asked_${k}`, JSON.stringify(recentAskedReadable.slice(-100)));
-        localStorage.setItem(`bioquest_anssig_${k}`, JSON.stringify(recentAnswerSigs.slice(-300)));
+        localStorage.setItem(`bioquest_seen_${k}`, JSON.stringify([...seenQuestionKeys].slice(-2500)));
+        localStorage.setItem(`bioquest_tokens_${k}`, JSON.stringify(seenTokenSets.slice(-350).map((s) => [...s])));
+        localStorage.setItem(`bioquest_asked_${k}`, JSON.stringify(recentAskedReadable.slice(-80)));
+        localStorage.setItem(`bioquest_anssig_${k}`, JSON.stringify(recentAnswerSigs.slice(-120)));
         localStorage.setItem(`bioquest_micro_${k}`, JSON.stringify(usedMicroTopics.slice(-80)));
-        localStorage.setItem(`bioquest_microround_${k}`, String(microTopicRound));
         localStorage.setItem(`bioquest_recentg_${k}`, JSON.stringify(recentGameKeys.slice(-300)));
         localStorage.setItem(`bioquest_recente_${k}`, JSON.stringify(recentExamKeys.slice(-300)));
         localStorage.setItem(`bioquest_gamebuf_${k}`, JSON.stringify({
@@ -1705,6 +1803,10 @@
           memory: activityMemory,
           synthesis: customTheorySynthesis,
           game: { gameLevel, gameScore, gameStreak, gameCorrect, gameAttempted, gameCertUnlocked, playerGender },
+          seenKeys: [...seenQuestionKeys].slice(-400),
+          recentGameKeys: recentGameKeys.slice(-200),
+          usedMicroTopics: usedMicroTopics.slice(-64),
+          recentAskedReadable: recentAskedReadable.slice(-60),
           updatedAt: Date.now()
         }, { merge: true }).catch(() => {});
       }
@@ -1774,7 +1876,7 @@
         let text = `<strong>${isEn() ? 'Your weakest topics:' : 'Chuyên đề bạn hay sai nhất:'}</strong><br>` + ranked.map(([t, c]) =>
           `• <strong>${escapeHtml(topicName(t))}</strong> (${c} ${isEn() ? 'times' : 'lần'}): ${escapeHtml(topicNote(t))}`
         ).join('<br>');
-        if (GEMINI_API_KEY) {
+        if (hasActiveAI()) {
           try {
             const ai = await callGeminiAPI([{
               text: `${isEn() ? 'Summarize concise high-school biology review notes from these mistakes.' : 'Tổng hợp ngắn gọn lý thuyết trọng tâm cho học sinh THPT từ các câu sai.'}\n${langRule()}\n${BIO_NO_LATEX_RULE}\n${list.slice(0, 10).map((m) => `- [${m.topic}] ${m.question} (${isEn() ? 'Wrong' : 'Sai'}: ${m.userAnswer}, ${isEn() ? 'Correct' : 'Đúng'}: ${m.correctAnswer})`).join('\n')}`
@@ -1863,7 +1965,7 @@
       const spot = document.getElementById('wikiAnswerSpotlight');
       const btn = document.getElementById('wikiLookupBtn');
       let entry = findSeedWiki(low);
-      if (!entry && GEMINI_API_KEY) {
+      if (!entry && hasActiveAI()) {
         btn.disabled = true;
         spot.innerHTML = `<div class="glass wiki-card highlight">${isEn() ? 'Searching...' : 'Đang tra cứu...'}</div>`;
         try {
@@ -2261,12 +2363,11 @@
 
     function isSimilarTokenSet(tset, prev) {
       const { jaccard, overlap } = setSimilarity(tset, prev);
-      // Stricter anti-template check: even if numbers change, reject if phrasing skeleton is nearly identical
       if (jaccard >= 0.72) return true;
       const n1 = extractNumericTokens(tset);
       const n2 = extractNumericTokens(prev);
-      if (n1 && n2 && n1 !== n2) return jaccard >= 0.66;
-      return jaccard >= 0.58 || (Math.min(tset.size, prev.size) >= 5 && overlap >= 0.78);
+      if (n1 && n2 && n1 !== n2) return jaccard >= 0.68;
+      return jaccard >= 0.62 || (Math.min(tset.size, prev.size) >= 6 && overlap >= 0.82);
     }
 
     function answerSignaturesFor(qObj) {
@@ -2297,7 +2398,7 @@
         if (idx >= 0) recentAnswerSigs.splice(idx, 1);
         recentAnswerSigs.push(s);
       }
-      if (recentAnswerSigs.length > 300) recentAnswerSigs.splice(0, recentAnswerSigs.length - 300);
+      if (recentAnswerSigs.length > 140) recentAnswerSigs.splice(0, recentAnswerSigs.length - 140);
     }
 
     function isDuplicateOrSimilar(text, extraTokenSets = [], extraKeys = []) {
@@ -2315,23 +2416,23 @@
           if (isSimilarTokenSet(tset, prev)) return true;
         }
       }
-      if (bset.size >= 3) {
+      if (bset.size >= 4) {
         for (const prevB of seenBigramSets) {
-          if (diceSimilarity(bset, prevB) >= 0.48) return true;
+          if (diceSimilarity(bset, prevB) >= 0.58) return true;
         }
       }
-      if (cset.size >= 18) {
+      if (cset.size >= 22) {
         for (const prevC of seenShingleSets) {
-          if (setSimilarity(cset, prevC).jaccard >= 0.50) return true;
+          if (setSimilarity(cset, prevC).jaccard >= 0.62) return true;
         }
       }
       for (const ek of extraKeys) {
         if (!ek) continue;
         if (ek === k) return true;
         const eb = bigramSetFromKey(ek);
-        if (bset.size >= 3 && eb.size >= 3 && diceSimilarity(bset, eb) >= 0.46) return true;
+        if (bset.size >= 4 && eb.size >= 4 && diceSimilarity(bset, eb) >= 0.56) return true;
         const ec = charShingleSet(ek);
-        if (cset.size >= 18 && ec.size >= 18 && setSimilarity(cset, ec).jaccard >= 0.48) return true;
+        if (cset.size >= 22 && ec.size >= 22 && setSimilarity(cset, ec).jaccard >= 0.60) return true;
       }
       return false;
     }
@@ -2401,12 +2502,12 @@
       const tset = canonicalTokenSet(text);
       if (tset.size >= 3) {
         seenTokenSets.push(tset);
-        if (seenTokenSets.length > 1200) seenTokenSets.shift();
+        if (seenTokenSets.length > 350) seenTokenSets.shift();
       }
       seenBigramSets.push(bigramSetFromKey(k));
-      if (seenBigramSets.length > 700) seenBigramSets.shift();
+      if (seenBigramSets.length > 220) seenBigramSets.shift();
       seenShingleSets.push(charShingleSet(k));
-      if (seenShingleSets.length > 700) seenShingleSets.shift();
+      if (seenShingleSets.length > 220) seenShingleSets.shift();
       if (!isSecondaryLang) {
         seenHistorySnippets.push(k.slice(0, 80));
         if (seenHistorySnippets.length > 75) seenHistorySnippets.shift();
@@ -2453,41 +2554,22 @@
           if (picked.length >= count) break;
         }
       }
-      // If we exhausted all 64 micro-topics, advance round angle so new questions explore a brand-new framing
+      // If we exhausted all 64 micro-topics, cycle from the oldest used ones
       if (picked.length < count) {
-        microTopicRound++;
-        usedMicroTopics = [];
-        const remaining = shuffle(deck.filter((t) => !picked.includes(t)));
-        for (const t of remaining) {
+        const remaining = deck.filter((t) => !picked.includes(t));
+        const oldest = shuffle(remaining.slice(0, Math.max(count * 2, remaining.length)));
+        for (const t of oldest) {
           picked.push(t);
-          usedMicroTopics.push(t);
+          pushRecentKey(usedMicroTopics, t, 64);
           if (picked.length >= count) break;
         }
       }
+      if (usedMicroTopics.length > 64) usedMicroTopics.splice(0, usedMicroTopics.length - 64);
       return picked;
     }
 
-    function microTopicAngleHint(lang) {
-      const anglesVi = [
-        'cơ chế sinh học & nguyên nhân - kết quả',
-        'tình huống thí nghiệm thực tế hoặc phân tích số liệu',
-        'bài toán tính toán hoặc suy luận xác suất',
-        'nhận diện phát biểu bẫy / điều kiện ngoại lệ',
-        'so sánh hai cơ chế hoặc ứng dụng y học / thực tiễn'
-      ];
-      const anglesEn = [
-        'biological mechanism and cause-effect reasoning',
-        'experimental scenario or data interpretation',
-        'quantitative calculation or probability deduction',
-        'identifying subtle misconceptions or exceptions',
-        'comparing two mechanisms or medical applications'
-      ];
-      const list = lang === 'en' ? anglesEn : anglesVi;
-      return list[(Math.max(1, microTopicRound) - 1) % list.length];
-    }
-
     function resetSeenHistory() {
-      askInAppSave(isEn() ? 'Reset question history so older questions can reappear?' : 'Xóa lịch sử câu đã làm để có thể gặp lại các câu cũ?', () => {
+      askInAppSave(isEn() ? 'Reset anti-duplicate history so older questions can reappear?' : 'Xóa lịch sử chống trùng lặp để có thể gặp lại các câu cũ?', () => {
         seenQuestionKeys = new Set();
         seenTokenSets = [];
         seenBigramSets = [];
@@ -2497,12 +2579,11 @@
         recentAnswerSigs = [];
         recentTopicSeq = [];
         usedMicroTopics = [];
-        microTopicRound = 1;
         recentGameKeys = [];
         recentExamKeys = [];
         saveUserData(false);
         updateBufferBadges();
-        showToast(isEn() ? 'Question history cleared' : 'Đã xóa lịch sử câu đã làm');
+        showToast(isEn() ? 'Anti-duplicate history cleared' : 'Đã xóa lịch sử chống trùng lặp');
       }, isEn() ? 'Reset' : 'Xóa lịch sử');
     }
 
@@ -2512,8 +2593,8 @@
       const gBadge = document.getElementById('gameCorpusBadge');
       if (gBadge) {
         gBadge.textContent = isEn()
-          ? `🧠 AI Buffer (EN): ${gBuf.length}${gameBufferBusy ? '…' : ''} • 📚 Sources: ${privateAssets.length}${libImageQuestions.length ? ` (${libImageQuestions.length} img Qs)` : ''}`
-          : `🧠 Đệm AI (VI): ${gBuf.length}${gameBufferBusy ? '…' : ''} • 📚 Tư liệu: ${privateAssets.length}${libImageQuestions.length ? ` (${libImageQuestions.length} câu ảnh)` : ''}`;
+          ? `🧠 AI Buffer (EN): ${gBuf.length}${gameBufferBusy ? '…' : ''} • 📚 Sources: ${privateAssets.length}`
+          : `🧠 Đệm AI (VI): ${gBuf.length}${gameBufferBusy ? '…' : ''} • 📚 Tư liệu: ${privateAssets.length}`;
       }
       const eStatus = document.getElementById('examBufferStatus');
       if (eStatus) {
@@ -2525,12 +2606,91 @@
       }
     }
 
+    // ===== AI AUTO-CROP HELPERS (tự cắt riêng hình vẽ/sơ đồ/bảng/đoạn câu hỏi, không bê nguyên 1 trang) =====
+    function isValidCropBox(box) {
+      if (!Array.isArray(box) || box.length !== 4) return false;
+      const [ymin, xmin, ymax, xmax] = box.map(Number);
+      if (![ymin, xmin, ymax, xmax].every(Number.isFinite)) return false;
+      const h = ymax - ymin, w = xmax - xmin;
+      if (ymin < 0 || xmin < 0 || ymax > 1000 || xmax > 1000) return false;
+      if (w < 60 || h < 50) return false;
+      return true;
+    }
+
+    function cropBlobToDataUrl(blob, box, padRatio = 0.025) {
+      return new Promise((res, rej) => {
+        if (!blob || !isValidCropBox(box)) { rej(new Error('Invalid crop input')); return; }
+        const [ymin, xmin, ymax, xmax] = box.map(Number);
+        const objUrl = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const natW = img.naturalWidth, natH = img.naturalHeight;
+            let x1 = (xmin / 1000) * natW;
+            let y1 = (ymin / 1000) * natH;
+            let x2 = (xmax / 1000) * natW;
+            let y2 = (ymax / 1000) * natH;
+            const padX = (x2 - x1) * padRatio + 8;
+            const padY = (y2 - y1) * padRatio + 8;
+            x1 = Math.max(0, Math.floor(x1 - padX));
+            y1 = Math.max(0, Math.floor(y1 - padY));
+            x2 = Math.min(natW, Math.ceil(x2 + padX));
+            y2 = Math.min(natH, Math.ceil(y2 + padY));
+            const cw = Math.max(16, x2 - x1);
+            const ch = Math.max(16, y2 - y1);
+            const scale = Math.min(1, 960 / Math.max(cw, ch));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(16, Math.round(cw * scale));
+            canvas.height = Math.max(16, Math.round(ch * scale));
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, x1, y1, cw, ch, 0, 0, canvas.width, canvas.height);
+            const outUrl = canvas.toDataURL('image/jpeg', 0.86);
+            URL.revokeObjectURL(objUrl);
+            res(outUrl);
+          } catch (err) {
+            URL.revokeObjectURL(objUrl);
+            rej(err);
+          }
+        };
+        img.onerror = () => { URL.revokeObjectURL(objUrl); rej(new Error('Image load failed')); };
+        img.src = objUrl;
+      });
+    }
+
+    function cropCacheKeyFor(imgRef) {
+      if (!imgRef || imgRef.assetId == null) return '';
+      const boxStr = isValidCropBox(imgRef.cropBox) ? imgRef.cropBox.map((n) => Math.round(Number(n))).join('_') : 'full';
+      return `crop_${imgRef.assetId}_${imgRef.imgIdx || 0}_${boxStr}`;
+    }
+
     function resolveQuestionImageUrl(q) {
       if (!q) return '';
+      if (q.croppedImg) return q.croppedImg;
       if (q.imgRef && q.imgRef.assetId != null) {
         const a = privateAssets.find((x) => x.id === q.imgRef.assetId);
         const blob = a?.type === 'image' ? a.blobs?.[q.imgRef.imgIdx || 0] : null;
-        if (blob) return getAssetUrl(`${a.id}_${q.imgRef.imgIdx || 0}`, blob);
+        if (blob) {
+          if (isValidCropBox(q.imgRef.cropBox)) {
+            const cKey = cropCacheKeyFor(q.imgRef);
+            if (blobUrlCache.has(cKey)) return blobUrlCache.get(cKey);
+            // Trigger lazy async canvas crop; once ready, swap matching <img> tags smoothly!
+            cropBlobToDataUrl(blob, q.imgRef.cropBox).then((croppedUrl) => {
+              blobUrlCache.set(cKey, croppedUrl);
+              q.croppedImg = croppedUrl;
+              document.querySelectorAll(`img[data-crop-key="${cKey}"]`).forEach((el) => { el.src = croppedUrl; el.classList.remove('hidden'); });
+              const gImg = document.getElementById('gameQuestionImg');
+              if (gImg && currentGameQuestion?.imgRef && cropCacheKeyFor(currentGameQuestion.imgRef) === cKey) {
+                gImg.src = croppedUrl;
+                gImg.classList.remove('hidden');
+              }
+            }).catch(() => {});
+            // Return transparent placeholder briefly while cropping so full page never flashes
+            return '';
+          }
+          return getAssetUrl(`${a.id}_${q.imgRef.imgIdx || 0}`, blob);
+        }
       }
       return q.img || '';
     }
@@ -2550,9 +2710,12 @@
             a.extractedQuestions.forEach((q) => {
               if (q && q.q && Array.isArray(q.opts) && q.opts.length === 4 && Number.isInteger(q.ans)) {
                 const idx = Math.min(Math.max(0, q.imgIdx || 0), Math.max(0, a.blobs.length - 1));
+                const cropBox = isValidCropBox(q.cropBox) ? q.cropBox.map((n) => Math.round(Number(n))) : null;
+                const ref = { assetId: a.id, imgIdx: idx, ...(cropBox ? { cropBox } : {}) };
                 libImageQuestions.push({
                   ...q,
-                  imgRef: { assetId: a.id, imgIdx: idx },
+                  imgRef: ref,
+                  croppedImg: q.croppedImg || '',
                   sourceTag: isEn() ? 'Library Img' : 'Ảnh Thư viện'
                 });
               }
@@ -2564,58 +2727,92 @@
     }
 
     async function extractQuestionsFromImageAsset(id, silent = false) {
-      if (!GEMINI_API_KEY) {
+      if (!hasActiveAI()) {
         if (!silent) showToast(isEn() ? 'Owner Gemini API Key required to read image questions.' : 'Cần cấu hình Gemini API Key (chủ sở hữu) để tạo câu hỏi từ ảnh.', true);
         return 0;
       }
       const a = privateAssets.find((x) => x.id === id);
       if (!a || a.type !== 'image' || !Array.isArray(a.blobs) || !a.blobs.length) return 0;
-      if (!silent) showToast(isEn() ? `Analyzing ${a.blobs.length} image(s)...` : `Đang đọc ${a.blobs.length} ảnh trong "${a.title}"...`);
+      if (!silent) showToast(isEn() ? `Analyzing & auto-cropping ${a.blobs.length} image(s)...` : `Đang đọc & tự cắt ảnh minh họa từ ${a.blobs.length} ảnh trong "${a.title}"...`);
       const collected = [];
       const limit = Math.min(a.blobs.length, 6);
       for (let i = 0; i < limit; i++) {
         try {
-          const im = await compressImageFile(a.blobs[i], 1024, 0.8);
-          const prompt = `Quan sát kỹ hình ảnh Sinh học này (có thể là đề bài sẵn hoặc sơ đồ/hình vẽ).
-- Nếu trong ảnh có sẵn câu hỏi trắc nghiệm: giữ nguyên nội dung câu hỏi & đáp án (chỉ chuẩn hóa chữ rõ ràng).
-- Nếu là hình vẽ/sơ đồ/bảng số liệu không có sẵn câu hỏi: hãy TỰ TẠO 1 câu hỏi trắc nghiệm Sinh học THPT hay (vừa đến khó) bám sát trực tiếp hình ảnh đó.
+          const im = await compressImageFile(a.blobs[i], 1280, 0.82);
+          const prompt = `Quan sát kỹ hình ảnh trang đề / tư liệu Sinh học này.
+NHIỆM VỤ:
+1) Nếu trong ảnh có sẵn câu hỏi trắc nghiệm: giữ nguyên nội dung câu hỏi & đáp án (chỉ chuẩn hóa chữ rõ ràng).
+2) Nếu là hình vẽ/sơ đồ/bảng số liệu không có sẵn câu hỏi: hãy TỰ TẠO 1 câu hỏi trắc nghiệm Sinh học THPT hay bám sát trực tiếp hình ảnh đó.
+3) CẮT ẢNH TỰ ĐỘNG RẤT QUAN TRỌNG (KHÔNG bê nguyên cả trang!):
+   Trả về "cropBox": [ymin, xmin, ymax, xmax] (tọa độ chuẩn hóa từ 0 đến 1000) khoanh VỪA KHÍT riêng phần HÌNH VẼ / SƠ ĐỒ / PHẢ HỆ / BẢNG SỐ LIỆU / ĐỒ THỊ đi kèm câu hỏi đó (hoặc nếu câu hỏi không có hình minh họa riêng thì đặt "cropBox": null, KHÔNG chọn cả trang giấy trắng!).
 ${langRule()}
 ${BIO_NO_LATEX_RULE}
-Trả về JSON mảng (1–2 câu): [{"q":"...","opts":["...","...","...","..."],"ans":2,"correctText":"<chép chính xác nội dung đáp án đúng trong opts>","exp":"...","topic":"abo|mendel|morgan|molecular|physiology|ecology"}]
+Trả về JSON mảng (1–2 câu): [{"q":"...","opts":["...","...","...","..."],"ans":2,"correctText":"<chép chính xác nội dung đáp án đúng trong opts>","exp":"...","topic":"abo|mendel|morgan|molecular|physiology|ecology","cropBox":[ymin,xmin,ymax,xmax]}]
 LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ngẫu nhiên 0/1/2/3 và đảm bảo opts[ans] === correctText khớp tuyệt đối với giải thích.`;
           const arr = parseRobustJson(await callGeminiAPI([
             { text: prompt },
             { inline_data: { mime_type: im.mimeType, data: im.base64 } }
-          ], false, 1200, true));
+          ], false, 1800, true));
           if (Array.isArray(arr)) {
             for (const q of arr) {
               if (!q?.q || !Array.isArray(q.opts) || q.opts.length !== 4) continue;
               reconcileQuestionAnswer(q);
               if (!Number.isInteger(q.ans) || q.ans < 0 || q.ans > 3) continue;
-              collected.push({ q: q.q, opts: q.opts, ans: q.ans, correctText: q.correctText, exp: q.exp || '', topic: q.topic || inferTopic(q.q), imgIdx: i });
+              // Validate AI cropBox; ignore if almost full page (>92% width & height)
+              let validBox = null;
+              if (isValidCropBox(q.cropBox)) {
+                const [y1, x1, y2, x2] = q.cropBox.map(Number);
+                if (!((x2 - x1) > 920 && (y2 - y1) > 920)) {
+                  validBox = [Math.round(y1), Math.round(x1), Math.round(y2), Math.round(x2)];
+                }
+              }
+              let croppedImg = '';
+              if (validBox) {
+                try {
+                  croppedImg = await cropBlobToDataUrl(a.blobs[i], validBox);
+                  const cKey = cropCacheKeyFor({ assetId: a.id, imgIdx: i, cropBox: validBox });
+                  if (cKey) blobUrlCache.set(cKey, croppedImg);
+                } catch (_) {}
+              }
+              collected.push({
+                q: q.q, opts: q.opts, ans: q.ans, correctText: q.correctText,
+                exp: q.exp || '', topic: q.topic || inferTopic(q.q), imgIdx: i,
+                ...(validBox ? { cropBox: validBox } : {}),
+                ...(croppedImg ? { croppedImg } : {})
+              });
             }
           }
         } catch (_) {}
       }
       if (collected.length) {
+        // Save metadata + cropBox to cloud (strip heavy croppedImg dataUrl only if storing in meta doc; clients re-crop lazily from cloud image blobs!)
         a.extractedQuestions = collected;
         a.updatedAt = Date.now();
         await idbPut(a);
-        // Also gently push up to 2 image-backed items into the primary AI buffers so they appear smoothly
-        for (const q of collected.slice(0, 2)) {
+        const cloudMetaCopy = {
+          ...a,
+          extractedQuestions: collected.map(({ croppedImg, ...rest }) => rest)
+        };
+        await pushAssetMetaToCloud(cloudMetaCopy);
+        // Keep AI buffer priority primary: gently add at most 1 cropped image item to buffer if available
+        for (const q of collected.slice(0, 1)) {
           const gBuf = getGameBuffer();
           const eBuf = getExamBuffer();
-          if (!isDuplicateOrSimilar(q.q, gBuf.map((x) => canonicalTokenSet(x.q)))) {
-            gBuf.push({ ...q, lang: appLang, imgRef: { assetId: a.id, imgIdx: q.imgIdx }, sourceTag: isEn() ? 'AI + Img' : 'Đệm AI (Ảnh)' });
+          const imgRef = { assetId: a.id, imgIdx: q.imgIdx, ...(q.cropBox ? { cropBox: q.cropBox } : {}) };
+          if (q.cropBox && !isDuplicateOrSimilar(q.q, gBuf.map((x) => canonicalTokenSet(x.q)))) {
+            gBuf.push({ ...q, lang: appLang, imgRef, sourceTag: isEn() ? 'AI + Img' : 'Đệm AI (Ảnh)' });
           }
-          if (!isDuplicateOrSimilar(q.q, eBuf.mcqs.map((x) => canonicalTokenSet(x.q)))) {
-            eBuf.mcqs.push({ ...q, lang: appLang, imgRef: { assetId: a.id, imgIdx: q.imgIdx }, sourceTag: isEn() ? 'AI + Img' : 'Đệm AI (Ảnh)' });
+          if (q.cropBox && !isDuplicateOrSimilar(q.q, eBuf.mcqs.map((x) => canonicalTokenSet(x.q)))) {
+            eBuf.mcqs.push({ ...q, lang: appLang, imgRef, sourceTag: isEn() ? 'AI + Img' : 'Đệm AI (Ảnh)' });
           }
         }
         saveUserData(false);
         rebuildCorpus();
         renderLibrary();
-        if (!silent) showToast(isEn() ? `Extracted ${collected.length} image question(s)!` : `Đã tách / tạo ${collected.length} câu hỏi có hình ảnh cho Game & Đề thi!`);
+        const croppedCount = collected.filter((x) => x.cropBox).length;
+        if (!silent) showToast(isEn()
+          ? `Extracted ${collected.length} Q(s) (${croppedCount} auto-cropped figure(s))!`
+          : `Đã tách / tạo ${collected.length} câu hỏi (tự cắt gọn ${croppedCount} hình minh họa)!`);
       } else if (!silent) {
         showToast(isEn() ? 'Could not extract valid questions from these images.' : 'Chưa tách được câu hỏi hợp lệ từ bộ ảnh này.', true);
       }
@@ -2643,9 +2840,283 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
       return out;
     }
 
-    function openRawAsset(id, idx) {
+    // ===== LIBRARY (CLOUD FIRESTORE + LOCAL IDB CACHE — MỌI NGƯỜI TRÊN MỌI MÁY ĐỀU XEM ĐƯỢC!) =====
+    const CLOUD_LIB_COL = 'public_library';
+    const CLOUD_CHUNK_SIZE = 600000; // ~450KB raw per chunk, well below Firestore 1MiB limit
+    const CLOUD_MAX_FILE_BYTES = 12 * 1024 * 1024; // up to 12MB chunked PDF/Word in Firestore
+
+    function normalizeLibCategory(cat) {
+      const c = String(cat || '').trim().toLowerCase();
+      if (['grade10', 'grade11', 'grade12', 'thpt'].includes(c)) return c;
+      if (c.includes('10')) return 'grade10';
+      if (c.includes('11')) return 'grade11';
+      if (c.includes('12')) return 'grade12';
+      return 'thpt';
+    }
+
+    function setLibSyncStatus(msg, isWarn = false) {
+      const el = document.getElementById('libSyncStatus');
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = isWarn ? 'var(--amber)' : 'var(--text-muted)';
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(String(r.result || ''));
+        r.onerror = () => rej(r.error || new Error('FileReader error'));
+        r.readAsDataURL(blob);
+      });
+    }
+
+    function dataUrlToBlob(dataUrl, fallbackType = 'application/octet-stream') {
+      const parts = String(dataUrl || '').split(',');
+      if (parts.length < 2) return null;
+      const mimeMatch = parts[0].match(/data:([^;]+)/i);
+      const mime = mimeMatch ? mimeMatch[1] : fallbackType;
+      const binStr = atob(parts[1]);
+      const len = binStr.length;
+      const arr = new Uint8Array(len);
+      for (let i = 0; i < len; i++) arr[i] = binStr.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    async function deleteSubcollectionDocs(docRef, subName) {
+      try {
+        const snap = await docRef.collection(subName).get();
+        if (snap.empty) return;
+        const batch = db.batch();
+        snap.docs.forEach((d) => batch.delete(d.ref));
+        await batch.commit();
+      } catch (_) {}
+    }
+
+    async function pushAssetToCloud(a) {
+      if (!db || !isOwner()) return { ok: false, reason: 'no-owner-or-db' };
+      const ref = db.collection(CLOUD_LIB_COL).doc(a.id);
+      const cat = normalizeLibCategory(a.category);
+      const baseMeta = {
+        id: a.id,
+        type: a.type,
+        title: a.title || 'Tài liệu',
+        category: cat,
+        createdAt: a.createdAt || Date.now(),
+        updatedAt: Date.now(),
+        ownerEmail: currentUser.email,
+        text: String(a.text || '').slice(0, 180000),
+        extractedQuestions: Array.isArray(a.extractedQuestions) ? a.extractedQuestions.slice(0, 40) : []
+      };
+
+      try {
+        if (a.type === 'file') {
+          let chunkCount = 0;
+          let cloudFileSkipped = false;
+          const fileName = a.fileBlob?.name || a.fileName || a.title || 'document';
+          const fileType = a.fileBlob?.type || a.fileType || 'application/octet-stream';
+          const fileSize = a.fileBlob?.size || a.fileSize || 0;
+          if (a.fileBlob) {
+            if (a.fileBlob.size <= CLOUD_MAX_FILE_BYTES) {
+              await deleteSubcollectionDocs(ref, 'chunks');
+              const dataUrl = await blobToDataUrl(a.fileBlob);
+              const totalChunks = Math.ceil(dataUrl.length / CLOUD_CHUNK_SIZE);
+              for (let i = 0; i < totalChunks; i++) {
+                await ref.collection('chunks').doc(`c_${i}`).set({
+                  index: i,
+                  data: dataUrl.slice(i * CLOUD_CHUNK_SIZE, (i + 1) * CLOUD_CHUNK_SIZE)
+                });
+              }
+              chunkCount = totalChunks;
+            } else {
+              cloudFileSkipped = true;
+            }
+          }
+          await ref.set({ ...baseMeta, fileName, fileType, fileSize, chunkCount, cloudFileSkipped }, { merge: true });
+          a.cloudSynced = true;
+          a.chunkCount = chunkCount;
+          a.fileName = fileName;
+          a.fileType = fileType;
+          a.fileSize = fileSize;
+          if (cloudFileSkipped) return { ok: true, warning: 'File > 12MB: đã đồng bộ nội dung chữ, file gốc lưu cục bộ.' };
+          return { ok: true };
+        } else {
+          // Image set: compress each image and store in subcollection so dozens of images fit cleanly
+          const blobs = Array.isArray(a.blobs) ? a.blobs : [];
+          await deleteSubcollectionDocs(ref, 'images');
+          for (let i = 0; i < blobs.length; i++) {
+            const im = await compressImageFile(blobs[i], 1280, 0.78);
+            await ref.collection('images').doc(`img_${i}`).set({
+              index: i,
+              dataUrl: im.dataUrl,
+              mimeType: im.mimeType || 'image/jpeg'
+            });
+          }
+          await ref.set({ ...baseMeta, imageCount: blobs.length }, { merge: true });
+          a.cloudSynced = true;
+          a.imageCount = blobs.length;
+          return { ok: true };
+        }
+      } catch (err) {
+        const msg = err?.code === 'permission-denied'
+          ? 'Firestore chặn ghi public_library — hãy mở Rules cho phép chủ sở hữu ghi và mọi người đọc.'
+          : (err?.message || 'Lỗi đồng bộ đám mây');
+        setLibSyncStatus(`⚠️ ${msg}`, true);
+        return { ok: false, error: msg };
+      }
+    }
+
+    async function pushAssetMetaToCloud(a) {
+      if (!db || !isOwner()) return;
+      try {
+        await db.collection(CLOUD_LIB_COL).doc(a.id).set({
+          title: a.title,
+          category: normalizeLibCategory(a.category),
+          extractedQuestions: Array.isArray(a.extractedQuestions) ? a.extractedQuestions.slice(0, 40) : [],
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        if (err?.code === 'permission-denied') {
+          setLibSyncStatus('⚠️ Firestore chặn quyền sửa public_library.', true);
+        }
+      }
+    }
+
+    async function deleteAssetFromCloud(id) {
+      if (!db || !isOwner()) return;
+      try {
+        const ref = db.collection(CLOUD_LIB_COL).doc(id);
+        await deleteSubcollectionDocs(ref, 'chunks');
+        await deleteSubcollectionDocs(ref, 'images');
+        await ref.delete();
+      } catch (err) {
+        if (err?.code === 'permission-denied') {
+          setLibSyncStatus('⚠️ Firestore chặn quyền xóa public_library.', true);
+        }
+      }
+    }
+
+    async function ensureAssetBlobsLoaded(a) {
+      if (!a || !db) return a;
+      if (a.type === 'file' && !a.fileBlob && (a.chunkCount || 0) > 0) {
+        const snap = await db.collection(CLOUD_LIB_COL).doc(a.id).collection('chunks').orderBy('index').get();
+        if (!snap.empty) {
+          const dataUrl = snap.docs.map((d) => d.data().data || '').join('');
+          const blob = dataUrlToBlob(dataUrl, a.fileType || 'application/octet-stream');
+          if (blob) {
+            blob.name = a.fileName || a.title || 'document';
+            a.fileBlob = blob;
+            idbPut(a).catch(() => {});
+          }
+        }
+      } else if (a.type === 'image' && (!Array.isArray(a.blobs) || a.blobs.length < (a.imageCount || 0))) {
+        const snap = await db.collection(CLOUD_LIB_COL).doc(a.id).collection('images').orderBy('index').get();
+        if (!snap.empty) {
+          const blobs = snap.docs.map((d) => dataUrlToBlob(d.data().dataUrl, d.data().mimeType || 'image/jpeg')).filter(Boolean);
+          if (blobs.length) {
+            a.blobs = blobs;
+            idbPut(a).catch(() => {});
+          }
+        }
+      }
+      return a;
+    }
+
+    async function syncLibraryFromCloud(showMsg = false) {
+      if (!db || libSyncBusy) return;
+      libSyncBusy = true;
+      setLibSyncStatus(isEn() ? '☁️ Syncing shared library...' : '☁️ Đang đồng bộ thư viện chung...');
+      try {
+        const snap = await db.collection(CLOUD_LIB_COL).orderBy('createdAt', 'desc').get();
+        const cloudById = new Map();
+        for (const doc of snap.docs) {
+          const d = doc.data() || {};
+          const id = d.id || doc.id;
+          cloudById.set(id, {
+            id,
+            type: d.type === 'image' ? 'image' : 'file',
+            title: d.title || 'Tài liệu',
+            category: normalizeLibCategory(d.category),
+            createdAt: d.createdAt || 0,
+            updatedAt: d.updatedAt || 0,
+            text: d.text || '',
+            fileName: d.fileName || d.title || 'document',
+            fileType: d.fileType || 'application/octet-stream',
+            fileSize: d.fileSize || 0,
+            chunkCount: d.chunkCount || 0,
+            imageCount: d.imageCount || 0,
+            extractedQuestions: Array.isArray(d.extractedQuestions) ? d.extractedQuestions : [],
+            cloudSynced: true
+          });
+        }
+
+        // Merge: preserve local blobs when available; include cloud-only items so ALL visitors see them!
+        const mergedMap = new Map();
+        for (const loc of privateAssets) {
+          loc.category = normalizeLibCategory(loc.category);
+          if (cloudById.has(loc.id)) {
+            const c = cloudById.get(loc.id);
+            const useCloud = (c.updatedAt || 0) >= (loc.updatedAt || 0);
+            mergedMap.set(loc.id, {
+              ...loc,
+              ...(useCloud ? {
+                title: c.title,
+                category: c.category,
+                text: c.text || loc.text || '',
+                extractedQuestions: c.extractedQuestions.length ? c.extractedQuestions : (loc.extractedQuestions || []),
+                updatedAt: c.updatedAt
+              } : {}),
+              chunkCount: c.chunkCount || loc.chunkCount || 0,
+              imageCount: c.imageCount || (loc.blobs?.length || 0),
+              fileName: c.fileName || loc.fileName,
+              fileType: c.fileType || loc.fileType,
+              fileSize: c.fileSize || loc.fileSize,
+              cloudSynced: true
+            });
+            cloudById.delete(loc.id);
+          } else {
+            mergedMap.set(loc.id, loc);
+          }
+        }
+        // Items added on another device (cloud-only)
+        for (const [id, c] of cloudById.entries()) {
+          mergedMap.set(id, c);
+        }
+
+        privateAssets = [...mergedMap.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+        // Prefetch images for any cloud image sets so carousels & Game/Exam images render instantly
+        for (const a of privateAssets) {
+          if (a.type === 'image' && (a.imageCount || 0) > 0 && (!Array.isArray(a.blobs) || a.blobs.length < a.imageCount)) {
+            try { await ensureAssetBlobsLoaded(a); } catch (_) {}
+          }
+        }
+
+        rebuildCorpus();
+        renderLibrary();
+        setLibSyncStatus(
+          isEn()
+            ? `☁️ Shared library synced (${privateAssets.length} items — visible on all devices)`
+            : `☁️ Đã đồng bộ thư viện chung (${privateAssets.length} mục — mọi người đều xem được)`
+        );
+        if (showMsg) showToast(isEn() ? 'Shared library synced!' : 'Đã tải lại thư viện chung mới nhất!');
+      } catch (err) {
+        const msg = err?.code === 'permission-denied'
+          ? 'Chưa bật quyền đọc Firestore public_library (đang hiển thị bản trên máy).'
+          : 'Không kết nối được thư viện đám mây (đang hiển thị bản trên máy).';
+        setLibSyncStatus(`⚠️ ${msg}`, true);
+        if (showMsg) showToast(msg, true);
+      } finally {
+        libSyncBusy = false;
+      }
+    }
+
+    async function openRawAsset(id, idx) {
       const a = privateAssets.find((x) => x.id === id);
       if (!a) return;
+      if ((a.type === 'file' && !a.fileBlob) || (a.type === 'image' && !a.blobs?.[idx])) {
+        showToast(isEn() ? 'Downloading original file from cloud...' : 'Đang tải tệp gốc từ đám mây...');
+        try { await ensureAssetBlobsLoaded(a); } catch (_) {}
+      }
       const blob = a.type === 'image' ? a.blobs?.[idx] : a.fileBlob;
       if (!blob) { showToast('Không tìm thấy dữ liệu tệp gốc.', true); return; }
       const url = getAssetUrl(`${id}_${idx}`, blob);
@@ -2720,9 +3191,13 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
         return;
       }
 
-      const fileName = a.fileBlob?.name || a.title || 'file';
-      const fileType = a.fileBlob?.type || '';
+      const fileName = a.fileBlob?.name || a.fileName || a.title || 'file';
+      const fileType = a.fileBlob?.type || a.fileType || '';
       title.textContent = `📄 ${a.title}`;
+      if (!a.fileBlob && (a.chunkCount || 0) > 0 && db) {
+        body.innerHTML = `<div style="padding:1rem;color:var(--text-muted);">${isEn() ? 'Loading original file from cloud...' : 'Đang tải tệp gốc từ đám mây...'}</div>`;
+        try { await ensureAssetBlobsLoaded(a); } catch (_) {}
+      }
       if (!a.fileBlob) {
         body.innerHTML = `<pre style="white-space:pre-wrap;font-size:0.88rem;line-height:1.6;">${escapeHtml(a.text || '(Không có dữ liệu tệp gốc)')}</pre>`;
         return;
@@ -2776,10 +3251,11 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
       a.updatedAt = Date.now();
       try {
         await idbPut(a);
+        await pushAssetMetaToCloud(a);
         editingAssetId = null;
         rebuildCorpus();
         renderLibrary();
-        showToast('Đã cập nhật thông tin đề');
+        showToast('Đã cập nhật thông tin đề (đã đồng bộ mọi máy)');
       } catch (err) {
         showToast(`Lỗi cập nhật: ${err?.message || err}`, true);
       }
@@ -2805,7 +3281,9 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
         await idbPut(a);
         rebuildCorpus();
         renderLibrary();
-        showToast(`Đã thêm ${files.length} ảnh vào "${a.title}"`);
+        showToast(`Đã thêm ${files.length} ảnh vào "${a.title}" — đang đồng bộ lên đám mây...`);
+        const res = await pushAssetToCloud(a);
+        if (res.ok) showToast(`Đã đồng bộ "${a.title}" cho mọi người xem!`);
       } catch (err) {
         showToast(`Lỗi thêm ảnh: ${err?.message || err}`, true);
       }
@@ -2825,9 +3303,10 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
           a.blobs.splice(imgIdx, 1);
           a.updatedAt = Date.now();
           await idbPut(a);
+          await pushAssetToCloud(a);
           rebuildCorpus();
           renderLibrary();
-          showToast('Đã xóa ảnh khỏi mục');
+          showToast('Đã xóa ảnh khỏi mục (đã cập nhật đám mây)');
         } catch (err) {
           showToast(`Lỗi xóa ảnh: ${err?.message || err}`, true);
         }
@@ -2859,7 +3338,9 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
         await idbPut(a);
         rebuildCorpus();
         renderLibrary();
-        showToast(`Đã cập nhật tệp gốc cho "${a.title}"`);
+        showToast(`Đã cập nhật tệp gốc cho "${a.title}" — đang đồng bộ đám mây...`);
+        const res = await pushAssetToCloud(a);
+        if (res.ok) showToast(res.warning || `Đã đồng bộ file mới cho mọi người xem!`);
       } catch (err) {
         showToast(`Lỗi thay file: ${err?.message || err}`, true);
       }
@@ -2871,6 +3352,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
         if (!requireOwner()) return;
         try {
           await idbDelete(id);
+          await deleteAssetFromCloud(id);
           for (const [k, u] of [...blobUrlCache.entries()]) {
             if (k.startsWith(id + '_')) { URL.revokeObjectURL(u); blobUrlCache.delete(k); }
           }
@@ -2878,7 +3360,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
           if (editingAssetId === id) editingAssetId = null;
           rebuildCorpus();
           renderLibrary();
-          showToast('Đã xóa tài liệu khỏi thư viện');
+          showToast('Đã xóa tài liệu khỏi thư viện (cả đám mây)');
         } catch (err) {
           showToast(`Không xóa được tài liệu: ${err?.message || ''}`, true);
         }
@@ -2893,12 +3375,15 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
           req.onsuccess = () => res(req.result || []);
           req.onerror = () => rej(req.error);
         });
+        privateAssets = (privateAssets || []).map((a) => ({ ...a, category: normalizeLibCategory(a.category) }));
         privateAssets.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       } catch (_) {
         privateAssets = [];
       }
       rebuildCorpus();
       renderLibrary();
+      // Pull shared library items from Firestore so ALL users on ALL devices see uploaded exams!
+      await syncLibraryFromCloud(false);
     }
 
     async function handleLibFileUpload(e) {
@@ -2908,12 +3393,16 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
       try {
         let text = '';
         try { text = await extractPdfText(f); } catch (err) { showToast(`Không trích được chữ (${err.message}), vẫn lưu file gốc.`, true); }
-        const a = { id: 'f_' + Date.now(), createdAt: Date.now(), type: 'file', title: f.name, category: document.getElementById('uploadCategorySelect').value, fileBlob: f, text };
+        const cat = normalizeLibCategory(document.getElementById('uploadCategorySelect').value);
+        const a = { id: 'f_' + Date.now(), createdAt: Date.now(), updatedAt: Date.now(), type: 'file', title: f.name, category: cat, fileBlob: f, fileName: f.name, fileType: f.type || 'application/octet-stream', fileSize: f.size || 0, text };
         await idbPut(a);
         privateAssets.unshift(a);
         rebuildCorpus();
         renderLibrary();
-        showToast('Đã lưu file gốc & làm tư liệu');
+        showToast('Đã lưu file — đang đồng bộ lên đám mây cho mọi người xem...');
+        const res = await pushAssetToCloud(a);
+        if (res.ok) showToast(res.warning || '☁️ Đã đăng lên thư viện chung (mọi máy đều xem được)!');
+        else if (res.error) showToast(res.error, true);
       } catch (err) {
         showToast(`Lỗi lưu file: ${err?.message || err}`, true);
       }
@@ -2925,13 +3414,17 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
       if (!files.length || !requireOwner()) return;
       try {
         const title = files.length > 1 ? `Bộ ảnh (${files.length} ảnh) - ${files[0].name}` : files[0].name;
-        const a = { id: 'i_' + Date.now(), createdAt: Date.now(), type: 'image', title, category: document.getElementById('uploadCategorySelect').value, blobs: files };
+        const cat = normalizeLibCategory(document.getElementById('uploadCategorySelect').value);
+        const a = { id: 'i_' + Date.now(), createdAt: Date.now(), updatedAt: Date.now(), type: 'image', title, category: cat, blobs: files, imageCount: files.length };
         await idbPut(a);
         privateAssets.unshift(a);
         rebuildCorpus();
         renderLibrary();
-        showToast(isEn() ? `Created image set with ${files.length} image(s)` : `Đã tạo mục ảnh mới gồm ${files.length} ảnh`);
-        if (GEMINI_API_KEY) extractQuestionsFromImageAsset(a.id, true);
+        showToast(isEn() ? `Saved ${files.length} image(s) — syncing to cloud...` : `Đã lưu ${files.length} ảnh — đang đồng bộ đám mây...`);
+        const res = await pushAssetToCloud(a);
+        if (res.ok) showToast('☁️ Đã đăng bộ ảnh lên thư viện chung!');
+        else if (res.error) showToast(res.error, true);
+        if (hasActiveAI()) extractQuestionsFromImageAsset(a.id, true);
       } catch (err) {
         showToast(`${isEn() ? 'Image save error:' : 'Lỗi lưu ảnh:'} ${err?.message || err}`, true);
       }
@@ -2952,48 +3445,61 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
     }
 
     function renderLibraryAssetCard(a, keySuffix, owner) {
+      const cat = normalizeLibCategory(a.category);
       const isEditing = owner && editingAssetId === a.id;
       const catLabel = isEn()
-        ? ({ grade10: 'Grade 10', grade11: 'Grade 11', grade12: 'Grade 12', thpt: 'National Exam' }[a.category] || a.category)
-        : ({ grade10: 'Lớp 10', grade11: 'Lớp 11', grade12: 'Lớp 12', thpt: 'THPT QG' }[a.category] || a.category);
+        ? ({ grade10: 'Grade 10', grade11: 'Grade 11', grade12: 'Grade 12', thpt: 'National Exam' }[cat] || cat)
+        : ({ grade10: 'Lớp 10', grade11: 'Lớp 11', grade12: 'Lớp 12', thpt: 'THPT QG' }[cat] || cat);
       const imgs = a.type === 'image' ? (a.blobs || []) : [];
+      const imgTotal = a.type === 'image' ? Math.max(imgs.length, a.imageCount || 0) : 0;
       const imgQCount = a.type === 'image' && Array.isArray(a.extractedQuestions) ? a.extractedQuestions.length : 0;
-      const countBadge = a.type === 'image' ? ` (${imgs.length} ${isEn() ? 'img' : 'ảnh'}${imgQCount ? ` • ${imgQCount} ${isEn() ? 'Qs' : 'câu'}` : ''})` : '';
-      const icon = a.type === 'image' ? '🖼️' : (isDocxFile(a.fileBlob?.name || a.title, a.fileBlob?.type || '') || isLegacyDocFile(a.fileBlob?.name || a.title, a.fileBlob?.type || '') ? '📘' : '📄');
+      const countBadge = a.type === 'image' ? ` (${imgTotal} ${isEn() ? 'img' : 'ảnh'}${imgQCount ? ` • ${imgQCount} ${isEn() ? 'Qs' : 'câu'}` : ''})` : '';
+      const icon = a.type === 'image' ? '🖼️' : (isDocxFile(a.fileBlob?.name || a.fileName || a.title, a.fileBlob?.type || a.fileType || '') || isLegacyDocFile(a.fileBlob?.name || a.fileName || a.title, a.fileBlob?.type || a.fileType || '') ? '📘' : '📄');
       const curIdx = imgs.length ? ((itemCarouselIdx.get(a.id) || 0) % imgs.length) : 0;
+      const safeId = escapeHtml(a.id);
       return `
       <div class="exam-row-card ${isEditing ? 'expanded' : ''}" id="libRow_${keySuffix}">
-        <div class="exam-row-header" data-aid="${escapeHtml(a.id)}" onclick="openLibViewer(this.dataset.aid, ${curIdx})" title="${isEn() ? 'Click to preview' : 'Bấm để xem trực tiếp'}">
-          <strong>${icon} ${escapeHtml(a.title)}${countBadge}</strong>
-          <div style="display:flex;align-items:center;gap:0.4rem;">
+        <div class="exam-row-header" data-aid="${safeId}" onclick="openLibViewer(this.dataset.aid, ${curIdx})" title="${isEn() ? 'Click to preview' : 'Bấm để xem trực tiếp'}">
+          <div class="exam-row-title">
+            <strong>${icon} ${escapeHtml(a.title)}${countBadge}</strong>
             <span class="cat-pill">${escapeHtml(catLabel)}</span>
-            <button class="btn-secondary" style="padding:0.25rem 0.55rem;font-size:0.75rem;" onclick="event.stopPropagation();document.getElementById('libRow_${keySuffix}').classList.toggle('expanded')">${owner ? '⚙️' : '▾'}</button>
+          </div>
+          <div class="lib-card-actions" onclick="event.stopPropagation()">
+            <button class="lib-mini-btn" data-aid="${safeId}" onclick="openLibViewer(this.dataset.aid, ${curIdx})" title="${isEn() ? 'Preview' : 'Xem ngay'}">👁️</button>
+            ${owner ? `
+              <button class="lib-mini-btn" data-aid="${safeId}" onclick="startEditLibraryAsset(this.dataset.aid)" title="${isEn() ? 'Rename / Category' : 'Đổi tên / Phân loại'}">✏️ ${isEn() ? 'Edit' : 'Sửa'}</button>
+              ${a.type === 'image'
+                ? `<button class="lib-mini-btn" data-aid="${safeId}" onclick="triggerAppendImages(this.dataset.aid)" title="${isEn() ? 'Add images' : 'Thêm ảnh'}">➕ ${isEn() ? 'Imgs' : 'Ảnh'}</button>`
+                : `<button class="lib-mini-btn" data-aid="${safeId}" onclick="triggerReplaceFile(this.dataset.aid)" title="${isEn() ? 'Update file' : 'Cập nhật file'}">🔄 ${isEn() ? 'Update' : 'Cập nhật'}</button>`}
+              <button class="lib-mini-btn danger" data-aid="${safeId}" onclick="deleteLibraryAsset(this.dataset.aid)" title="${isEn() ? 'Delete' : 'Xóa mục'}">🗑️ ${isEn() ? 'Delete' : 'Xóa'}</button>
+            ` : ''}
+            <button class="lib-mini-btn" onclick="document.getElementById('libRow_${keySuffix}').classList.toggle('expanded')" title="${isEn() ? 'Expand' : 'Mở rộng'}">▾</button>
           </div>
         </div>
         <div class="exam-row-body">
           ${isEditing ? `
             <div class="lib-edit-box">
-              <input type="text" class="search-box" id="editTitle_${escapeHtml(a.id)}" value="${escapeHtml(a.title)}" style="flex:1;min-width:200px;padding:0.45rem 0.7rem;" />
-              <select class="lab-select" id="editCat_${escapeHtml(a.id)}" style="width:auto;padding:0.45rem 0.6rem;">
-                <option value="grade10" ${a.category === 'grade10' ? 'selected' : ''}>${isEn() ? 'Grade 10' : 'Đề lớp 10'}</option>
-                <option value="grade11" ${a.category === 'grade11' ? 'selected' : ''}>${isEn() ? 'Grade 11' : 'Đề lớp 11'}</option>
-                <option value="grade12" ${a.category === 'grade12' ? 'selected' : ''}>${isEn() ? 'Grade 12' : 'Đề lớp 12'}</option>
-                <option value="thpt" ${a.category === 'thpt' ? 'selected' : ''}>${isEn() ? 'National Exam' : 'Đề thi THPT Quốc gia'}</option>
+              <input type="text" class="search-box" id="editTitle_${safeId}" value="${escapeHtml(a.title)}" style="flex:1;min-width:200px;padding:0.45rem 0.7rem;" />
+              <select class="lab-select" id="editCat_${safeId}" style="width:auto;padding:0.45rem 0.6rem;">
+                <option value="grade10" ${cat === 'grade10' ? 'selected' : ''}>${isEn() ? 'Grade 10' : 'Đề lớp 10'}</option>
+                <option value="grade11" ${cat === 'grade11' ? 'selected' : ''}>${isEn() ? 'Grade 11' : 'Đề lớp 11'}</option>
+                <option value="grade12" ${cat === 'grade12' ? 'selected' : ''}>${isEn() ? 'Grade 12' : 'Đề lớp 12'}</option>
+                <option value="thpt" ${cat === 'thpt' ? 'selected' : ''}>${isEn() ? 'National Exam' : 'Đề thi THPT Quốc gia'}</option>
               </select>
-              <button class="btn-primary" style="padding:0.45rem 0.8rem;" data-aid="${escapeHtml(a.id)}" onclick="saveLibraryAssetEdit(this.dataset.aid)">${isEn() ? '💾 Save' : '💾 Lưu'}</button>
+              <button class="btn-primary" style="padding:0.45rem 0.8rem;" data-aid="${safeId}" onclick="saveLibraryAssetEdit(this.dataset.aid)">${isEn() ? '💾 Save' : '💾 Lưu'}</button>
               <button class="btn-secondary" style="padding:0.45rem 0.8rem;" onclick="cancelLibraryAssetEdit()">${isEn() ? 'Cancel' : 'Hủy'}</button>
             </div>
           ` : ''}
           <div style="display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:0.55rem;">
-            <button class="btn-primary" style="padding:0.42rem 0.8rem;" data-aid="${escapeHtml(a.id)}" onclick="openLibViewer(this.dataset.aid, ${curIdx})">${isEn() ? '👁️ Preview' : '👁️ Xem ngay'}</button>
-            ${a.type === 'file' ? `<button class="btn-secondary" data-aid="${escapeHtml(a.id)}" onclick="openRawAsset(this.dataset.aid,'file')">${isEn() ? '↗ Open / Download' : '↗ Mở / Tải gốc'}</button>` : ''}
+            <button class="btn-primary" style="padding:0.42rem 0.8rem;" data-aid="${safeId}" onclick="openLibViewer(this.dataset.aid, ${curIdx})">${isEn() ? '👁️ Preview' : '👁️ Xem ngay'}</button>
+            ${a.type === 'file' ? `<button class="btn-secondary" data-aid="${safeId}" onclick="openRawAsset(this.dataset.aid,'file')">${isEn() ? '↗ Open / Download' : '↗ Mở / Tải gốc'}</button>` : ''}
             ${owner ? `
-              <button class="btn-secondary" data-aid="${escapeHtml(a.id)}" onclick="startEditLibraryAsset(this.dataset.aid)">${isEn() ? '✏️ Rename / Category' : '✏️ Đổi tên / Phân loại'}</button>
+              <button class="btn-secondary" data-aid="${safeId}" onclick="startEditLibraryAsset(this.dataset.aid)">${isEn() ? '✏️ Rename / Category' : '✏️ Đổi tên / Phân loại'}</button>
               ${a.type === 'image'
-                ? `<button class="btn-secondary" data-aid="${escapeHtml(a.id)}" onclick="triggerAppendImages(this.dataset.aid)">${isEn() ? '➕ Add images' : '➕ Thêm nhiều ảnh'}</button>
-                   <button class="btn-secondary" data-aid="${escapeHtml(a.id)}" onclick="extractQuestionsFromImageAsset(this.dataset.aid, false)">${isEn() ? '🔍 AI Qs from images' : '🔍 AI tạo câu hỏi từ ảnh'}</button>`
-                : `<button class="btn-secondary" data-aid="${escapeHtml(a.id)}" onclick="triggerReplaceFile(this.dataset.aid)">${isEn() ? '🔄 Replace file' : '🔄 Cập nhật file gốc'}</button>`}
-              <button class="btn-secondary" style="color:var(--rose);" data-aid="${escapeHtml(a.id)}" onclick="deleteLibraryAsset(this.dataset.aid)">${isEn() ? '🗑️ Delete' : '🗑️ Xóa mục'}</button>
+                ? `<button class="btn-secondary" data-aid="${safeId}" onclick="triggerAppendImages(this.dataset.aid)">${isEn() ? '➕ Add images' : '➕ Thêm nhiều ảnh'}</button>
+                   <button class="btn-secondary" data-aid="${safeId}" onclick="extractQuestionsFromImageAsset(this.dataset.aid, false)">${isEn() ? '🔍 AI Qs from images' : '🔍 AI tạo câu hỏi từ ảnh'}</button>`
+                : `<button class="btn-secondary" data-aid="${safeId}" onclick="triggerReplaceFile(this.dataset.aid)">${isEn() ? '🔄 Replace file' : '🔄 Cập nhật file gốc'}</button>`}
+              <button class="btn-secondary" style="color:var(--rose);" data-aid="${safeId}" onclick="deleteLibraryAsset(this.dataset.aid)">${isEn() ? '🗑️ Delete' : '🗑️ Xóa mục'}</button>
             ` : ''}
           </div>
           ${a.type === 'image'
@@ -3027,7 +3533,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
         { id: 'thpt', icon: '🎓', label: isEn() ? 'National THPT Exams' : 'Đề thi THPT Quốc gia' }
       ];
       if (tabsEl) {
-        const countByCat = (cid) => privateAssets.filter((x) => x.category === cid).length;
+        const countByCat = (cid) => privateAssets.filter((x) => normalizeLibCategory(x.category) === cid).length;
         tabsEl.innerHTML = [
           `<button class="pill-btn ${activeLibCategory === 'all' ? 'active' : ''}" onclick="setLibCategory('all')">📚 ${isEn() ? 'All Sections' : 'Tất cả mục'} (${privateAssets.length})</button>`,
           ...cats.map((c) => `<button class="pill-btn ${activeLibCategory === c.id ? 'active' : ''}" onclick="setLibCategory('${c.id}')">${c.icon} ${c.label} (${countByCat(c.id)})</button>`)
@@ -3037,7 +3543,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
       const shownCats = activeLibCategory === 'all' ? cats : cats.filter((c) => c.id === activeLibCategory);
       let rowCounter = 0;
       el.innerHTML = shownCats.map((c) => {
-        const items = privateAssets.filter((x) => x.category === c.id);
+        const items = privateAssets.filter((x) => normalizeLibCategory(x.category) === c.id);
         return `
           <div class="lib-section">
             <div class="lib-section-head">
@@ -3187,7 +3693,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
       const needTf = Math.max(0, 4 - (buf.tfs?.length || 0));
       const needShort = Math.max(0, 6 - (buf.shorts?.length || 0));
       if (!force && needMcq <= 4 && needTf <= 1 && needShort <= 1) { updateBufferBadges(); return; }
-      if (!GEMINI_API_KEY) {
+      if (!hasActiveAI()) {
         if (force) showToast(isEn() ? 'Owner Gemini API Key required to refill AI buffer.' : 'Cần Gemini API Key (chủ sở hữu) để nạp đệm câu hỏi AI.', true);
         updateBufferBadges();
         return;
@@ -3264,7 +3770,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định "ans": 0! Hãy phân bố ngẫu nhi�
             }
           }
           saveUserData(false);
-          if (force) showToast(added ? (isEn() ? `Added ${added} unique questions to AI buffer` : `Đã nạp thêm ${added} câu MỚI (chống lặp 4 lớp) vào đệm AI`) : (isEn() ? 'No unique new questions returned.' : 'Không có câu mới hợp lệ hoặc bị lọc trùng.'));
+          if (force) showToast(added ? (isEn() ? `Added ${added} new questions to AI buffer` : `Đã nạp thêm ${added} câu mới vào đệm AI`) : (isEn() ? 'No unique new questions returned.' : 'Không có câu mới hợp lệ.'));
         } catch (err) {
           if (force) showToast(`${isEn() ? 'Refill failed:' : 'Nạp đệm AI thất bại:'} ${err.message}`, true);
         } finally {
@@ -3281,8 +3787,8 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định "ans": 0! Hãy phân bố ngẫu nhi�
       if (gameBufferBusy && gameBufferPromise) return gameBufferPromise;
       const targetLang = appLang;
       const buf = gameAiBuffers[targetLang] || gameAiBuffers.vi;
-      if (!force && buf.length >= 10) { updateBufferBadges(); return; }
-      if (!GEMINI_API_KEY) {
+      if (!force && buf.length >= 12) { updateBufferBadges(); return; }
+      if (!hasActiveAI()) {
         if (force) showToast(isEn() ? 'Owner Gemini API Key required to refill game buffer.' : 'Cần Gemini API Key (chủ sở hữu) để nạp đệm AI cho Game.', true);
         updateBufferBadges();
         return;
@@ -3332,10 +3838,10 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
                 totalAdded++;
               }
             }
-            if (totalAdded >= 4 || buf.length >= 10) break;
+            if (totalAdded >= 4 || buf.length >= 12) break;
           }
           saveUserData(false);
-          if (force) showToast(totalAdded ? (isEn() ? `Added ${totalAdded} unique questions (4-layer dedup)` : `Đã nạp ${totalAdded} câu MỚI (chống lặp 4 lớp & soát đáp án)`) : (isEn() ? 'No unique questions returned.' : 'Không thêm được câu mới (bị lọc trùng).'));
+          if (force) showToast(totalAdded ? (isEn() ? `Added ${totalAdded} new questions to game buffer` : `Đã nạp ${totalAdded} câu mới vào đệm Game`) : (isEn() ? 'No new unique questions returned.' : 'Chưa thêm được câu mới, hãy thử lại sau.'));
         } catch (err) {
           if (force) showToast(`${isEn() ? 'Game refill error:' : 'Nạp đệm Game lỗi:'} ${err.message}`, true);
         } finally {
@@ -3433,6 +3939,7 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
           sourceTag: q.sourceTag || 'VDC',
           lang: q.lang,
           imgRef: q.imgRef || null,
+          croppedImg: q.croppedImg || '',
           img: resolveQuestionImageUrl(q),
           _reconciled: true,
           _shuffled: true
@@ -3527,11 +4034,12 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
       const { mcqs, tfs, shorts } = activeExam;
       let html = `<h3 class="text-emerald" style="margin-bottom:0.6rem;">${isEn() ? 'PART I. Multiple Choice — Grades 10–12, light theory & calc (18 Qs • 4.5 pts)' : 'PHẦN I. Trắc nghiệm — Lớp 10–12, lý thuyết & tính nhẹ (18 câu • 4,5 điểm)'}</h3>` + mcqs.map((q, i) => {
         const liveImg = resolveQuestionImageUrl(q);
+        const cropKey = q.imgRef ? cropCacheKeyFor(q.imgRef) : '';
         const qTxt = isEn() ? (q.q_en || q.q) : q.q;
         const opts = isEn() ? (q.opts_en || q.opts) : q.opts;
         return `
         <div class="glass question-item"><strong>${isEn() ? 'Q' : 'Câu'} ${i + 1}.</strong>${renderSourceTag(q.sourceTag)} ${formatBioText(qTxt)}
-          ${liveImg ? `<img src="${escapeHtml(liveImg)}" class="q-media-img" alt="Question image"/>` : ''}
+          ${liveImg ? `<img src="${escapeHtml(liveImg)}" ${cropKey ? `data-crop-key="${escapeHtml(cropKey)}"` : ''} class="q-media-img" alt="Question image"/>` : (cropKey && q.imgRef?.cropBox ? `<img data-crop-key="${escapeHtml(cropKey)}" class="q-media-img hidden" alt="Cropped figure"/>` : '')}
           <div class="mcq-opts">${opts.map((o, oi) => `<label><input type="radio" name="mcq_${i}" value="${oi}" ${prevMcq.get(`mcq_${i}`) === String(oi) ? 'checked' : ''} /> ${String.fromCharCode(65 + oi)}. ${formatBioText(o)}</label>`).join('')}</div>
           <div class="exam-solution-box" id="sol_mcq_${i}" ${thptSubmitted ? 'style="display:block;"' : ''}>${isEn() ? 'Answer' : 'Đáp án đúng'}: ${String.fromCharCode(65 + q.ans)}. ${formatBioText(opts[q.ans])}</div>
         </div>`;
@@ -3620,20 +4128,48 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
       showToast(`Đã chấm bài (${total}/10đ) & cập nhật sổ lỗi sai`);
     }
 
-    // ===== MATRIX EXAM =====
-    async function handleMatrixPdfUpload(e) {
-      const f = e.target.files?.[0];
-      e.target.value = '';
-      if (!f) return;
-      document.getElementById('matrixPdfStatus').textContent = 'Đang đọc PDF...';
-      try {
-        matrixPdfText = await extractPdfText(f);
-        document.getElementById('matrixPdfStatus').textContent = `${f.name} (${matrixPdfText.length} ký tự)`;
-      } catch (err) {
-        matrixPdfText = '';
-        document.getElementById('matrixPdfStatus').textContent = `Lỗi đọc PDF: ${err?.message || err}`;
-        showToast('Không đọc được file PDF.', true);
+    // ===== MATRIX EXAM (nhiều file + nhiều ảnh + đảm bảo ĐÚNG số câu theo ma trận) =====
+    function rebuildMatrixFilesText() {
+      matrixPdfText = matrixFiles.map((f) => `[Tài liệu: ${f.name}]\n${f.text}`).join('\n\n').slice(0, 28000);
+      const statusEl = document.getElementById('matrixPdfStatus');
+      if (statusEl) {
+        statusEl.textContent = matrixFiles.length
+          ? `${matrixFiles.length} file đã tải (${matrixPdfText.length.toLocaleString()} ký tự)`
+          : (isEn() ? 'No files selected' : 'Chưa chọn file nào');
       }
+      const listEl = document.getElementById('matrixFileList');
+      if (listEl) {
+        listEl.innerHTML = matrixFiles.map((f, idx) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;font-size:0.76rem;padding:0.25rem 0.5rem;border-radius:8px;background:var(--surface);border:1px solid var(--border);">
+            <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">📄 ${escapeHtml(f.name)} (${f.text.length} kt)</span>
+            <button type="button" style="background:none;border:none;color:var(--rose);font-weight:800;cursor:pointer;padding:0 0.25rem;" title="Gỡ file" onclick="removeMatrixFile(${idx})">×</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function removeMatrixFile(idx) {
+      matrixFiles.splice(idx, 1);
+      rebuildMatrixFilesText();
+    }
+
+    async function handleMatrixPdfUpload(e) {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (!files.length) return;
+      document.getElementById('matrixPdfStatus').textContent = `Đang đọc ${files.length} file...`;
+      let ok = 0;
+      for (const f of files) {
+        try {
+          const text = await extractPdfText(f);
+          matrixFiles.push({ name: f.name, type: f.type || '', size: f.size || 0, text: String(text || '').slice(0, 14000) });
+          ok++;
+        } catch (err) {
+          showToast(`Không đọc được file ${f.name}: ${err?.message || err}`, true);
+        }
+      }
+      rebuildMatrixFilesText();
+      if (ok) showToast(`Đã thêm ${ok} file tài liệu vào đề tự tạo`);
     }
 
     function renderMatrixGallery() {
@@ -3641,7 +4177,7 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
       document.getElementById('matrixPreviewGallery').innerHTML = matrixImages.map((im, idx) => `
         <span class="matrix-thumb-wrap">
           <img src="${im.dataUrl}" style="width:52px;height:52px;object-fit:cover;border-radius:6px;display:block;" alt="Ảnh ma trận ${idx + 1}" />
-          <button class="matrix-thumb-del" title="Gỡ ảnh" onclick="event.stopPropagation();matrixImages.splice(${idx},1);renderMatrixGallery();">×</button>
+          <button type="button" class="matrix-thumb-del" title="Gỡ ảnh" onclick="event.stopPropagation();matrixImages.splice(${idx},1);renderMatrixGallery();">×</button>
         </span>
       `).join('');
     }
@@ -3665,27 +4201,185 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
       const box = document.getElementById('matrixExamContent');
       const btn = document.getElementById('btnGenMatrix');
       wrap.classList.remove('hidden');
-      box.innerHTML = 'Đang tạo đề từ PDF, ảnh ma trận và thư viện...';
+      if (!hasActiveAI()) {
+        box.innerHTML = `<div class="text-rose">Cần cấu hình AI (Gemini API Key / Proxy) để phân tích ma trận và tạo đề.</div>`;
+        return;
+      }
       btn.disabled = true;
+      const userPrompt = (document.getElementById('matrixTextPrompt').value || '').trim();
+      const rawMcqIn = document.getElementById('matrixMcqCount')?.value;
+      const rawTfIn = document.getElementById('matrixTfCount')?.value;
+      const rawShortIn = document.getElementById('matrixShortCount')?.value;
+      const userSetMcq = rawMcqIn !== '' && rawMcqIn != null ? Math.max(0, Math.min(60, Number(rawMcqIn))) : null;
+      const userSetTf = rawTfIn !== '' && rawTfIn != null ? Math.max(0, Math.min(20, Number(rawTfIn))) : null;
+      const userSetShort = rawShortIn !== '' && rawShortIn != null ? Math.max(0, Math.min(20, Number(rawShortIn))) : null;
+      const imgsToSend = matrixImages.slice(0, 10);
+      const attachImages = (parts) => { imgsToSend.forEach((im) => parts.push({ inline_data: { mime_type: im.mimeType, data: im.base64 } })); return parts; };
+
       try {
-        const parts = [{
-          text: `Tạo 6 câu trắc nghiệm Sinh học bám sát PDF, ảnh ma trận & Thư Viện.\nYêu cầu: ${document.getElementById('matrixTextPrompt').value || 'Sinh học THPT'}\n${BIO_NO_LATEX_RULE}\nPDF:\n${matrixPdfText}\nThư viện:\n${libraryCorpusText}\nTrả về JSON mảng [{"q":"...","opts":["...","...","...","..."],"ans":1,"correctText":"<chép chính xác đáp án đúng trong opts>","exp":"..."}]\nLƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên vị trí 0/1/2/3 và tự đối chiếu opts[ans] === correctText khớp tuyệt đối với exp.`
-        }];
-        matrixImages.forEach((im) => parts.push({ inline_data: { mime_type: im.mimeType, data: im.base64 } }));
-        const qs = parseRobustJson(await callGeminiAPI(parts, false, 2200, true));
-        if (!Array.isArray(qs) || !qs.length) throw new Error('AI không trả về danh sách câu hỏi hợp lệ.');
-        lastMatrixQuestions = qs.map((q) => shuffleQuestionOptions({ ...q }));
+        // Step 1: Parse EXACT target counts from uploaded matrix images, files & user prompt
+        box.innerHTML = `⏳ Bước 1/3: Đang đọc ma trận từ ${matrixImages.length} ảnh & ${matrixFiles.length} file tài liệu để chốt ĐÚNG số câu...`;
+        let targetMcq = userSetMcq, targetTf = userSetTf, targetShort = userSetShort;
+        let specNotes = '';
+        if (targetMcq === null || targetTf === null || targetShort === null) {
+          const specParts = attachImages([{
+            text: `Đọc kỹ TẤT CẢ ảnh ma trận và nội dung file tài liệu bên dưới để XÁC ĐỊNH CHÍNH XÁC SỐ LƯỢNG CÂU HỎI cần tạo theo ma trận.
+Yêu cầu người dùng: ${userPrompt || '(theo đúng ma trận đính kèm)'}
+Nội dung các file đã tải (${matrixFiles.length} file):
+${matrixPdfText.slice(0, 16000)}
+Trả về JSON duy nhất:
+{"mcqCount": <số câu trắc nghiệm 4 lựa chọn>, "tfCount": <số câu đúng/sai mỗi câu 4 ý>, "shortCount": <số câu trả lời ngắn/điền số>, "notes": "<tóm tắt ngắn phân bố chủ đề/mức độ theo ma trận>"}
+Lưu ý: Nếu ma trận chỉ nêu tổng số câu trắc nghiệm (VD: 20 câu) thì đặt mcqCount=20, tfCount=0, shortCount=0. Nếu không thấy ma trận hay số câu cụ thể, dùng chuẩn THPT: mcqCount=18, tfCount=4, shortCount=6.`
+          }]);
+          try {
+            const spec = parseRobustJson(await callGeminiAPI(specParts, false, 800, true, 0.1));
+            if (targetMcq === null && Number.isFinite(Number(spec?.mcqCount))) targetMcq = Math.max(0, Math.min(60, Math.round(Number(spec.mcqCount))));
+            if (targetTf === null && Number.isFinite(Number(spec?.tfCount))) targetTf = Math.max(0, Math.min(20, Math.round(Number(spec.tfCount))));
+            if (targetShort === null && Number.isFinite(Number(spec?.shortCount))) targetShort = Math.max(0, Math.min(20, Math.round(Number(spec.shortCount))));
+            if (spec?.notes) specNotes = String(spec.notes);
+          } catch (_) {}
+        }
+        if (targetMcq === null) targetMcq = 18;
+        if (targetTf === null) targetTf = 4;
+        if (targetShort === null) targetShort = 6;
+        if (targetMcq + targetTf + targetShort === 0) { targetMcq = 10; }
+
+        // Reflect detected counts into input boxes so user sees what was locked
+        const mcqInEl = document.getElementById('matrixMcqCount'); if (mcqInEl && userSetMcq === null) mcqInEl.placeholder = `Ma trận: ${targetMcq}`;
+        const tfInEl = document.getElementById('matrixTfCount'); if (tfInEl && userSetTf === null) tfInEl.placeholder = `Ma trận: ${targetTf}`;
+        const shInEl = document.getElementById('matrixShortCount'); if (shInEl && userSetShort === null) shInEl.placeholder = `Ma trận: ${targetShort}`;
+
+        const collectedMcqs = [];
+        const collectedTfs = [];
+        const collectedShorts = [];
+        const localSeen = new Set();
+
+        const ingestBatch = (data) => {
+          if (Array.isArray(data?.mcqs)) {
+            for (const q of data.mcqs) {
+              if (collectedMcqs.length >= targetMcq) break;
+              if (!q?.q || !Array.isArray(q.opts) || q.opts.length !== 4) continue;
+              const nk = normalizeQuestionKey(q.q);
+              if (!nk || localSeen.has(nk)) continue;
+              localSeen.add(nk);
+              collectedMcqs.push(shuffleQuestionOptions({ ...q }));
+            }
+          }
+          if (Array.isArray(data?.tfs)) {
+            for (const g of data.tfs) {
+              if (collectedTfs.length >= targetTf) break;
+              if (!g?.lead || !Array.isArray(g.items) || g.items.length !== 4 || !Array.isArray(g.keys) || g.keys.length !== 4) continue;
+              const nk = normalizeQuestionKey(g.lead);
+              if (!nk || localSeen.has(nk)) continue;
+              localSeen.add(nk);
+              collectedTfs.push({ lead: g.lead, items: g.items, keys: g.keys.map(Boolean), exp: g.exp || '', topic: g.topic || inferTopic(g.lead) });
+            }
+          }
+          if (Array.isArray(data?.shorts)) {
+            for (const s of data.shorts) {
+              if (collectedShorts.length >= targetShort) break;
+              const num = Number(String(s?.ans ?? '').replace(',', '.'));
+              if (!s?.q || !Number.isFinite(num)) continue;
+              const nk = normalizeQuestionKey(s.q);
+              if (!nk || localSeen.has(nk)) continue;
+              localSeen.add(nk);
+              collectedShorts.push({ q: s.q, ans: num, exp: s.exp || '', topic: s.topic || inferTopic(s.q) });
+            }
+          }
+        };
+
+        // Step 2 & 3: Generate + Automatic Top-Up Loop until EXACT matrix count is met (up to 4 rounds)
+        for (let round = 1; round <= 4; round++) {
+          const missMcq = Math.max(0, targetMcq - collectedMcqs.length);
+          const missTf = Math.max(0, targetTf - collectedTfs.length);
+          const missShort = Math.max(0, targetShort - collectedShorts.length);
+          if (missMcq === 0 && missTf === 0 && missShort === 0) break;
+
+          // Keep each request comfortably sized so JSON never truncates
+          const askMcq = Math.min(missMcq, 14);
+          const askTf = Math.min(missTf, 4);
+          const askShort = Math.min(missShort, 6);
+
+          box.innerHTML = `⏳ Bước ${round === 1 ? '2/3' : '3/3 (bổ sung cho đủ ma trận)'}: Đã tạo ${collectedMcqs.length}/${targetMcq} TN • ${collectedTfs.length}/${targetTf} Đ/S • ${collectedShorts.length}/${targetShort} Ngắn — đang tạo thêm ${askMcq} TN, ${askTf} Đ/S, ${askShort} Ngắn...`;
+          const avoidList = [...collectedMcqs.map((x) => plainBioText(x.q).slice(0, 70)), ...collectedTfs.map((x) => plainBioText(x.lead).slice(0, 70)), ...collectedShorts.map((x) => plainBioText(x.q).slice(0, 70))].slice(-30).join(' | ');
+          const genParts = attachImages([{
+            text: `Tạo ĐỀ SINH HỌC BÁM SÁT 100% ảnh ma trận, các file tài liệu và thư viện bên dưới.
+PHẢI TRẢ VỀ ĐÚNG SỐ LƯỢNG SAU (KHÔNG thiếu, KHÔNG thừa):
+- "mcqs": ĐÚNG ${askMcq} câu trắc nghiệm 4 lựa chọn
+- "tfs": ĐÚNG ${askTf} câu Đúng/Sai (mỗi câu đúng 4 ý a,b,c,d và 4 giá trị boolean keys)
+- "shorts": ĐÚNG ${askShort} câu điền số ngắn (ans là số)
+${specNotes ? `Phân bố ma trận cần tuân thủ: ${specNotes}` : ''}
+Yêu cầu thêm: ${userPrompt || 'Sinh học THPT'}
+${avoidList ? `TUYỆT ĐỐI KHÔNG trùng lặp với các câu đã tạo ở đợt trước: ${avoidList}` : ''}
+${BIO_NO_LATEX_RULE}
+Nội dung file tài liệu (${matrixFiles.length} file):
+${matrixPdfText.slice(0, 14000)}
+Thư viện tham khảo:
+${libraryCorpusText.slice(0, 4000)}
+Trả về JSON đúng cấu trúc:
+{
+  "mcqs": [{"q":"...","opts":["...","...","...","..."],"ans":2,"correctText":"<chép chính xác đáp án đúng trong opts>","exp":"..."}],
+  "tfs": [{"lead":"...","items":["a) ...","b) ...","c) ...","d) ..."],"keys":[true,false,true,true],"exp":"..."}],
+  "shorts": [{"q":"...","ans":12.5,"exp":"..."}]
+}
+LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2/3 và tự kiểm tra opts[ans] === correctText khớp tuyệt đối với exp.`
+          }]);
+          try {
+            const raw = await callGeminiAPI(genParts, false, 8192, true, round === 1 ? 0.45 : 0.65);
+            const parsed = parseRobustJson(raw);
+            ingestBatch(Array.isArray(parsed) ? { mcqs: parsed } : parsed);
+          } catch (err) {
+            if (round === 1 && !collectedMcqs.length && !collectedTfs.length && !collectedShorts.length) throw err;
+          }
+        }
+
+        if (!collectedMcqs.length && !collectedTfs.length && !collectedShorts.length) {
+          throw new Error('AI không trả về câu hỏi hợp lệ. Hãy kiểm tra lại API Key / ma trận.');
+        }
+
+        lastMatrixQuestions = collectedMcqs;
+        lastMatrixExam = { mcqs: collectedMcqs, tfs: collectedTfs, shorts: collectedShorts };
         matrixGraded = false;
+
+        const exactOk = collectedMcqs.length === targetMcq && collectedTfs.length === targetTf && collectedShorts.length === targetShort;
+        const summaryHeader = `
+          <div style="padding:0.75rem 1rem;border-radius:12px;background:rgba(16,185,129,0.12);border:1.5px solid var(--emerald);margin-bottom:1rem;">
+            <strong class="text-emerald">${exactOk ? '✅ Đã tạo ĐÚNG 100% số câu theo ma trận' : '⚠️ Kết quả tạo đề từ ma trận'}: ${collectedMcqs.length}/${targetMcq} TN • ${collectedTfs.length}/${targetTf} Đ/S • ${collectedShorts.length}/${targetShort} Ngắn</strong>
+            ${specNotes ? `<div style="font-size:0.82rem;color:var(--text-muted);margin-top:0.25rem;">📋 ${escapeHtml(specNotes)}</div>` : ''}
+            <div style="font-size:0.78rem;color:var(--text-soft);margin-top:0.2rem;">Nguồn: ${matrixFiles.length} file tài liệu • ${matrixImages.length} ảnh ma trận</div>
+          </div>`;
+
         const refImgsHtml = matrixImages.length
-          ? `<div style="margin-bottom:0.85rem;font-size:0.82rem;color:var(--text-muted);"><strong>Ảnh ma trận / tư liệu đính kèm:</strong><div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.35rem;">${matrixImages.map((im) => `<img src="${im.dataUrl}" style="max-height:110px;border-radius:8px;border:1px solid var(--border);" alt="Tư liệu"/>`).join('')}</div></div>`
+          ? `<details style="margin-bottom:0.9rem;font-size:0.82rem;color:var(--text-muted);"><summary style="cursor:pointer;font-weight:700;">Xem lại ${matrixImages.length} ảnh ma trận đã tải</summary><div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.45rem;">${matrixImages.map((im) => `<img src="${im.dataUrl}" style="max-height:110px;border-radius:8px;border:1px solid var(--border);" alt="Tư liệu"/>`).join('')}</div></details>`
           : '';
-        box.innerHTML = refImgsHtml + lastMatrixQuestions.map((q, i) => `
-          <div class="glass question-item">
-            <strong>Câu ${i + 1}.</strong> ${formatBioText(q.q)}
-            <div class="mcq-opts">${(q.opts || []).map((o, oi) => `<label><input type="radio" name="mx_${i}" value="${oi}"/> ${String.fromCharCode(65 + oi)}. ${formatBioText(o)}</label>`).join('')}</div>
-            <div class="exam-solution-box" id="sol_mx_${i}">Khóa: ${String.fromCharCode(65 + (q.ans ?? 0))}. 💡 ${formatBioText(q.exp || '', true)}</div>
-          </div>
-        `).join('') + '<button class="submit-exam-btn" onclick="gradeMatrixExam()">CHẤM ĐIỂM & XEM GIẢI THÍCH</button><div id="matrixScoreOut" style="text-align:center;font-weight:800;margin-top:0.7rem;"></div>';
+
+        let html = summaryHeader + refImgsHtml;
+        if (collectedMcqs.length) {
+          html += `<h3 class="text-emerald" style="margin:0.6rem 0;">PHẦN I. Trắc nghiệm (${collectedMcqs.length} câu)</h3>` + collectedMcqs.map((q, i) => `
+            <div class="glass question-item">
+              <strong>Câu ${i + 1}.</strong> ${formatBioText(q.q)}
+              <div class="mcq-opts">${(q.opts || []).map((o, oi) => `<label><input type="radio" name="mx_mcq_${i}" value="${oi}"/> ${String.fromCharCode(65 + oi)}. ${formatBioText(o)}</label>`).join('')}</div>
+              <div class="exam-solution-box" id="sol_mx_mcq_${i}">Khóa: ${String.fromCharCode(65 + (q.ans ?? 0))}. ${formatBioText(q.opts?.[q.ans] || '')}${q.exp ? `<br>💡 ${formatBioText(q.exp, true)}` : ''}</div>
+            </div>`).join('');
+        }
+        if (collectedTfs.length) {
+          html += `<h3 class="text-emerald" style="margin:1.1rem 0 0.6rem;">PHẦN II. Đúng / Sai (${collectedTfs.length} câu)</h3>` + collectedTfs.map((g, gi) => `
+            <div class="glass question-item">
+              <strong>Câu ${gi + 1}.</strong> ${formatBioText(g.lead)}
+              ${g.items.map((it, ii) => `<div class="tf-row"><span>${formatBioText(it)}</span><span><label><input type="radio" name="mx_tf_${gi}_${ii}" value="true"/> Đúng</label> <label><input type="radio" name="mx_tf_${gi}_${ii}" value="false"/> Sai</label></span></div>`).join('')}
+              <div class="exam-solution-box" id="sol_mx_tf_${gi}">Khóa: ${g.keys.map((k, idx) => `${String.fromCharCode(97 + idx)}=${k ? 'Đúng' : 'Sai'}`).join(', ')}${g.exp ? `<br>💡 ${formatBioText(g.exp, true)}` : ''}</div>
+            </div>`).join('');
+        }
+        if (collectedShorts.length) {
+          html += `<h3 class="text-emerald" style="margin:1.1rem 0 0.6rem;">PHẦN III. Điền số ngắn (${collectedShorts.length} câu)</h3>` + collectedShorts.map((q, si) => `
+            <div class="glass question-item">
+              <strong>Câu ${si + 1}.</strong> ${formatBioText(q.q)}<br>
+              <input class="short-input" style="margin-top:0.45rem;" id="mx_short_${si}" inputmode="decimal" placeholder="Nhập số..." />
+              <div class="exam-solution-box" id="sol_mx_short_${si}">Đáp án: ${q.ans}${q.exp ? `<br>💡 ${formatBioText(q.exp, true)}` : ''}</div>
+            </div>`).join('');
+        }
+        html += '<button class="submit-exam-btn" onclick="gradeMatrixExam()">CHẤM ĐIỂM & XEM GIẢI THÍCH</button><div id="matrixScoreOut" style="text-align:center;font-weight:800;margin-top:0.7rem;"></div>';
+        box.innerHTML = html;
       } catch (e) {
         box.innerHTML = `<div class="text-rose">${escapeHtml(e.message)}</div>`;
       } finally {
@@ -3694,28 +4388,44 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
     }
 
     function gradeMatrixExam() {
-      if (matrixGraded || !lastMatrixQuestions.length) return;
+      const { mcqs = [], tfs = [], shorts = [] } = lastMatrixExam || {};
+      const totalItems = mcqs.length + tfs.length * 4 + shorts.length;
+      if (matrixGraded || !totalItems) return;
       matrixGraded = true;
-      let okCount = 0;
-      lastMatrixQuestions.forEach((q, i) => {
+      let mcqOk = 0, tfItemOk = 0, shortOk = 0;
+      mcqs.forEach((q, i) => {
         reconcileQuestionAnswer(q);
-        const ch = document.querySelector(`input[name="mx_${i}"]:checked`);
+        const ch = document.querySelector(`input[name="mx_mcq_${i}"]:checked`);
         const val = ch ? Number(ch.value) : -1;
-        if (val === q.ans) okCount++;
-        else recordMistake({
-          source: 'Đề Tự Tạo (Ma trận)',
-          question: q.q,
-          userAnswer: val >= 0 ? (q.opts?.[val] || '') : '(Trống)',
-          correctAnswer: q.opts?.[q.ans] || '',
-          explanation: q.exp || '',
-          topic: inferTopic(`${q.q} ${q.exp || ''}`)
-        }, false);
-        const sol = document.getElementById(`sol_mx_${i}`);
-        if (sol) sol.style.display = 'block';
+        if (val === q.ans) mcqOk++;
+        else recordMistake({ source: 'Đề Tự Tạo (Ma trận)', question: q.q, userAnswer: val >= 0 ? (q.opts?.[val] || '') : '(Trống)', correctAnswer: q.opts?.[q.ans] || '', explanation: q.exp || '', topic: inferTopic(`${q.q} ${q.exp || ''}`) }, false);
+        const sol = document.getElementById(`sol_mx_mcq_${i}`); if (sol) sol.style.display = 'block';
+      });
+      tfs.forEach((g, gi) => {
+        g.items.forEach((it, ii) => {
+          const v = document.querySelector(`input[name="mx_tf_${gi}_${ii}"]:checked`)?.value;
+          const ok = v !== undefined && (v === 'true') === g.keys[ii];
+          if (ok) tfItemOk++;
+          else recordMistake({ source: 'Đề Tự Tạo (Ma trận)', question: `${g.lead} — ${it}`, userAnswer: v === 'true' ? 'Đúng' : v === 'false' ? 'Sai' : '(Trống)', correctAnswer: g.keys[ii] ? 'Đúng' : 'Sai', explanation: g.exp || '', topic: g.topic || inferTopic(g.lead) }, false);
+        });
+        const sol = document.getElementById(`sol_mx_tf_${gi}`); if (sol) sol.style.display = 'block';
+      });
+      shorts.forEach((q, si) => {
+        const rawStr = (document.getElementById(`mx_short_${si}`)?.value || '').trim();
+        const num = Number(rawStr.replace(',', '.'));
+        const ok = rawStr !== '' && Number.isFinite(num) && Math.abs(num - q.ans) < 1e-6;
+        if (ok) shortOk++;
+        else recordMistake({ source: 'Đề Tự Tạo (Ma trận)', question: q.q, userAnswer: rawStr || '(Trống)', correctAnswer: String(q.ans), explanation: q.exp || '', topic: q.topic || inferTopic(q.q) }, false);
+        const sol = document.getElementById(`sol_mx_short_${si}`); if (sol) sol.style.display = 'block';
       });
       saveUserData(true);
-      document.getElementById('matrixScoreOut').textContent = `🎯 Đúng ${okCount}/${lastMatrixQuestions.length} câu`;
-      showToast(`Đã chấm Đề Tự Tạo: ${okCount}/${lastMatrixQuestions.length}`);
+      const summary = [
+        mcqs.length ? `TN: ${mcqOk}/${mcqs.length}` : '',
+        tfs.length ? `Ý Đ/S: ${tfItemOk}/${tfs.length * 4}` : '',
+        shorts.length ? `Ngắn: ${shortOk}/${shorts.length}` : ''
+      ].filter(Boolean).join(' • ');
+      document.getElementById('matrixScoreOut').textContent = `🎯 Kết quả — ${summary}`;
+      showToast(`Đã chấm Đề Tự Tạo: ${summary}`);
     }
 
     // ===== GAME (PATH OF MEDICINE — 200 câu đúng để nhận chứng nhận, bỏ tim!) =====
@@ -3968,17 +4678,196 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
       document.getElementById('gameActionBtn').disabled = true;
       document.getElementById('gameActionBtn').textContent = tr('game_answering');
 
+      // Infinite mathematically-verified procedural Biology generator so Game NEVER repeats even offline / without API key!
+      function generateProceduralBioQuestion(lang) {
+        const en = lang === 'en';
+        const makeUniq = (genFn) => {
+          for (let tries = 0; tries < 25; tries++) {
+            const q = genFn();
+            if (q && !seenQuestionKeys.has(normalizeQuestionKey(q.q))) return q;
+          }
+          return null;
+        };
+
+        const templates = [
+          // 1. Mitosis / sperm count
+          () => {
+            const n2 = [8, 12, 14, 16, 18, 20, 24, 38, 40, 42, 46, 48][Math.floor(Math.random() * 12)];
+            const k = 1 + Math.floor(Math.random() * 5);
+            const cells = Math.pow(2, k);
+            const sperm = cells * 4;
+            const opts = shuffle([sperm, sperm / 2, sperm * 2, cells + 4]).filter((v, i, a) => a.indexOf(v) === i);
+            while (opts.length < 4) opts.push(sperm + opts.length * 4);
+            const strOpts = opts.slice(0, 4).map(String);
+            return {
+              q: en
+                ? `[Grade 10] One primary germ cell (2n = ${n2}) undergoes ${k} mitotic division(s), then all daughter cells complete meiosis to form sperm. Total sperm formed:`
+                : `[Lớp 10] Một tế bào sinh dục sơ khai (2n = ${n2}) nguyên phân liên tiếp ${k} lần, sau đó tất cả tế bào con giảm phân bình thường tạo tinh trùng. Tổng số tinh trùng tạo thành là:`,
+              opts: strOpts, ans: strOpts.indexOf(String(sperm)),
+              exp: en ? `2^${k} = ${cells} primary spermatocytes; each produces 4 sperm → ${cells} × 4 = ${sperm}.` : `Số tinh bào bậc 1 = 2^${k} = ${cells}; mỗi tinh bào giảm phân tạo 4 tinh trùng → ${cells} × 4 = ${sperm}.`,
+              topic: 'physiology', sourceTag: en ? 'Grade 10' : 'Lớp 10', lang
+            };
+          },
+          // 2. DNA Chargaff + Hydrogen bonds
+          () => {
+            const A = (2 + Math.floor(Math.random() * 18)) * 50;
+            const G = (2 + Math.floor(Math.random() * 18)) * 50;
+            const H = 2 * A + 3 * G;
+            const rawOpts = [...new Set([H, 3 * A + 2 * G, 2 * (A + G), H + 200])];
+            while (rawOpts.length < 4) rawOpts.push(H + rawOpts.length * 100);
+            const strOpts = shuffle(rawOpts.slice(0, 4)).map(String);
+            return {
+              q: en
+                ? `[Grade 12] A double-stranded DNA segment has A = ${A} and G = ${G} nucleotides. Total number of hydrogen bonds (H) is:`
+                : `[Lớp 12] Một đoạn phân tử DNA mạch kép có A = ${A} và G = ${G} nuclêôtit. Tổng số liên kết hiđrô (H) của đoạn DNA này là:`,
+              opts: strOpts, ans: strOpts.indexOf(String(H)),
+              exp: `H = 2A + 3G = 2 × ${A} + 3 × ${G} = ${H}.`,
+              topic: 'molecular', sourceTag: en ? 'Grade 12' : 'Lớp 12', lang
+            };
+          },
+          // 3. DNA length (Å)
+          () => {
+            const totalN = (10 + Math.floor(Math.random() * 40)) * 60;
+            const lenA = Math.round((totalN / 2) * 3.4);
+            const rawOpts = [...new Set([lenA, lenA * 2, Math.round(lenA / 2), lenA + 340])];
+            while (rawOpts.length < 4) rawOpts.push(lenA + rawOpts.length * 170);
+            const strOpts = shuffle(rawOpts.slice(0, 4)).map((v) => `${v} Å`);
+            return {
+              q: en
+                ? `[Grade 12] A DNA gene contains ${totalN} total nucleotides across both strands. What is its length in Ångströms?`
+                : `[Lớp 12] Một gen có tổng cộng ${totalN} nuclêôtit trên cả 2 mạch. Chiều dài của gen này (tính theo Å) là:`,
+              opts: strOpts, ans: strOpts.indexOf(`${lenA} Å`),
+              exp: `L = (N / 2) × 3,4 = (${totalN} / 2) × 3,4 = ${lenA} Å.`,
+              topic: 'molecular', sourceTag: en ? 'Grade 12' : 'Lớp 12', lang
+            };
+          },
+          // 4. 15N/14N semiconservative replication
+          () => {
+            const r = 2 + Math.floor(Math.random() * 6);
+            const totalDna = Math.pow(2, r);
+            const pure14 = totalDna - 2;
+            const rawOpts = [...new Set([pure14, totalDna, 2, pure14 - 2 > 0 ? pure14 - 2 : totalDna + 2])];
+            while (rawOpts.length < 4) rawOpts.push(totalDna + rawOpts.length * 2);
+            const strOpts = shuffle(rawOpts.slice(0, 4)).map(String);
+            return {
+              q: en
+                ? `[Grade 12] One ¹⁵N-labeled DNA molecule replicates ${r} times in pure ¹⁴N medium. How many daughter DNA molecules contain ONLY ¹⁴N strands?`
+                : `[Lớp 12] Một phân tử DNA mẹ đánh dấu ¹⁵N nhân đôi ${r} lần trong môi trường chỉ chứa ¹⁴N. Có bao nhiêu phân tử DNA con CHỈ chứa hoàn toàn mạch ¹⁴N?`,
+              opts: strOpts, ans: strOpts.indexOf(String(pure14)),
+              exp: en ? `Total = 2^${r} = ${totalDna}; exactly 2 hybrid molecules keep ¹⁵N → ${totalDna} − 2 = ${pure14}.` : `Tổng DNA con = 2^${r} = ${totalDna}; luôn có đúng 2 phân tử lai chứa ¹⁵N → còn ${totalDna} − 2 = ${pure14} phân tử thuần ¹⁴N.`,
+              topic: 'molecular', sourceTag: en ? 'Grade 12' : 'Lớp 12', lang
+            };
+          },
+          // 5. Hardy-Weinberg heterozygote frequency
+          () => {
+            const pInt = 1 + Math.floor(Math.random() * 8);
+            const p = pInt / 10;
+            const q = Number((1 - p).toFixed(1));
+            const het = Number((2 * p * q).toFixed(2));
+            const homD = Number((p * p).toFixed(2));
+            const homR = Number((q * q).toFixed(2));
+            const half = Number((p * q).toFixed(2));
+            const rawOpts = [...new Set([het, homD, homR, half, Number((het + 0.1).toFixed(2))])];
+            const strOpts = shuffle(rawOpts.slice(0, 4)).map((v) => String(v));
+            return {
+              q: en
+                ? `[Grade 12] In a Hardy-Weinberg population where allele A has frequency p = ${p}, what is the frequency of heterozygous Aa individuals?`
+                : `[Lớp 12] Trong một quần thể cân bằng Hardy-Weinberg có tần số alen A là p = ${p}, tỉ lệ cá thể mang kiểu gen dị hợp Aa bằng:`,
+              opts: strOpts, ans: strOpts.indexOf(String(het)),
+              exp: `q = 1 − ${p} = ${q} → 2pq = 2 × ${p} × ${q} = ${het}.`,
+              topic: 'ecology', sourceTag: en ? 'Grade 12' : 'Lớp 12', lang
+            };
+          },
+          // 6. Selfing population after n generations
+          () => {
+            const yPct = [20, 40, 50, 60, 80][Math.floor(Math.random() * 5)];
+            const n = 1 + Math.floor(Math.random() * 4);
+            const remPct = Number((yPct / Math.pow(2, n)).toFixed(2));
+            const rawOpts = [...new Set([remPct, Number((yPct / n).toFixed(2)), Number((remPct * 2).toFixed(2)), Number((remPct / 2).toFixed(2))])];
+            while (rawOpts.length < 4) rawOpts.push(Number((remPct + rawOpts.length * 5).toFixed(2)));
+            const strOpts = shuffle(rawOpts.slice(0, 4)).map((v) => `${v}%`);
+            return {
+              q: en
+                ? `[Grade 12] A plant population initially has ${yPct}% heterozygous Aa individuals. After ${n} generation(s) of strict self-pollination, what % remains Aa?`
+                : `[Lớp 12] Một quần thể thực vật ban đầu có ${yPct}% cá thể dị hợp Aa. Sau ${n} thế hệ tự thụ phấn bắt buộc liên tiếp, tỉ lệ Aa còn lại là:`,
+              opts: strOpts, ans: strOpts.indexOf(`${remPct}%`),
+              exp: `Aa(F${n}) = ${yPct}% / 2^${n} = ${remPct}%.`,
+              topic: 'mendel', sourceTag: en ? 'Grade 12' : 'Lớp 12', lang
+            };
+          },
+          // 7. Cardiac cycle duration
+          () => {
+            const bpm = [50, 60, 75, 80, 96, 100, 120][Math.floor(Math.random() * 7)];
+            const cycle = Number((60 / bpm).toFixed(2));
+            const rawOpts = [...new Set([cycle, Number((cycle + 0.2).toFixed(2)), Number((cycle - 0.15 > 0.1 ? cycle - 0.15 : cycle + 0.4).toFixed(2)), Number((bpm / 60).toFixed(2))])];
+            while (rawOpts.length < 4) rawOpts.push(Number((cycle + rawOpts.length * 0.1).toFixed(2)));
+            const strOpts = shuffle(rawOpts.slice(0, 4)).map((v) => en ? `${v} s` : `${v} giây`);
+            const correctStr = en ? `${cycle} s` : `${cycle} giây`;
+            return {
+              q: en
+                ? `[Grade 11] If an adult mammal has a resting heart rate of ${bpm} beats per minute, how long is one cardiac cycle?`
+                : `[Lớp 11] Nếu nhịp tim trung bình của một người là ${bpm} lần/phút thì thời gian một chu kì tim là:`,
+              opts: strOpts, ans: strOpts.indexOf(correctStr),
+              exp: `T = 60 / ${bpm} = ${cycle} ${en ? 's' : 'giây'}.`,
+              topic: 'physiology', sourceTag: en ? 'Grade 11' : 'Lớp 11', lang
+            };
+          },
+          // 8. Morgan linkage & crossing over aabb %
+          () => {
+            const f = [10, 16, 20, 24, 30, 32, 36, 40][Math.floor(Math.random() * 8)];
+            const ab = (100 - f) / 2; // %
+            const aabb = Number(((ab / 100) * (ab / 100) * 100).toFixed(2));
+            const rawOpts = [...new Set([aabb, Number((f / 2).toFixed(2)), Number((ab / 2).toFixed(2)), Number(((f / 200) * (f / 200) * 100).toFixed(2))])];
+            while (rawOpts.length < 4) rawOpts.push(Number((aabb + rawOpts.length * 3).toFixed(2)));
+            const strOpts = shuffle(rawOpts.slice(0, 4)).map((v) => `${v}%`);
+            return {
+              q: en
+                ? `[Grade 12] Cross AB/ab × AB/ab with crossing over in BOTH sexes at f = ${f}%. What percentage of F₁ offspring are homozygous recessive (ab/ab)?`
+                : `[Lớp 12] Cho phép lai AB/ab × AB/ab, hoán vị gen xảy ra ở CẢ hai giới với tần số f = ${f}%. Tỉ lệ kiểu gen đồng hợp lặn ab/ab ở đời con F₁ là:`,
+              opts: strOpts, ans: strOpts.indexOf(`${aabb}%`),
+              exp: `ab = (100% − ${f}%) / 2 = ${ab}% → ab/ab = ${ab}% × ${ab}% = ${aabb}%.`,
+              topic: 'morgan', sourceTag: en ? 'Grade 12' : 'Lớp 12', lang
+            };
+          },
+          // 9. Ecological energy transfer across trophic levels
+          () => {
+            const basePow = 4 + Math.floor(Math.random() * 4);
+            const e1 = Math.pow(10, basePow);
+            const eff1 = [10, 12, 15, 20][Math.floor(Math.random() * 4)];
+            const eff2 = [10, 15, 20][Math.floor(Math.random() * 3)];
+            const e3 = Math.round(e1 * (eff1 / 100) * (eff2 / 100));
+            const rawOpts = [...new Set([e3, e3 * 10, Math.round(e3 / 10), Math.round(e1 * (eff1 / 100))])];
+            while (rawOpts.length < 4) rawOpts.push(e3 + rawOpts.length * 100);
+            const strOpts = shuffle(rawOpts.slice(0, 4)).map((v) => `${v} kcal`);
+            return {
+              q: en
+                ? `[Grade 12] Producers store ${e1} kcal. Ecological efficiency from level 1→2 is ${eff1}% and from level 2→3 is ${eff2}%. How much energy reaches trophic level 3 (secondary consumers)?`
+                : `[Lớp 12] Sinh vật sản xuất tích lũy ${e1} kcal. Hiệu suất sinh thái từ bậc 1→2 là ${eff1}% và từ bậc 2→3 là ${eff2}%. Năng lượng bậc dinh dưỡng cấp 3 nhận được là:`,
+              opts: strOpts, ans: strOpts.indexOf(`${e3} kcal`),
+              exp: `${e1} × ${eff1}% × ${eff2}% = ${e3} kcal.`,
+              topic: 'ecology', sourceTag: en ? 'Grade 12' : 'Lớp 12', lang
+            };
+          }
+        ];
+
+        for (const tpl of shuffle(templates)) {
+          const made = makeUniq(tpl);
+          if (made) return made;
+        }
+        return null;
+      }
+
       let q = null;
       const gBuf = getGameBuffer();
       const recentActiveTokens = currentGameQuestion ? [canonicalTokenSet(currentGameQuestion.q)] : [];
       const recentActiveKeys = currentGameQuestion ? [normalizeQuestionKey(currentGameQuestion.q)] : [];
       const lastBroadTopic = recentTopicSeq.length ? recentTopicSeq[recentTopicSeq.length - 1] : '';
 
-      // Nếu đệm AI đang trống và có API Key -> ưu tiên CHỜ nạp nhanh (kể cả khi đang có request chạy dở!) để không rơi về fallback lặp lại
-      if (!gBuf.length && GEMINI_API_KEY) {
+      // Nếu đệm AI đang trống và có AI (Proxy hoặc Key) -> chờ nạp nhanh để luôn ra câu mới không lặp
+      if (!gBuf.length && hasActiveAI()) {
         document.getElementById('gameQuestion').innerHTML = isEn()
-          ? '⏳ Loading fresh unique AI Biology questions...'
-          : '⏳ Đang nạp câu hỏi Sinh học AI mới (chống lặp 4 lớp)...';
+          ? '⏳ Loading fresh Biology questions...'
+          : '⏳ Đang nạp câu hỏi Sinh học mới...';
         if (gameBufferBusy && gameBufferPromise) {
           await gameBufferPromise;
         } else {
@@ -3986,33 +4875,34 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
         }
       }
 
-      // Helper picks the best item from a pool across strictness levels (4 layers -> 3 layers -> 2 layers)
+      // Helper: picks strictly unseen question (NEVER repeats anything in seenQuestionKeys)
       const pickBestFromPool = (pool, mutateRemove = false) => {
         if (!pool || !pool.length) return null;
-        // Layer 1–4: unseen + non-similar + answer not on cooldown + different broad topic from last question
+        // Pass A: unseen + non-similar + answer not on cooldown + different broad topic
         for (let i = 0; i < pool.length; i++) {
           const c = pool[i];
           if (!c?.q) continue;
           const tp = c.topic || inferTopic(c.q);
-          if (!isDuplicateOrSimilar(c.q, recentActiveTokens, recentActiveKeys) && !isAnswerOnCooldown(c, 45) && tp !== lastBroadTopic) {
+          if (!isDuplicateOrSimilar(c.q, recentActiveTokens, recentActiveKeys) && !isAnswerOnCooldown(c, 40) && tp !== lastBroadTopic) {
             if (mutateRemove) pool.splice(i, 1);
             return c;
           }
         }
-        // Layer 1–3: allow same broad topic if needed
+        // Pass B: unseen + non-similar + answer not on cooldown
         for (let i = 0; i < pool.length; i++) {
           const c = pool[i];
           if (!c?.q) continue;
-          if (!isDuplicateOrSimilar(c.q, recentActiveTokens, recentActiveKeys) && !isAnswerOnCooldown(c, 45)) {
+          if (!isDuplicateOrSimilar(c.q, recentActiveTokens, recentActiveKeys) && !isAnswerOnCooldown(c, 40)) {
             if (mutateRemove) pool.splice(i, 1);
             return c;
           }
         }
-        // Layer 1–2: allow older answer signature if buffer nearly empty
+        // Pass C: strictly unseen (exact key not in seenQuestionKeys)
         for (let i = 0; i < pool.length; i++) {
           const c = pool[i];
           if (!c?.q) continue;
-          if (!isDuplicateOrSimilar(c.q, recentActiveTokens, recentActiveKeys)) {
+          const nk = normalizeQuestionKey(c.q);
+          if (nk && !seenQuestionKeys.has(nk) && nk !== recentActiveKeys[0]) {
             if (mutateRemove) pool.splice(i, 1);
             return c;
           }
@@ -4020,33 +4910,48 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
         return null;
       };
 
-      // Ưu tiên 1: Đệm AI theo đúng ngôn ngữ hiện tại (chống lặp 4 lớp)
+      // Ưu tiên 1: Đệm AI theo đúng ngôn ngữ hiện tại
       q = pickBestFromPool(gBuf, true);
-      // Ưu tiên 2: Câu hỏi có hình ảnh từ Thư Viện
+      // Ưu tiên 2: Câu hỏi có hình ảnh từ Thư Viện (đã đồng bộ đám mây)
       if (!q && libImageQuestions.length) {
         q = pickBestFromPool(shuffle(libImageQuestions), false);
       }
-      // Ưu tiên 3: Câu hỏi chữ tách từ Thư Viện Đề
+      // Ưu tiên 3: Câu hỏi chữ tách từ Thư Viện Đề (đã đồng bộ đám mây)
       if (!q && libraryCorpusText) {
         q = pickBestFromPool(shuffle(parseLibraryQuestions(libraryCorpusText)), false);
       }
-      // Ưu tiên 4: Ngân hàng song ngữ mặc định (36 câu đa dạng)
+      // Ưu tiên 4: Ngân hàng song ngữ mặc định FALLBACK_GAME (36 câu)
       if (!q) {
         q = pickBestFromPool(shuffle(FALLBACK_GAME), false);
       }
+      // Ưu tiên 5: Tận dụng thêm ngân hàng THPT_MCQ_BANK (36 câu khác hoàn toàn = 72 câu tĩnh!)
+      if (!q && Array.isArray(THPT_MCQ_BANK)) {
+        q = pickBestFromPool(shuffle(THPT_MCQ_BANK.map((x) => ({
+          ...x,
+          exp: x.exp || (isEn() ? `Correct answer: ${x.opts_en?.[x.ans] || x.opts[x.ans]}.` : `Đáp án đúng là ${x.opts[x.ans]}.`)
+        }))), false);
+      }
+      // Ưu tiên 6: Trình sinh bài tập Sinh học động vô hạn (KHÔNG BAO GIỜ LẶP kể cả offline!)
       if (!q) {
-        // Pool exhausted (e.g. offline / no API key) — pick LEAST RECENTLY SEEN & avoid repeating last answer/topic
-        const nonCurrent = FALLBACK_GAME.filter((x) => x.q !== currentGameQuestion?.q);
-        const coolPool = nonCurrent.filter((x) => !isAnswerOnCooldown(x, 12));
-        const finalPool = coolPool.length ? coolPool : (nonCurrent.length ? nonCurrent : FALLBACK_GAME);
-        q = pickLeastRecentlySeen(finalPool, recentGameKeys, (x) => normalizeQuestionKey(x.q));
+        q = generateProceduralBioQuestion(appLang);
+      }
+      if (!q) {
+        // Last resort only if literally impossible to generate a new unseen question
+        stopGameTimer();
+        document.getElementById('gameQuestion').innerHTML = isEn()
+          ? '🎉 You finished every offline question! Connect AI (Proxy/API Key) to generate unlimited fresh questions.'
+          : '🎉 Bạn đã làm hết toàn bộ câu hỏi ngoại tuyến! Hãy kết nối AI để tạo thêm câu hỏi mới không giới hạn.';
+        document.getElementById('gameOptions').innerHTML = '';
+        document.getElementById('gameActionBtn').disabled = false;
+        document.getElementById('gameActionBtn').textContent = tr('game_next');
+        return;
       }
 
       // Reconcile ans against correctText/exp and shuffle options BEFORE recording answer sig
       const prepared = shuffleQuestionOptions({ ...q });
       markQuestionSeen(prepared.q, 'game', prepared, false);
       if (prepared.q_en) markQuestionSeen(prepared.q_en, 'game', null, true);
-      saveUserData(false);
+      saveUserData(true); // sync seenKeys to Firestore for signed-in users so cross-device never repeats!
       updateBufferBadges();
 
       currentGameQuestion = prepared;
@@ -4507,14 +5412,59 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
         history.push({ role: 'user', parts: latestParts });
       }
 
+      // Smart built-in offline Biology tutor so Dr. Coda ALWAYS works on every computer/phone even without a Gemini key
+      function offlineDrCodaReply(question) {
+        const raw = String(question || '').trim();
+        const norm = stripDiacritics(raw.toLowerCase());
+        const tokens = norm.split(/[^a-z0-9]+/).filter((t) => t.length >= 2);
+        const hits = [];
+
+        // 1. Search SEED_WIKI
+        for (const w of SEED_WIKI) {
+          const wNorm = stripDiacritics(`${w.term} ${w.term_en || ''} ${w.summary} ${w.summary_en || ''} ${w.formula}`.toLowerCase());
+          const score = tokens.reduce((acc, t) => acc + (wNorm.includes(t) ? 1 : 0), 0);
+          if (score > 0) hits.push({ score: score + 2, text: `**${isEn() ? (w.term_en || w.term) : w.term}**\n${w.formula}\n${isEn() ? (w.summary_en || w.summary) : w.summary}` });
+        }
+        // 2. Search TOPIC_META
+        for (const [key, meta] of Object.entries(TOPIC_META)) {
+          const mNorm = stripDiacritics(`${key} ${meta.name} ${meta.name_en} ${meta.note} ${meta.note_en}`.toLowerCase());
+          const score = tokens.reduce((acc, t) => acc + (mNorm.includes(t) ? 1 : 0), 0);
+          if (score > 0) hits.push({ score: score + 1, text: `**${isEn() ? meta.name_en : meta.name}**: ${isEn() ? meta.note_en : meta.note}` });
+        }
+        // 3. Search FALLBACK_GAME & THPT_MCQ_BANK
+        for (const item of [...FALLBACK_GAME, ...THPT_MCQ_BANK]) {
+          const txt = isEn() ? (item.q_en || item.q) : item.q;
+          const qNorm = stripDiacritics(txt.toLowerCase());
+          const score = tokens.reduce((acc, t) => acc + (qNorm.includes(t) ? 1 : 0), 0);
+          if (score >= 2) {
+            const ansTxt = (isEn() && item.opts_en ? item.opts_en : item.opts)[item.ans];
+            const expTxt = item.exp ? (isEn() ? (item.exp_en || item.exp) : item.exp) : '';
+            hits.push({ score, text: `${txt}\n→ Đáp án: **${ansTxt}**${expTxt ? '\n💡 ' + expTxt : ''}` });
+          }
+        }
+        hits.sort((a, b) => b.score - a.score);
+        if (hits.length) {
+          return hits.slice(0, 2).map((h) => h.text).join('\n\n')
+            + (isEn() ? '\n\n_(Quick offline reply — AI mode is not yet connected on this device.)_' : '\n\n_(Trả lời nhanh ngoại tuyến — thiết bị này chưa kết nối AI trực tuyến của chủ sở hữu.)_');
+        }
+        return isEn()
+          ? '🐦 Dr. Coda AI is currently in offline mode on this device. You can ask about: **DNA replication, lac operon, ABO blood type, Mendel, Morgan linkage, Hardy-Weinberg, C3/C4/CAM photosynthesis, Casparian strip, mitosis/meiosis**, or browse **Bio Wiki** and **Handbook**!'
+          : '🐦 Dr. Coda đang chạy chế độ hỗ trợ nhanh trên thiết bị này (chủ web chưa bật AI dùng chung). Bạn có thể hỏi các chủ đề: **nhân đôi DNA, operon lac, nhóm máu ABO, Mendel, hoán vị gen Morgan, Hardy-Weinberg, quang hợp C3/C4/CAM, đai Caspary, nguyên phân/giảm phân**, hoặc mở **Bio Wiki** & **Cẩm Nang** nhé!';
+      }
+
       chatBusy = true;
       document.getElementById('chatSendBtn').disabled = true;
       renderChatUI();
       try {
-        const reply = await callGeminiAPI(history, true, 1200);
-        sess.messages.push({ role: 'bot', text: reply });
+        if (!hasActiveAI()) {
+          sess.messages.push({ role: 'bot', text: offlineDrCodaReply(txt) });
+        } else {
+          const reply = await callGeminiAPI(history, true, 1200);
+          sess.messages.push({ role: 'bot', text: reply });
+        }
       } catch (e) {
-        sess.messages.push({ role: 'bot', text: e.message, isError: true });
+        const fb = offlineDrCodaReply(txt);
+        sess.messages.push({ role: 'bot', text: `${fb}\n\n_(Lỗi AI: ${e.message})_`, isError: true });
       } finally {
         chatBusy = false;
         document.getElementById('chatSendBtn').disabled = false;
@@ -4523,10 +5473,14 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
       renderChatUI();
     }
 
-    // ===== API KEY MODAL (CHỈ CHỦ SỞ HỮU) =====
+    // ===== API KEY & SHARED AI CONFIG MODAL (CHỈ CHỦ SỞ HỮU) =====
     const openApiKeyModal = () => {
       if (!requireOwner()) return;
       document.getElementById('apiKeyInput').value = GEMINI_API_KEY;
+      const chk = document.getElementById('shareKeyCloudChk');
+      if (chk) chk.checked = Boolean(shareKeyToCloud);
+      const px = document.getElementById('aiProxyInput');
+      if (px) px.value = AI_PROXY_URL;
       document.getElementById('apiKeyModal').classList.add('open');
       setTimeout(() => document.getElementById('apiKeyInput').focus(), 50);
     };
@@ -4534,20 +5488,48 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
     function requestSaveApiKey() {
       if (!requireOwner()) return;
       const val = document.getElementById('apiKeyInput').value.trim();
+      const proxyVal = (document.getElementById('aiProxyInput')?.value || '').trim();
+      const shareChk = Boolean(document.getElementById('shareKeyCloudChk')?.checked);
+      if (proxyVal && !/^https?:\/\//i.test(proxyVal)) {
+        showToast('URL AI Proxy phải bắt đầu bằng http:// hoặc https://', true);
+        return;
+      }
       closeApiKeyModal();
-      const msg = val ? 'Lưu Gemini API Key này cho thiết bị hiện tại?' : 'Xóa Gemini API Key khỏi thiết bị hiện tại?';
-      askInAppSave(msg, () => {
+      const msg = (val || proxyVal)
+        ? (shareChk || proxyVal ? 'Lưu cấu hình AI và đồng bộ cho mọi thiết bị người dùng?' : 'Lưu Gemini API Key này cho thiết bị hiện tại?')
+        : 'Xóa cấu hình AI hiện tại?';
+      askInAppSave(msg, async () => {
         if (!requireOwner()) return;
         GEMINI_API_KEY = val;
-        if (val) {
-          localStorage.setItem('bioquest_gemini_key', val);
+        AI_PROXY_URL = proxyVal;
+        shareKeyToCloud = shareChk;
+        if (val) localStorage.setItem('bioquest_gemini_key', val);
+        else localStorage.removeItem('bioquest_gemini_key');
+        if (proxyVal) localStorage.setItem('bioquest_ai_proxy', proxyVal);
+        else localStorage.removeItem('bioquest_ai_proxy');
+        localStorage.setItem('bioquest_share_key_cloud', shareChk ? '1' : '0');
+
+        if (db) {
+          try {
+            await db.collection('public_config').doc('ai').set({
+              proxyUrl: proxyVal,
+              sharedKey: shareChk ? val : '',
+              updatedAt: Date.now(),
+              ownerEmail: currentUser.email
+            }, { merge: true });
+            sharedCloudAiKey = shareChk ? val : '';
+          } catch (err) {
+            if (err?.code === 'permission-denied') {
+              showToast('⚠️ Chưa bật quyền ghi Firestore public_config (chỉ mới lưu trên máy này).', true);
+            }
+          }
+        }
+        if (hasActiveAI()) {
           ensureGameBuffer(false);
           ensureExamBuffer(false);
-        } else {
-          localStorage.removeItem('bioquest_gemini_key');
         }
-        showToast(val ? 'Đã lưu API Key & tự động nạp đệm AI' : 'Đã xóa API Key');
-      }, val ? 'Lưu ngay' : 'Xóa key');
+        showToast((val || proxyVal) ? 'Đã lưu cấu hình AI!' : 'Đã xóa cấu hình AI');
+      }, (val || proxyVal) ? 'Lưu ngay' : 'Xóa cấu hình');
     }
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { closeApiKeyModal(); closeLibViewer(); closeCertificateModal(); }
@@ -4595,8 +5577,10 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
         document.getElementById('bentoUser').textContent = u ? (u.displayName?.split(' ')[0] || u.email) : tr('guest_short');
         syncOwnerControls();
         loadUserData();
+        await loadPublicConfigFromCloud();
         renderLibrary();
         if (u) await syncFromCloud();
+        await syncLibraryFromCloud(false);
         if (!u) {
           activeExam = buildExamData();
           renderExam();
@@ -4668,13 +5652,14 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
       applyHandbookUrl();
       syncOwnerControls();
       loadUserData();
+      await loadPublicConfigFromCloud();
       await loadAssets();
       activeExam = buildExamData();
       renderExam();
       renderWikiGrid();
       setLabMode('abo');
       ensureGameLoop();
-      // Chủ động nạp đệm AI ngay khi vào app (có tư liệu thư viện thì kèm theo, không có vẫn tự nạp)
+      // Chủ động nạp đệm AI ngay khi vào app (nếu có AI Proxy / Key)
       ensureGameBuffer(false);
       ensureExamBuffer(false);
     });
