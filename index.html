@@ -6106,18 +6106,50 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
     const isInAppBrowser = () => /FBAN|FBAV|Messenger|Zalo|Instagram|TikTok|BytedanceWebview|Line\/|MicroMessenger|\bwv\b/i.test(navigator.userAgent || '');
     const isMobileDevice = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
     let authBusy = false;
+    let authUnlockTimer = null;
 
     function syncMobileAuthBtn() {}
 
+    function resetAuthButtonState() {
+      if (authUnlockTimer) { clearTimeout(authUnlockTimer); authUnlockTimer = null; }
+      authBusy = false;
+      const btn = document.getElementById('authBtn');
+      const lbl = document.getElementById('authBtnLabel');
+      if (btn) btn.disabled = false;
+      if (lbl) lbl.textContent = currentUser ? tr('auth_out') : tr('auth_in');
+    }
+
+    function formatAuthError(err) {
+      const code = err?.code || '';
+      if (code === 'auth/unauthorized-domain') return 'Tên miền này chưa được thêm vào Firebase → Authentication → Settings → Authorized domains.';
+      if (code === 'auth/popup-blocked') return 'Trình duyệt đã chặn cửa sổ đăng nhập Google. Hãy cho phép popup rồi bấm thử lại (hoặc tắt chặn popup).';
+      if (code === 'auth/popup-closed-by-user') return '';
+      if (code === 'auth/cancelled-popup-request') return 'Yêu cầu đăng nhập trước đó đã bị hủy. Vui lòng bấm Đăng nhập Google lại.';
+      if (code === 'auth/network-request-failed') return 'Mất kết nối mạng hoặc bị chặn tới máy chủ Google/Firebase. Kiểm tra mạng/VPN/chặn quảng cáo rồi thử lại.';
+      if (code === 'auth/web-storage-unsupported') return 'Trình duyệt đang chặn cookie/bộ nhớ. Hãy tắt chế độ ẩn danh chặt hoặc bật cookie cho trang này.';
+      if (code === 'auth/operation-not-supported-in-this-environment') return 'Môi trường trình duyệt hiện tại không hỗ trợ cửa sổ đăng nhập Google. Hãy mở bằng Chrome hoặc Safari bản mới.';
+      if (code === 'auth/too-many-requests') return 'Thao tác quá nhanh. Đợi vài giây rồi thử đăng nhập lại.';
+      return (err?.message || 'Đăng nhập Google không thành công.') + (code ? ` (${code})` : '');
+    }
+
+    async function fallbackRedirectSignIn(provider) {
+      showToast(isEn() ? 'Switching to Google Sign-In page...' : 'Đang chuyển sang trang đăng nhập Google...');
+      try {
+        await auth.signInWithRedirect(provider);
+      } catch (rErr) {
+        const msg = formatAuthError(rErr);
+        if (msg) showToast(msg, true);
+        resetAuthButtonState();
+      }
+    }
+
     if (auth) {
+      auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
       auth.getRedirectResult().then((res) => {
         if (res?.user) showToast(`Chào mừng ${res.user.displayName || res.user.email}!`);
       }).catch((err) => {
-        if (err?.code === 'auth/unauthorized-domain') {
-          showToast('Tên miền này chưa được thêm vào Authorized domains trên Firebase Authentication.', true);
-        } else if (err?.code && err.code !== 'auth/popup-closed-by-user') {
-          showToast(err.message || 'Đăng nhập Google không thành công.', true);
-        }
+        const msg = formatAuthError(err);
+        if (msg) showToast(msg, true);
       });
     }
 
@@ -6132,7 +6164,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
         } catch (err) {
           showToast(err?.message || 'Đăng xuất không thành công.', true);
         } finally {
-          authBusy = false;
+          resetAuthButtonState();
         }
         return;
       }
@@ -6142,53 +6174,40 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
       }
       const btn = document.getElementById('authBtn');
       const lbl = document.getElementById('authBtnLabel');
-      const mBtn = document.getElementById('mobileAuthBtn');
-      const prevLbl = lbl ? lbl.textContent : '';
       authBusy = true;
       if (btn) btn.disabled = true;
-      if (mBtn) { mBtn.disabled = true; mBtn.textContent = '⏳...'; }
       if (lbl) lbl.textContent = isEn() ? 'Opening Google...' : 'Đang mở Google...';
+      // Safety unlock so #authBtn can NEVER stay permanently stuck if popup is closed/blocked by browser
+      if (authUnlockTimer) clearTimeout(authUnlockTimer);
+      authUnlockTimer = setTimeout(() => {
+        if (authBusy && !currentUser) resetAuthButtonState();
+      }, 15000);
       closeMobileSidebar();
 
       const provider = new firebase.auth.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
       try {
-        if (isMobileDevice()) {
-          // On mobile browsers, signInWithRedirect is far more reliable than popup blockers
-          showToast(isEn() ? 'Redirecting to Google Sign-In...' : 'Đang chuyển tới trang đăng nhập Google...');
-          await auth.signInWithRedirect(provider);
-          return;
-        }
+        // Call signInWithPopup directly in the click gesture (avoids third-party storage partitioning
+        // that silently breaks signInWithRedirect on github.io + firebaseapp.com in modern Chrome/Safari).
         await auth.signInWithPopup(provider);
       } catch (err) {
         const code = err?.code || '';
-        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/cancelled-popup-request' || code === 'auth/web-storage-unsupported' || code === 'auth/internal-error') {
-          try {
-            showToast('Đang chuyển sang trang đăng nhập Google...');
-            await auth.signInWithRedirect(provider);
-            return;
-          } catch (rErr) {
-            showToast(rErr?.message || 'Không chuyển hướng được tới Google.', true);
-          }
-        } else if (code === 'auth/unauthorized-domain') {
-          showToast('Tên miền chưa được thêm vào Firebase → Authentication → Settings → Authorized domains.', true);
-        } else if (code === 'auth/network-request-failed') {
-          showToast('Mất kết nối mạng khi đăng nhập Google. Thử tải lại trang.', true);
-        } else if (code !== 'auth/popup-closed-by-user') {
-          showToast(err?.message || 'Đăng nhập không thành công.', true);
+        console.warn('[BioQuest Auth]', code, err?.message || err);
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          await fallbackRedirectSignIn(provider);
+          return;
         }
+        const msg = formatAuthError(err);
+        if (msg) showToast(msg, true);
       } finally {
-        authBusy = false;
-        if (btn) btn.disabled = false;
-        if (lbl) lbl.textContent = currentUser ? tr('auth_out') : (prevLbl || tr('auth_in'));
-        if (mBtn) mBtn.disabled = false;
-        syncMobileAuthBtn();
+        resetAuthButtonState();
       }
     }
 
     if (auth) {
       auth.onAuthStateChanged(async (u) => {
         currentUser = u;
+        if (u) resetAuthButtonState();
         if (!u) {
           closeApiKeyModal();
           closeLibLinkModal();
