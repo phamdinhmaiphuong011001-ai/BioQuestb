@@ -178,11 +178,12 @@
     .lib-section-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; padding-bottom: 0.5rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border); }
     .guest-notice { font-size: 0.8rem; color: var(--amber); background: rgba(217, 119, 6, 0.1); border: 1px solid rgba(217, 119, 6, 0.35); border-radius: 10px; padding: 0.45rem 0.75rem; margin-bottom: 0.8rem; display: flex; align-items: center; gap: 0.45rem; }
     /* Crisp biology/math formula formatting (fractions, superscripts, subscripts, underline) */
-    .gen-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.08; font-size: 0.84em; margin: 0 2px; padding: 0 1px; }
+    .gen-frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.08; font-size: 0.84em; margin: 0 4px; padding: 0 2px; }
     .gen-frac .gen-num { border-bottom: 1.4px solid currentColor; padding: 0 3px 1px; width: 100%; text-align: center; }
     .gen-frac .gen-den { padding: 1px 3px 0; width: 100%; text-align: center; }
     .bio-u { text-decoration: underline; text-underline-offset: 2px; text-decoration-thickness: 1.4px; }
     .bio-over { text-decoration: overline; }
+    .bio-gap { height: 0.5rem; display: block; }
     .bio-h { font-size: 0.96rem; font-weight: 800; color: var(--accent-text); margin: 0.7rem 0 0.3rem; line-height: 1.35; }
     .bio-h:first-child { margin-top: 0; }
     .bio-li { padding-left: 0.95rem; text-indent: -0.7rem; margin: 0.22rem 0; line-height: 1.5; }
@@ -1081,7 +1082,13 @@
       s = s.replace(/\x0c(?=rac\{|rac\s|orall\b)/g, '\\f');
       s = s.replace(/\t(?=imes\b|ext\{|frac\{|heta\b|au\b|o\b)/g, '\\t');
       s = s.replace(/\x08(?=eta\b|inom\{|egin\{)/g, '\\b');
-      s = s.replace(/\r(?=ightarrow\b|ight\b|ho\b)/g, '\\r');
+      s = s.replace(/\r(?=ightarrow\b|ight\b|arrow\b|ho\b)/g, '\\r');
+      // Recover corrupted literal "ightarrow" / "arrow" tokens produced when \r got stripped earlier
+      s = s.replace(/\\?ightarrow\b/g, '→');
+      s = s.replace(/(?<![a-zA-Z])rarrow\b/g, '→');
+      s = s.replace(/(?<![a-zA-Z])arrow(?![a-zA-Z])/g, '→');
+      s = s.replace(/\\?leftrightarrow\b/g, '↔');
+      s = s.replace(/\\?leftarrow\b/g, '←');
       // Normalize non-breaking spaces / zero-width chars / broken replacement chars
       s = s.replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\u00A0/g, ' ');
       // Fix double-escaped backslashes produced by JSON
@@ -1097,7 +1104,7 @@
         const trimmed = inner.trim();
         // Keep only pure standalone prices/numbers like $100 or $12.50 untouched
         if (/^\d+(?:[.,]\d+)?$/.test(trimmed)) return m;
-        if (/[\\^_{}]/.test(inner) || /^[A-Za-z0-9+\-*/=<>.,()\s′°%αβγδΔλμσΩ×÷±→←↔≤≥≠≈]+$/.test(trimmed)) {
+        if (/[\\^_{}:]/.test(inner) || /^[A-Za-z0-9+\-*/=<>:;|.,()'"\s′°%αβγδΔλμσΩ×÷±→←↔≤≥≠≈·–—]+$/.test(trimmed)) {
           return inner;
         }
         return m;
@@ -1209,8 +1216,8 @@
           } else if (/^[-*•]\s+/.test(t)) {
             out.push(`<div class="bio-li">• ${t.replace(/^[-*•]\s+/, '')}</div>`);
           } else if (t === '') {
-            if (out.length && out[out.length - 1] !== '<div style="height:0.35rem;"></div>') {
-              out.push('<div style="height:0.35rem;"></div>');
+            if (out.length && out[out.length - 1] !== '<div class="bio-gap"></div>') {
+              out.push('<div class="bio-gap"></div>');
             }
           } else {
             out.push(ln + '<br>');
@@ -1221,10 +1228,15 @@
       return h;
     }
 
-    // Re-format saved synthesis HTML safely so older raw Markdown (###, * **) & LaTeX ($...$, \frac, \beta, \sqrt) render cleanly
+    // Re-format saved synthesis HTML safely so older raw Markdown (###, * **), LaTeX ($...$, \frac, \beta, \sqrt), corrupted "arrow", and escaped <div style=...> render cleanly
     function formatSavedTheoryHtml(rawHtml) {
-      const str = String(rawHtml || '');
+      let str = String(rawHtml || '');
       if (!str.trim()) return '';
+      // Heal previously double-escaped/inline spacer divs & corrupted arrows saved in localStorage/Firestore
+      str = str.replace(/&lt;div\s+style=&quot;height:[^&]*&quot;&gt;&lt;\/div&gt;/gi, '<div class="bio-gap"></div>');
+      str = str.replace(/<div\s+style="height:[^"]*"><\/div>/gi, '<div class="bio-gap"></div>');
+      str = str.replace(/(?<![a-zA-Z])(?:ight)?arrow(?![a-zA-Z])/g, '→');
+
       const isSafeTag = /^<\/?(?:strong|em|u|code|sup|sub|span|h4|div|ul|li)(?:\s+class="[a-zA-Z0-9_\- ]+")?>$/i;
       const safeTagSplit = /(<\/?(?:strong|em|u|code|sup|sub|span|h4|div|ul|li)(?:\s+class="[a-zA-Z0-9_\- ]+")?>)/gi;
       const decodeBasic = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
@@ -1234,21 +1246,24 @@
         return formatBioText(decodeBasic(part), false);
       }).join('');
 
+      // Split into clean blocks preserving already-formatted bio-h / bio-li / bio-gap tags on single lines
       return str.split(/(<hr\b[^>]*>)/i).map((seg) => {
         if (/^<hr\b/i.test(seg)) return seg;
-        const normalized = seg.replace(/<br\s*\/?>/gi, '\n');
+        const normalized = seg
+          .replace(/<br\s*\/?>/gi, '\n')
+          .replace(/(<h4\s+class="bio-h">[\s\S]*?<\/h4>|<div\s+class="bio-(?:li|gap)">[\s\S]*?<\/div>)/gi, '\n$1\n');
         const lines = normalized.split('\n');
         const out = [];
         for (const ln of lines) {
           const t = ln.trim();
           if (!t) {
-            if (out.length && out[out.length - 1] !== '<div style="height:0.35rem;"></div>') {
-              out.push('<div style="height:0.35rem;"></div>');
+            if (out.length && out[out.length - 1] !== '<div class="bio-gap"></div>') {
+              out.push('<div class="bio-gap"></div>');
             }
             continue;
           }
-          if (/^<(?:h4|div)\s+class="bio-(?:h|li)"/i.test(t) && /<\/(?:h4|div)>$/i.test(t)) {
-            out.push(t);
+          if (/^<(?:h4|div)\s+class="bio-(?:h|li|gap)"/i.test(t) && /<\/(?:h4|div)>$/i.test(t)) {
+            out.push(fmtInline(t));
           } else if (/^#{1,4}\s+/.test(t)) {
             out.push(`<h4 class="bio-h">${fmtInline(t.replace(/^#{1,4}\s+/, ''))}</h4>`);
           } else if (/^[-*•]\s+/.test(t)) {
@@ -1257,7 +1272,7 @@
             out.push(fmtInline(ln) + '<br>');
           }
         }
-        return out.join('').replace(/(<br>)+$/, '');
+        return out.join('').replace(/(<br>)+$/, '').replace(/(<div class="bio-gap"><\/div>){2,}/g, '<div class="bio-gap"></div>');
       }).join('');
     }
 
