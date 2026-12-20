@@ -65,8 +65,8 @@
     /* Che ký tự kiểu mật khẩu nhưng KHÔNG dùng type="password" để tránh Chrome/Google bật Save password */
     .masked-key-input { -webkit-text-security: disc; font-family: ui-monospace, monospace; }
 
-    #toastContainer { position: fixed; top: 1rem; right: 1rem; z-index: 10000; display: flex; flex-direction: column; gap: 0.5rem; }
-    .toast-msg { background: var(--surface); border: 1px solid var(--emerald); padding: 0.65rem 1rem; border-radius: 10px; box-shadow: var(--shadow-float); font-size: 0.88rem; font-weight: 600; }
+    #toastContainer { position: fixed; top: 1rem; right: 1rem; left: 1rem; z-index: 10000; display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; pointer-events: none; }
+    .toast-msg { pointer-events: auto; max-width: min(420px, 100%); background: var(--surface); border: 1px solid var(--emerald); padding: 0.65rem 1rem; border-radius: 10px; box-shadow: var(--shadow-float); font-size: 0.88rem; font-weight: 600; }
     .toast-msg.error { border-color: var(--rose); }
 
     .inapp-save-banner {
@@ -98,7 +98,8 @@
     .nav-count { margin-left: auto; font-size: 0.72rem; padding: 1px 7px; border-radius: 999px; background: rgba(225,29,72,0.14); color: var(--rose); font-weight: 800; }
     .sidebar-bottom { display: flex; flex-direction: column; gap: 0.45rem; }
     .sidebar-util-btn, .auth-btn { width: 100%; padding: 0.58rem 0.75rem; display: flex; align-items: center; gap: 0.55rem; font-size: 0.85rem; font-weight: 600; }
-    .auth-btn { background: linear-gradient(135deg, #059669, #0284c7); color: #fff; border: none; }
+    .auth-btn { background: linear-gradient(135deg, #059669, #0284c7); color: #fff; border: none; touch-action: manipulation; -webkit-tap-highlight-color: transparent; position: relative; z-index: 2; }
+    .nav-btn, .sidebar-util-btn, .collapse-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 
     .mobile-topbar { display: none; position: sticky; top: 0; z-index: 50; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0.7rem 1rem; justify-content: space-between; align-items: center; }
     .main-wrap { flex: 1; min-width: 0; }
@@ -282,7 +283,7 @@
 
     @media (max-width: 860px) {
       .mobile-topbar { display: flex; }
-      .sidebar { position: fixed; left: -280px; top: 0; bottom: 0; z-index: 1200; transition: left 0.2s; padding-bottom: max(1.6rem, env(safe-area-inset-bottom)); box-shadow: 0 0 32px rgba(0,0,0,0.28); }
+      .sidebar { position: fixed; left: -280px; top: 0; bottom: 0; z-index: 1200; transition: left 0.2s; padding-bottom: max(5rem, calc(env(safe-area-inset-bottom) + 3.2rem)); box-shadow: 0 0 32px rgba(0,0,0,0.28); }
       .sidebar.mobile-open { left: 0; }
       .bento-grid { grid-template-columns: 1fr; }
       .bento-hero { grid-column: span 1; }
@@ -343,7 +344,7 @@
         <button class="sidebar-util-btn" onclick="toggleLanguage()"><span id="langIcon">🌐</span><span class="sidebar-footer-label" id="langLabel">Tiếng Anh (EN)</span></button>
         <button class="sidebar-util-btn" onclick="toggleDarkMode()"><span id="themeIcon">🌙</span><span class="sidebar-footer-label" id="themeLabel">Chế độ Tối</span></button>
         <button class="sidebar-util-btn hidden" id="apiKeyNavBtn" onclick="openApiKeyModal()"><span>🔑</span><span class="sidebar-footer-label" data-i18n="btn_apikey">Gemini API Key</span></button>
-        <button class="auth-btn" id="authBtn"><span>👤</span><span class="sidebar-footer-label" id="authBtnLabel">Đăng nhập Google</span></button>
+        <button type="button" class="auth-btn" id="authBtn" onclick="triggerGoogleAuth()"><span>👤</span><span class="sidebar-footer-label" id="authBtnLabel">Đăng nhập Google</span></button>
       </div>
     </aside>
 
@@ -5749,6 +5750,10 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
     } catch (_) {}
 
     const isInAppBrowser = () => /FBAN|FBAV|Messenger|Zalo|Instagram|TikTok|BytedanceWebview|Line\/|MicroMessenger|\bwv\b/i.test(navigator.userAgent || '');
+    const isMobileDevice = () => /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+    let authBusy = false;
+
+    function syncMobileAuthBtn() {}
 
     if (auth) {
       auth.getRedirectResult().then((res) => {
@@ -5762,41 +5767,70 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
       });
     }
 
-    document.getElementById('authBtn').addEventListener('click', async () => {
-      if (!auth) { showToast('Firebase Auth chưa sẵn sàng.', true); return; }
+    async function triggerGoogleAuth() {
+      if (authBusy) return;
+      if (!auth) { showToast('Firebase Auth chưa sẵn sàng. Hãy thử tải lại trang.', true); return; }
       if (currentUser) {
-        try { await auth.signOut(); } catch (err) { showToast(err?.message || 'Đăng xuất không thành công.', true); }
+        authBusy = true;
+        try {
+          await auth.signOut();
+          showToast(isEn() ? 'Signed out.' : 'Đã đăng xuất.');
+        } catch (err) {
+          showToast(err?.message || 'Đăng xuất không thành công.', true);
+        } finally {
+          authBusy = false;
+        }
         return;
       }
       if (isInAppBrowser()) {
-        showToast('Google chặn đăng nhập trong trình duyệt của Messenger/Zalo/Facebook. Hãy bấm ⋯ hoặc ⋮ góc trên → chọn "Mở bằng Chrome / Safari" nhé!', true);
+        showToast('Google chặn đăng nhập bên trong Messenger/Zalo/Facebook. Hãy bấm ⋯ hoặc ⋮ góc trên → chọn "Mở bằng Chrome / Safari" nhé!', true);
         return;
       }
+      const btn = document.getElementById('authBtn');
+      const lbl = document.getElementById('authBtnLabel');
+      const mBtn = document.getElementById('mobileAuthBtn');
+      const prevLbl = lbl ? lbl.textContent : '';
+      authBusy = true;
+      if (btn) btn.disabled = true;
+      if (mBtn) { mBtn.disabled = true; mBtn.textContent = '⏳...'; }
+      if (lbl) lbl.textContent = isEn() ? 'Opening Google...' : 'Đang mở Google...';
+      closeMobileSidebar();
+
       const provider = new firebase.auth.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
       try {
+        if (isMobileDevice()) {
+          // On mobile browsers, signInWithRedirect is far more reliable than popup blockers
+          showToast(isEn() ? 'Redirecting to Google Sign-In...' : 'Đang chuyển tới trang đăng nhập Google...');
+          await auth.signInWithRedirect(provider);
+          return;
+        }
         await auth.signInWithPopup(provider);
       } catch (err) {
         const code = err?.code || '';
-        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/cancelled-popup-request' || code === 'auth/web-storage-unsupported') {
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment' || code === 'auth/cancelled-popup-request' || code === 'auth/web-storage-unsupported' || code === 'auth/internal-error') {
           try {
             showToast('Đang chuyển sang trang đăng nhập Google...');
             await auth.signInWithRedirect(provider);
             return;
           } catch (rErr) {
             showToast(rErr?.message || 'Không chuyển hướng được tới Google.', true);
-            return;
           }
-        }
-        if (code === 'auth/unauthorized-domain') {
+        } else if (code === 'auth/unauthorized-domain') {
           showToast('Tên miền chưa được thêm vào Firebase → Authentication → Settings → Authorized domains.', true);
         } else if (code === 'auth/network-request-failed') {
           showToast('Mất kết nối mạng khi đăng nhập Google. Thử tải lại trang.', true);
         } else if (code !== 'auth/popup-closed-by-user') {
           showToast(err?.message || 'Đăng nhập không thành công.', true);
         }
+      } finally {
+        authBusy = false;
+        if (btn) btn.disabled = false;
+        if (lbl) lbl.textContent = currentUser ? tr('auth_out') : (prevLbl || tr('auth_in'));
+        if (mBtn) mBtn.disabled = false;
+        syncMobileAuthBtn();
       }
-    });
+    }
 
     if (auth) {
       auth.onAuthStateChanged(async (u) => {
@@ -5807,6 +5841,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
           purgeGuestStorage();
         }
         document.getElementById('authBtnLabel').textContent = u ? tr('auth_out') : tr('auth_in');
+        syncMobileAuthBtn();
         document.getElementById('userProfileName').textContent = u ? (u.displayName || u.email) : tr('guest');
         document.getElementById('userProfileSub').textContent = u ? u.email : tr('guest_sub');
         document.getElementById('bentoUser').textContent = u ? (u.displayName?.split(' ')[0] || u.email) : tr('guest_short');
