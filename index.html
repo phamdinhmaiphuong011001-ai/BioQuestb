@@ -602,7 +602,10 @@
             <input type="file" id="libReplaceFileInput" accept="application/pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.txt,.md" style="display:none;" onchange="handleReplaceFileInput(event)" />
             <div class="lib-sync-bar" id="libSyncBar">
               <span id="libSyncStatus">☁️ Đang đồng bộ thư viện chung...</span>
-              <button class="btn-secondary" style="padding:0.25rem 0.65rem;font-size:0.75rem;" onclick="syncLibraryFromCloud(true)" id="btnSyncLibNow">🔄 Tải lại từ đám mây</button>
+              <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                <button class="btn-primary hidden" style="padding:0.25rem 0.65rem;font-size:0.75rem;" onclick="pushAllLocalAssetsToCloud()" id="btnPushLocalLib">☁️ Đẩy đề trên máy lên đám mây</button>
+                <button class="btn-secondary" style="padding:0.25rem 0.65rem;font-size:0.75rem;" onclick="syncLibraryFromCloud(true)" id="btnSyncLibNow">🔄 Tải lại từ đám mây</button>
+              </div>
             </div>
             <div class="filter-pills" id="libCategoryTabs"></div>
             <div class="private-lib-box" id="privateLibraryList"></div>
@@ -2916,10 +2919,29 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
       } catch (_) {}
     }
 
+    async function compressForFirestore(blob) {
+      const tiers = [
+        [1280, 0.78],
+        [1024, 0.66],
+        [860, 0.56],
+        [720, 0.45]
+      ];
+      let lastIm = null;
+      for (const [maxDim, q] of tiers) {
+        lastIm = await compressImageFile(blob, maxDim, q);
+        if (lastIm && lastIm.dataUrl && lastIm.dataUrl.length <= 850000) return lastIm;
+      }
+      return lastIm;
+    }
+
     async function pushAssetToCloud(a) {
       if (!db || !isOwner()) return { ok: false, reason: 'no-owner-or-db' };
       const ref = db.collection(CLOUD_LIB_COL).doc(a.id);
       const cat = normalizeLibCategory(a.category);
+      // Strip heavy inline croppedImg dataUrls from Firestore meta (every device re-crops lazily from cropBox!)
+      const cleanExtracted = Array.isArray(a.extractedQuestions)
+        ? a.extractedQuestions.slice(0, 40).map(({ croppedImg, ...rest }) => rest)
+        : [];
       const baseMeta = {
         id: a.id,
         type: a.type,
@@ -2929,7 +2951,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
         updatedAt: Date.now(),
         ownerEmail: currentUser.email,
         text: String(a.text || '').slice(0, 180000),
-        extractedQuestions: Array.isArray(a.extractedQuestions) ? a.extractedQuestions.slice(0, 40) : []
+        extractedQuestions: cleanExtracted
       };
 
       try {
@@ -2941,7 +2963,6 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
           const fileSize = a.fileBlob?.size || a.fileSize || 0;
           if (a.fileBlob) {
             if (a.fileBlob.size <= CLOUD_MAX_FILE_BYTES) {
-              await deleteSubcollectionDocs(ref, 'chunks');
               const dataUrl = await blobToDataUrl(a.fileBlob);
               const totalChunks = Math.ceil(dataUrl.length / CLOUD_CHUNK_SIZE);
               for (let i = 0; i < totalChunks; i++) {
@@ -2949,6 +2970,13 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
                   index: i,
                   data: dataUrl.slice(i * CLOUD_CHUNK_SIZE, (i + 1) * CLOUD_CHUNK_SIZE)
                 });
+              }
+              // Clean up any leftover trailing chunks from a previous larger file
+              const oldSnap = await ref.collection('chunks').get().catch(() => null);
+              if (oldSnap && !oldSnap.empty) {
+                for (const d of oldSnap.docs) {
+                  if ((d.data()?.index ?? 0) >= totalChunks) await d.ref.delete().catch(() => {});
+                }
               }
               chunkCount = totalChunks;
             } else {
@@ -2961,32 +2989,79 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
           a.fileName = fileName;
           a.fileType = fileType;
           a.fileSize = fileSize;
+          await idbPut(a).catch(() => {});
           if (cloudFileSkipped) return { ok: true, warning: 'File > 12MB: đã đồng bộ nội dung chữ, file gốc lưu cục bộ.' };
           return { ok: true };
         } else {
-          // Image set: compress each image and store in subcollection so dozens of images fit cleanly
+          // Image set: write each compressed image first (guaranteed < 850KB for Firestore), then remove stale trailing docs
           const blobs = Array.isArray(a.blobs) ? a.blobs : [];
-          await deleteSubcollectionDocs(ref, 'images');
+          if (!blobs.length && (a.imageCount || 0) > 0) {
+            await ref.set({ ...baseMeta, imageCount: a.imageCount }, { merge: true });
+            a.cloudSynced = true;
+            await idbPut(a).catch(() => {});
+            return { ok: true };
+          }
           for (let i = 0; i < blobs.length; i++) {
-            const im = await compressImageFile(blobs[i], 1280, 0.78);
+            const im = await compressForFirestore(blobs[i]);
+            if (!im?.dataUrl || im.dataUrl.length > 980000) {
+              throw new Error(`Ảnh #${i + 1} quá lớn sau khi nén.`);
+            }
             await ref.collection('images').doc(`img_${i}`).set({
               index: i,
               dataUrl: im.dataUrl,
               mimeType: im.mimeType || 'image/jpeg'
             });
           }
+          const oldSnap = await ref.collection('images').get().catch(() => null);
+          if (oldSnap && !oldSnap.empty) {
+            for (const d of oldSnap.docs) {
+              if ((d.data()?.index ?? 0) >= blobs.length) await d.ref.delete().catch(() => {});
+            }
+          }
           await ref.set({ ...baseMeta, imageCount: blobs.length }, { merge: true });
           a.cloudSynced = true;
           a.imageCount = blobs.length;
+          await idbPut(a).catch(() => {});
           return { ok: true };
         }
       } catch (err) {
+        a.cloudSynced = false;
+        await idbPut(a).catch(() => {});
         const msg = err?.code === 'permission-denied'
-          ? 'Firestore chặn ghi public_library — hãy mở Rules cho phép chủ sở hữu ghi và mọi người đọc.'
+          ? 'Firestore chặn ghi public_library — hãy kiểm tra Rules và bấm Publier!'
           : (err?.message || 'Lỗi đồng bộ đám mây');
         setLibSyncStatus(`⚠️ ${msg}`, true);
         return { ok: false, error: msg };
       }
+    }
+
+    async function pushSingleAssetToCloud(id) {
+      if (!requireOwner()) return;
+      const a = privateAssets.find((x) => x.id === id);
+      if (!a) return;
+      showToast(`Đang đẩy "${a.title}" lên đám mây...`);
+      const res = await pushAssetToCloud(a);
+      if (res.ok) {
+        showToast(res.warning || `☁️ Đã đẩy "${a.title}" lên đám mây — mọi máy đều xem được!`);
+        await syncLibraryFromCloud(false);
+      } else {
+        showToast(`Lỗi đẩy lên đám mây: ${res.error || 'không rõ'}`, true);
+        renderLibrary();
+      }
+    }
+
+    async function pushAllLocalAssetsToCloud() {
+      if (!requireOwner()) return;
+      const locals = privateAssets.filter((a) => !a.cloudSynced);
+      if (!locals.length) { showToast('Tất cả đề đã có trên đám mây rồi!'); return; }
+      let ok = 0, fail = 0;
+      for (const a of locals) {
+        const res = await pushAssetToCloud(a);
+        if (res.ok) ok++;
+        else fail++;
+      }
+      await syncLibraryFromCloud(false);
+      showToast(fail ? `Đã đẩy ${ok} mục, lỗi ${fail} mục (kiểm tra Rules/kết nối).` : `☁️ Đã đẩy xong toàn bộ ${ok} mục lên đám mây!`, fail > 0);
     }
 
     async function pushAssetMetaToCloud(a) {
@@ -3046,11 +3121,13 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
     }
 
     async function syncLibraryFromCloud(showMsg = false) {
-      if (!db || libSyncBusy) return;
+      if (!db) return;
+      if (libSyncBusy) return;
       libSyncBusy = true;
       setLibSyncStatus(isEn() ? '☁️ Syncing shared library...' : '☁️ Đang đồng bộ thư viện chung...');
       try {
-        const snap = await db.collection(CLOUD_LIB_COL).orderBy('createdAt', 'desc').get();
+        // Use plain .get() (NO orderBy) so docs missing createdAt are never silently omitted by Firestore!
+        const snap = await db.collection(CLOUD_LIB_COL).get();
         const cloudById = new Map();
         for (const doc of snap.docs) {
           const d = doc.data() || {};
@@ -3073,8 +3150,10 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
           });
         }
 
-        // Merge: preserve local blobs when available; include cloud-only items so ALL visitors see them!
+        // Merge honestly: only mark cloudSynced=true if the document ACTUALLY exists in Firestore!
         const mergedMap = new Map();
+        let cloudCount = 0;
+        let localOnlyCount = 0;
         for (const loc of privateAssets) {
           loc.category = normalizeLibCategory(loc.category);
           if (cloudById.has(loc.id)) {
@@ -3096,14 +3175,21 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
               fileSize: c.fileSize || loc.fileSize,
               cloudSynced: true
             });
+            cloudCount++;
             cloudById.delete(loc.id);
           } else {
-            mergedMap.set(loc.id, loc);
+            // Only keep unsynced local-only items visible to owner so non-owners never see phantom items
+            if (isOwner() || loc.fileBlob || (loc.blobs && loc.blobs.length)) {
+              loc.cloudSynced = false;
+              mergedMap.set(loc.id, loc);
+              localOnlyCount++;
+            }
           }
         }
         // Items added on another device (cloud-only)
         for (const [id, c] of cloudById.entries()) {
           mergedMap.set(id, c);
+          cloudCount++;
         }
 
         privateAssets = [...mergedMap.values()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
@@ -3117,12 +3203,23 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
 
         rebuildCorpus();
         renderLibrary();
-        setLibSyncStatus(
-          isEn()
-            ? `☁️ Shared library synced (${privateAssets.length} items — visible on all devices)`
-            : `☁️ Đã đồng bộ thư viện chung (${privateAssets.length} mục — mọi người đều xem được)`
-        );
-        if (showMsg) showToast(isEn() ? 'Shared library synced!' : 'Đã tải lại thư viện chung mới nhất!');
+        const pushBtn = document.getElementById('btnPushLocalLib');
+        if (pushBtn) pushBtn.classList.toggle('hidden', !(isOwner() && localOnlyCount > 0));
+        if (localOnlyCount > 0) {
+          setLibSyncStatus(
+            `⚠️ ${cloudCount} mục đã lên đám mây • ${localOnlyCount} mục CHƯA đẩy lên (chỉ máy bạn thấy) — bấm "☁️ Đẩy đề trên máy lên đám mây"!`,
+            true
+          );
+        } else {
+          setLibSyncStatus(
+            isEn()
+              ? `☁️ Shared library synced (${cloudCount} items — visible on all devices)`
+              : `☁️ Đã đồng bộ thư viện chung (${cloudCount} mục — mọi người đều xem được)`
+          );
+        }
+        if (showMsg) showToast(localOnlyCount > 0
+          ? `Có ${localOnlyCount} đề chưa đẩy lên đám mây — hãy bấm "☁️ Đẩy đề trên máy lên đám mây"!`
+          : (isEn() ? 'Shared library synced!' : `Đã tải lại thư viện chung (${cloudCount} mục)!`), localOnlyCount > 0);
       } catch (err) {
         const msg = err?.code === 'permission-denied'
           ? 'Chưa bật quyền đọc Firestore public_library (đang hiển thị bản trên máy).'
@@ -3463,6 +3560,8 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
         const res = await pushAssetToCloud(a);
         if (res.ok) showToast(res.warning || '☁️ Đã đăng lên thư viện chung (mọi máy đều xem được)!');
         else if (res.error) showToast(res.error, true);
+        renderLibrary();
+        await syncLibraryFromCloud(false);
       } catch (err) {
         showToast(`Lỗi lưu file: ${err?.message || err}`, true);
       }
@@ -3484,6 +3583,8 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
         const res = await pushAssetToCloud(a);
         if (res.ok) showToast('☁️ Đã đăng bộ ảnh lên thư viện chung!');
         else if (res.error) showToast(res.error, true);
+        renderLibrary();
+        await syncLibraryFromCloud(false);
         if (hasActiveAI()) extractQuestionsFromImageAsset(a.id, true);
       } catch (err) {
         showToast(`${isEn() ? 'Image save error:' : 'Lỗi lưu ảnh:'} ${err?.message || err}`, true);
@@ -3523,9 +3624,13 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
           <div class="exam-row-title">
             <strong>${icon} ${escapeHtml(a.title)}${countBadge}</strong>
             <span class="cat-pill">${escapeHtml(catLabel)}</span>
+            ${a.cloudSynced
+              ? `<span class="cat-pill" style="background:rgba(16,185,129,0.14);color:var(--accent-text);" title="Đã lưu trên đám mây — mọi máy đều xem được">☁️</span>`
+              : `<span class="cat-pill" style="background:rgba(217,119,6,0.16);color:var(--amber);" title="Mới lưu trên máy này, chưa đẩy lên đám mây">💾 Chỉ máy này</span>`}
           </div>
           <div class="lib-card-actions" onclick="event.stopPropagation()">
             <button class="lib-mini-btn" data-aid="${safeId}" onclick="openLibViewer(this.dataset.aid, ${curIdx})" title="${isEn() ? 'Preview' : 'Xem ngay'}">👁️</button>
+            ${owner && !a.cloudSynced ? `<button class="lib-mini-btn" style="border-color:var(--amber);color:var(--amber);" data-aid="${safeId}" onclick="pushSingleAssetToCloud(this.dataset.aid)" title="Đẩy lên đám mây để mọi người xem">☁️ Đẩy lên</button>` : ''}
             ${owner ? `
               <button class="lib-mini-btn" data-aid="${safeId}" onclick="startEditLibraryAsset(this.dataset.aid)" title="${isEn() ? 'Rename / Category' : 'Đổi tên / Phân loại'}">✏️ ${isEn() ? 'Edit' : 'Sửa'}</button>
               ${a.type === 'image'
