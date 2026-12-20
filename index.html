@@ -1393,7 +1393,7 @@
 
       if (!key) throw new Error(isEn() ? 'AI is not configured for this device yet.' : 'Chưa cấu hình AI (Gemini API Key / Proxy) cho thiết bị này.');
       let lastErr = 'Không gọi được Gemini API.';
-      for (const m of ['gemini-flash-lite-latest', 'gemini-2.5-flash']) {
+      for (const m of ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5-flash']) {
         try {
           const r = await fetch(
             `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,
@@ -2802,10 +2802,11 @@
                 gImg.classList.remove('hidden');
               }
             }).catch(() => {});
-            // Return transparent placeholder briefly while cropping so full page never flashes
+            // Return empty briefly while cropping so full page never flashes
             return '';
           }
-          return getAssetUrl(`${a.id}_${q.imgRef.imgIdx || 0}`, blob);
+          // Pure text/theory question extracted from a page photo (no valid figure cropBox) -> show NO image!
+          return '';
         }
       }
       return q.img || '';
@@ -2826,13 +2827,15 @@
             a.extractedQuestions.forEach((q) => {
               if (q && q.q && Array.isArray(q.opts) && q.opts.length === 4 && Number.isInteger(q.ans)) {
                 const idx = Math.min(Math.max(0, q.imgIdx || 0), Math.max(0, a.blobs.length - 1));
-                const cropBox = isValidCropBox(q.cropBox) ? q.cropBox.map((n) => Math.round(Number(n))) : null;
-                const ref = { assetId: a.id, imgIdx: idx, ...(cropBox ? { cropBox } : {}) };
+                const cropBox = (q.hasFigure !== false && isValidCropBox(q.cropBox)) ? q.cropBox.map((n) => Math.round(Number(n))) : null;
+                const isCroppedBig = cropBox && ((cropBox[3] - cropBox[1]) > 820 && (cropBox[2] - cropBox[0]) > 820);
+                const finalBox = (cropBox && !isCroppedBig) ? cropBox : null;
                 libImageQuestions.push({
                   ...q,
-                  imgRef: ref,
-                  croppedImg: q.croppedImg || '',
-                  sourceTag: isEn() ? 'Library Img' : 'Ảnh Thư viện'
+                  imgRef: finalBox ? { assetId: a.id, imgIdx: idx, cropBox: finalBox } : null,
+                  croppedImg: finalBox ? (q.croppedImg || '') : '',
+                  img: '',
+                  sourceTag: finalBox ? (isEn() ? 'Library Img' : 'Ảnh Thư viện') : (isEn() ? 'Library' : 'Thư viện')
                 });
               }
             });
@@ -2859,11 +2862,12 @@
 NHIỆM VỤ:
 1) Nếu trong ảnh có sẵn câu hỏi trắc nghiệm: giữ nguyên nội dung câu hỏi & đáp án (chỉ chuẩn hóa chữ rõ ràng).
 2) Nếu là hình vẽ/sơ đồ/bảng số liệu không có sẵn câu hỏi: hãy TỰ TẠO 1 câu hỏi trắc nghiệm Sinh học THPT hay bám sát trực tiếp hình ảnh đó.
-3) CẮT ẢNH TỰ ĐỘNG RẤT QUAN TRỌNG (KHÔNG bê nguyên cả trang!):
-   Trả về "cropBox": [ymin, xmin, ymax, xmax] (tọa độ chuẩn hóa từ 0 đến 1000) khoanh VỪA KHÍT riêng phần HÌNH VẼ / SƠ ĐỒ / PHẢ HỆ / BẢNG SỐ LIỆU / ĐỒ THỊ đi kèm câu hỏi đó (hoặc nếu câu hỏi không có hình minh họa riêng thì đặt "cropBox": null, KHÔNG chọn cả trang giấy trắng!).
+3) CẮT ẢNH TỰ ĐỘNG RẤT QUAN TRỌNG (KHÔNG bê nguyên cả trang & KHÔNG gắn ảnh cho câu lý thuyết suông!):
+   - Chỉ khi câu hỏi THẬT SỰ CÓ HÌNH MINH HỌA riêng (sơ đồ, phả hệ, đồ thị, bảng số liệu, ảnh kính hiển vi, cấu trúc phân tử...) mới đặt "hasFigure": true và trả "cropBox": [ymin, xmin, ymax, xmax] (0–1000) khoanh VỪA KHÍT riêng phần hình đó.
+   - Nếu là câu LÝ THUYẾT SUÔNG hoặc bài tập chỉ có chữ (không có hình vẽ/sơ đồ/bảng riêng), BẮT BUỘC đặt "hasFigure": false và "cropBox": null!
 ${langRule()}
 ${BIO_NO_LATEX_RULE}
-Trả về JSON mảng (1–2 câu): [{"q":"...","opts":["...","...","...","..."],"ans":2,"correctText":"<chép chính xác nội dung đáp án đúng trong opts>","exp":"...","topic":"abo|mendel|morgan|molecular|physiology|ecology","cropBox":[ymin,xmin,ymax,xmax]}]
+Trả về JSON mảng (1–2 câu): [{"q":"...","opts":["...","...","...","..."],"ans":2,"correctText":"<chép chính xác nội dung đáp án đúng trong opts>","exp":"...","topic":"abo|mendel|morgan|molecular|physiology|ecology","hasFigure":true,"cropBox":[ymin,xmin,ymax,xmax]}]
 LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ngẫu nhiên 0/1/2/3 và đảm bảo opts[ans] === correctText khớp tuyệt đối với giải thích.`;
           const arr = parseRobustJson(await callGeminiAPI([
             { text: prompt },
@@ -2874,11 +2878,11 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
               if (!q?.q || !Array.isArray(q.opts) || q.opts.length !== 4) continue;
               reconcileQuestionAnswer(q);
               if (!Number.isInteger(q.ans) || q.ans < 0 || q.ans > 3) continue;
-              // Validate AI cropBox; ignore if almost full page (>92% width & height)
+              // Only crop when the question genuinely has a figure (not pure text theory or full page >82% area)
               let validBox = null;
-              if (isValidCropBox(q.cropBox)) {
+              if (q.hasFigure !== false && isValidCropBox(q.cropBox)) {
                 const [y1, x1, y2, x2] = q.cropBox.map(Number);
-                if (!((x2 - x1) > 920 && (y2 - y1) > 920)) {
+                if (!((x2 - x1) > 820 && (y2 - y1) > 820)) {
                   validBox = [Math.round(y1), Math.round(x1), Math.round(y2), Math.round(x2)];
                 }
               }
@@ -2893,6 +2897,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
               collected.push({
                 q: q.q, opts: q.opts, ans: q.ans, correctText: q.correctText,
                 exp: q.exp || '', topic: q.topic || inferTopic(q.q), imgIdx: i,
+                hasFigure: Boolean(validBox),
                 ...(validBox ? { cropBox: validBox } : {}),
                 ...(croppedImg ? { croppedImg } : {})
               });
