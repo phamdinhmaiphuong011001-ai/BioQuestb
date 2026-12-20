@@ -233,7 +233,11 @@
     .exam-solution-box { margin-top: 0.65rem; padding: 0.7rem 0.9rem; border-radius: 8px; background: rgba(16,185,129,0.12); border-left: 4px solid var(--emerald); display: none; font-size: 0.88rem; }
     .upload-drop { border: 2px dashed var(--border); border-radius: 14px; padding: 1rem; text-align: center; background: var(--surface-alt); cursor: pointer; }
     .upload-drop:hover { border-color: var(--emerald); }
-    .matrix-thumb-wrap { position: relative; display: inline-block; }
+    .matrix-thumb-wrap { position: relative; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 3px; }
+    .matrix-thumb-idx { position: absolute; top: -6px; left: -6px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 999px; background: var(--emerald); color: #fff; font-size: 0.65rem; font-weight: 800; line-height: 18px; text-align: center; }
+    .matrix-thumb-move { display: flex; gap: 2px; }
+    .matrix-thumb-move button { padding: 1px 5px; font-size: 0.66rem; border-radius: 4px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-main); cursor: pointer; line-height: 1.2; }
+    .matrix-thumb-move button:disabled { opacity: 0.35; cursor: not-allowed; }
     .matrix-thumb-del { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; border: none; background: var(--rose); color: #fff; font-size: 0.68rem; font-weight: 800; cursor: pointer; line-height: 1; }
 
     .private-lib-box { padding: 1rem 1.15rem; border-radius: 14px; background: var(--surface-alt); border: 1px solid var(--border-accent); }
@@ -3266,8 +3270,44 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
       targetAppendAssetId = id;
       document.getElementById('libAppendImageInput').click();
     }
+    // Natural numeric sort so page2.jpg always comes before page10.jpg (instead of 1, 10, 2)
+    function sortFilesNaturally(fileArr) {
+      return Array.from(fileArr || []).sort((a, b) =>
+        String(a?.name || '').localeCompare(String(b?.name || ''), undefined, { numeric: true, sensitivity: 'base' })
+      );
+    }
+
+    async function moveAssetImage(id, imgIdx, delta) {
+      if (!requireOwner()) return;
+      const a = privateAssets.find((x) => x.id === id);
+      if (!a || a.type !== 'image' || !Array.isArray(a.blobs)) return;
+      const target = imgIdx + delta;
+      if (target < 0 || target >= a.blobs.length) return;
+      const tmp = a.blobs[imgIdx];
+      a.blobs[imgIdx] = a.blobs[target];
+      a.blobs[target] = tmp;
+      // Keep extractedQuestions imgIdx in sync with swapped images
+      if (Array.isArray(a.extractedQuestions)) {
+        a.extractedQuestions.forEach((q) => {
+          if (q.imgIdx === imgIdx) q.imgIdx = target;
+          else if (q.imgIdx === target) q.imgIdx = imgIdx;
+        });
+      }
+      for (const [k, u] of [...blobUrlCache.entries()]) {
+        if (k.startsWith(id + '_') || k.startsWith(`crop_${id}_`)) { URL.revokeObjectURL(u); blobUrlCache.delete(k); }
+      }
+      a.updatedAt = Date.now();
+      await idbPut(a);
+      await pushAssetToCloud(a);
+      rebuildCorpus();
+      itemCarouselIdx.set(id, target);
+      if (viewerAssetId === id) { viewerImgIdx = target; renderViewerImage(); }
+      renderLibrary();
+      showToast(`Đã đổi vị trí ảnh #${imgIdx + 1} ↔ #${target + 1}`);
+    }
+
     async function handleAppendImagesInput(e) {
-      const files = Array.from(e.target.files || []);
+      const files = sortFilesNaturally(e.target.files || []);
       e.target.value = '';
       const id = targetAppendAssetId;
       targetAppendAssetId = null;
@@ -3409,7 +3449,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
     }
 
     async function handleLibImageUpload(e) {
-      const files = Array.from(e.target.files || []);
+      const files = sortFilesNaturally(e.target.files || []);
       e.target.value = '';
       if (!files.length || !requireOwner()) return;
       try {
@@ -3512,6 +3552,10 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
                       <button class="btn-secondary" style="padding:0.32rem 0.7rem;font-size:0.8rem;" data-aid="${escapeHtml(a.id)}" onclick="stepCardCarousel(this.dataset.aid, -1)" ${imgs.length <= 1 ? 'disabled' : ''}>${isEn() ? '⬅ Prev' : '⬅ Ảnh trước'}</button>
                       <span class="cat-pill">${curIdx + 1} / ${imgs.length}</span>
                       <button class="btn-secondary" style="padding:0.32rem 0.7rem;font-size:0.8rem;" data-aid="${escapeHtml(a.id)}" onclick="stepCardCarousel(this.dataset.aid, 1)" ${imgs.length <= 1 ? 'disabled' : ''}>${isEn() ? 'Next ➡' : 'Ảnh sau ➡'}</button>
+                      ${owner && imgs.length > 1 ? `
+                        <button class="btn-secondary" style="padding:0.32rem 0.55rem;font-size:0.78rem;" title="Đưa ảnh này sang trái" data-aid="${escapeHtml(a.id)}" onclick="moveAssetImage(this.dataset.aid, ${curIdx}, -1)" ${curIdx === 0 ? 'disabled' : ''}>◀ Đẩy trước</button>
+                        <button class="btn-secondary" style="padding:0.32rem 0.55rem;font-size:0.78rem;" title="Đưa ảnh này sang phải" data-aid="${escapeHtml(a.id)}" onclick="moveAssetImage(this.dataset.aid, ${curIdx}, 1)" ${curIdx === imgs.length - 1 ? 'disabled' : ''}>Đẩy sau ▶</button>
+                      ` : ''}
                       ${owner ? `<button class="btn-secondary" style="padding:0.32rem 0.6rem;font-size:0.78rem;color:var(--rose);" data-aid="${escapeHtml(a.id)}" onclick="removeImageFromAsset(this.dataset.aid, ${curIdx})">${isEn() ? '✕ Remove' : '✕ Xóa ảnh này'}</button>` : ''}
                     </div>
                   </div>`
@@ -4154,7 +4198,7 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
     }
 
     async function handleMatrixPdfUpload(e) {
-      const files = Array.from(e.target.files || []);
+      const files = sortFilesNaturally(e.target.files || []);
       e.target.value = '';
       if (!files.length) return;
       document.getElementById('matrixPdfStatus').textContent = `Đang đọc ${files.length} file...`;
@@ -4172,22 +4216,37 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
       if (ok) showToast(`Đã thêm ${ok} file tài liệu vào đề tự tạo`);
     }
 
+    function moveMatrixImage(idx, delta) {
+      const target = idx + delta;
+      if (target < 0 || target >= matrixImages.length) return;
+      const tmp = matrixImages[idx];
+      matrixImages[idx] = matrixImages[target];
+      matrixImages[target] = tmp;
+      renderMatrixGallery();
+    }
+
     function renderMatrixGallery() {
-      document.getElementById('matrixImageCountTag').textContent = `${matrixImages.length} ảnh`;
+      document.getElementById('matrixImageCountTag').textContent = `${matrixImages.length} ảnh (giữ đúng thứ tự #1 → #${matrixImages.length || 0})`;
       document.getElementById('matrixPreviewGallery').innerHTML = matrixImages.map((im, idx) => `
-        <span class="matrix-thumb-wrap">
-          <img src="${im.dataUrl}" style="width:52px;height:52px;object-fit:cover;border-radius:6px;display:block;" alt="Ảnh ma trận ${idx + 1}" />
+        <span class="matrix-thumb-wrap" title="${escapeHtml(im.name || `Ảnh #${idx + 1}`)}">
+          <span class="matrix-thumb-idx">#${idx + 1}</span>
+          <img src="${im.dataUrl}" style="width:54px;height:54px;object-fit:cover;border-radius:5px;display:block;" alt="Ảnh #${idx + 1}" />
+          <div class="matrix-thumb-move" onclick="event.stopPropagation()">
+            <button type="button" title="Đưa sang trái" onclick="moveMatrixImage(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>◀</button>
+            <button type="button" title="Đưa sang phải" onclick="moveMatrixImage(${idx}, 1)" ${idx === matrixImages.length - 1 ? 'disabled' : ''}>▶</button>
+          </div>
           <button type="button" class="matrix-thumb-del" title="Gỡ ảnh" onclick="event.stopPropagation();matrixImages.splice(${idx},1);renderMatrixGallery();">×</button>
         </span>
       `).join('');
     }
 
     async function handleMatrixUpload(e) {
-      const files = Array.from(e.target.files || []);
+      const files = sortFilesNaturally(e.target.files || []);
       e.target.value = '';
       for (const f of files) {
         try {
           const im = await compressImageFile(f, 1280, 0.82);
+          im.name = f.name || '';
           matrixImages.push(im);
         } catch (err) {
           showToast(`Không đọc được ảnh ${f.name}`, true);
@@ -4214,7 +4273,14 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
       const userSetTf = rawTfIn !== '' && rawTfIn != null ? Math.max(0, Math.min(20, Number(rawTfIn))) : null;
       const userSetShort = rawShortIn !== '' && rawShortIn != null ? Math.max(0, Math.min(20, Number(rawShortIn))) : null;
       const imgsToSend = matrixImages.slice(0, 10);
-      const attachImages = (parts) => { imgsToSend.forEach((im) => parts.push({ inline_data: { mime_type: im.mimeType, data: im.base64 } })); return parts; };
+      // Interleave explicit #1, #2, #3... labels right before each image so AI STRICTLY respects upload order!
+      const attachImages = (parts) => {
+        imgsToSend.forEach((im, idx) => {
+          parts.push({ text: `\n--- ẢNH #${idx + 1}${im.name ? ` (${im.name})` : ''} ---` });
+          parts.push({ inline_data: { mime_type: im.mimeType, data: im.base64 } });
+        });
+        return parts;
+      };
 
       try {
         // Step 1: Parse EXACT target counts from uploaded matrix images, files & user prompt
@@ -4223,7 +4289,7 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
         let specNotes = '';
         if (targetMcq === null || targetTf === null || targetShort === null) {
           const specParts = attachImages([{
-            text: `Đọc kỹ TẤT CẢ ảnh ma trận và nội dung file tài liệu bên dưới để XÁC ĐỊNH CHÍNH XÁC SỐ LƯỢNG CÂU HỎI cần tạo theo ma trận.
+            text: `Đọc kỹ TẤT CẢ ảnh ma trận THEO ĐÚNG THỨ TỰ ẢNH #1 → ẢNH #2 → ... → ẢNH #${imgsToSend.length} và nội dung file tài liệu bên dưới để XÁC ĐỊNH CHÍNH XÁC SỐ LƯỢNG CÂU HỎI cần tạo theo ma trận.
 Yêu cầu người dùng: ${userPrompt || '(theo đúng ma trận đính kèm)'}
 Nội dung các file đã tải (${matrixFiles.length} file):
 ${matrixPdfText.slice(0, 16000)}
@@ -4304,6 +4370,7 @@ Lưu ý: Nếu ma trận chỉ nêu tổng số câu trắc nghiệm (VD: 20 câ
           const avoidList = [...collectedMcqs.map((x) => plainBioText(x.q).slice(0, 70)), ...collectedTfs.map((x) => plainBioText(x.lead).slice(0, 70)), ...collectedShorts.map((x) => plainBioText(x.q).slice(0, 70))].slice(-30).join(' | ');
           const genParts = attachImages([{
             text: `Tạo ĐỀ SINH HỌC BÁM SÁT 100% ảnh ma trận, các file tài liệu và thư viện bên dưới.
+QUY TẮC THỨ TỰ BẮT BUỘC: Đọc và sắp xếp nội dung câu hỏi THEO ĐÚNG THỨ TỰ từ ẢNH #1 → ẢNH #2 → ... → ẢNH #${imgsToSend.length} (và file tài liệu theo đúng thứ tự đã liệt kê). Nếu ảnh chứa các câu hỏi/trang đề cụ thể, phải giữ đúng thứ tự xuất hiện của từng ảnh và từng câu, TUYỆT ĐỐI KHÔNG đảo lộn!
 PHẢI TRẢ VỀ ĐÚNG SỐ LƯỢNG SAU (KHÔNG thiếu, KHÔNG thừa):
 - "mcqs": ĐÚNG ${askMcq} câu trắc nghiệm 4 lựa chọn
 - "tfs": ĐÚNG ${askTf} câu Đúng/Sai (mỗi câu đúng 4 ý a,b,c,d và 4 giá trị boolean keys)
