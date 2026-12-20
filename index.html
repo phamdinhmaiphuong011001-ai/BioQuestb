@@ -53,7 +53,7 @@
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "DejaVu Sans", sans-serif; background: var(--surface-alt); color: var(--text-main); min-height: 100vh; min-height: 100dvh; }
     body.dark-mode { background: #0b1622; }
-    body.menu-open { overflow: hidden; height: 100dvh; touch-action: none; }
+    body.menu-open { overflow: hidden; height: 100dvh; }
     .glass { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; }
     body.dark-mode .glass, body.dark-mode .sidebar, body.dark-mode .mobile-topbar { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
     .hidden { display: none !important; }
@@ -84,7 +84,7 @@
     .sidebar.collapsed .brand-text, .sidebar.collapsed .nav-label, .sidebar.collapsed .sidebar-footer-label, .sidebar.collapsed .user-card-meta, .sidebar.collapsed .user-card, .sidebar.collapsed .nav-count { display: none; }
     .sidebar.collapsed .sidebar-top { flex-direction: column; gap: 0.45rem; }
     .sidebar.collapsed .nav-btn, .sidebar.collapsed .sidebar-util-btn, .sidebar.collapsed .auth-btn { justify-content: center; padding-left: 0; padding-right: 0; }
-    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 190; touch-action: none; }
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55); z-index: 1190; touch-action: none; }
     .sidebar-backdrop.open { display: block; }
     .sidebar-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.9rem; }
     .logo { display: flex; align-items: center; gap: 0.45rem; font-weight: 800; font-size: 1.05rem; }
@@ -255,10 +255,10 @@
     .exam-row-card.expanded .exam-row-body { display: block; }
     .exam-raw-img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border-accent); margin-top: 0.45rem; display: block; }
 
-    /* CHATBOT */
-    .chatbot { position: fixed; bottom: 1.2rem; right: 1.2rem; z-index: 999; width: 410px; max-width: calc(100vw - 1.6rem); }
-    .chat-toggle { width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #059669, #0284c7); border: none; cursor: pointer; box-shadow: var(--shadow-float); font-size: 1.7rem; display: flex; align-items: center; justify-content: center; margin-left: auto; color: #fff; }
-    .chat-window { display: none; flex-direction: column; height: 520px; margin-bottom: 0.65rem; border-radius: 16px; overflow: hidden; }
+    /* CHATBOT (pointer-events:none on outer wrapper so transparent box never blocks bottom-left buttons or mobile sidebar #authBtn!) */
+    .chatbot { position: fixed; bottom: 1.2rem; right: 1.2rem; z-index: 999; width: 410px; max-width: calc(100vw - 1.6rem); pointer-events: none; }
+    .chat-toggle { pointer-events: auto; width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(135deg, #059669, #0284c7); border: none; cursor: pointer; box-shadow: var(--shadow-float); font-size: 1.7rem; display: flex; align-items: center; justify-content: center; margin-left: auto; color: #fff; }
+    .chat-window { display: none; flex-direction: column; height: 520px; margin-bottom: 0.65rem; border-radius: 16px; overflow: hidden; pointer-events: auto; }
     .chat-window.open { display: flex; }
     .chat-header { background: linear-gradient(135deg, #059669, #0284c7); padding: 0.7rem 0.95rem; font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; color: #fff; }
     .chat-sessions { display: flex; gap: 0.35rem; padding: 0.45rem 0.7rem; background: var(--surface); border-bottom: 1px solid var(--border); overflow-x: auto; align-items: center; }
@@ -282,7 +282,7 @@
 
     @media (max-width: 860px) {
       .mobile-topbar { display: flex; }
-      .sidebar { position: fixed; left: -280px; top: 0; bottom: 0; z-index: 200; transition: left 0.2s; padding-bottom: max(1.4rem, env(safe-area-inset-bottom)); box-shadow: 0 0 32px rgba(0,0,0,0.28); }
+      .sidebar { position: fixed; left: -280px; top: 0; bottom: 0; z-index: 1200; transition: left 0.2s; padding-bottom: max(1.6rem, env(safe-area-inset-bottom)); box-shadow: 0 0 32px rgba(0,0,0,0.28); }
       .sidebar.mobile-open { left: 0; }
       .bento-grid { grid-template-columns: 1fr; }
       .bento-hero { grid-column: span 1; }
