@@ -502,7 +502,7 @@
                 </div>
               </div>
               <div class="buffer-bar">
-                <span id="examBufferStatus">🧠 Đệm AI: 0 câu • 📚 Thư viện: 0 • 🛡️ Đã chống trùng: 0 câu</span>
+                <span id="examBufferStatus">🧠 Đệm AI: 0 câu • 📚 Thư viện: 0</span>
                 <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
                   <button class="btn-secondary" id="btnRefillExamBuffer" style="padding:0.28rem 0.65rem;font-size:0.76rem;" onclick="ensureExamBuffer(true)" data-i18n="exam_refill">⚡ Nạp đệm AI ngay</button>
                   <button class="btn-secondary" style="padding:0.28rem 0.65rem;font-size:0.76rem;" onclick="resetSeenHistory()" data-i18n="exam_clear_seen">🧹 Xóa lịch sử chống trùng</button>
@@ -697,15 +697,23 @@
     let editingAssetId = null, targetAppendAssetId = null, targetReplaceAssetId = null;
     let activeLibCategory = 'all';
 
-    // Anti-duplicate & per-language AI Buffers
+    // Anti-duplicate & per-language AI Buffers (4-layer anti-repetition shield)
     let seenQuestionKeys = new Set();
     let seenTokenSets = [];
+    let seenBigramSets = [];
+    let seenShingleSets = [];
     let seenHistorySnippets = [];
+    let recentAskedReadable = [];
+    let recentAnswerSigs = [];
+    let recentTopicSeq = [];
+    let usedMicroTopics = [];
+    let microTopicRound = 1;
     let recentGameKeys = [];
     let recentExamKeys = [];
     let gameAiBuffers = { vi: [], en: [] };
     let examAiBuffers = { vi: { mcqs: [], tfs: [], shorts: [] }, en: { mcqs: [], tfs: [], shorts: [] } };
     let gameBufferBusy = false, examBufferBusy = false;
+    let gameBufferPromise = null, examBufferPromise = null;
     const getGameBuffer = () => gameAiBuffers[appLang] || gameAiBuffers.vi;
     const getExamBuffer = () => examAiBuffers[appLang] || examAiBuffers.vi;
 
@@ -1473,7 +1481,7 @@
         const toDel = [];
         for (let i = 0; i < localStorage.length; i++) {
           const key = localStorage.key(i);
-          if (key && /^bioquest_(mistakes|mem|synthesis|game|seen|gamebuf|exambuf|chats|tokens)_guest/i.test(key)) {
+          if (key && /^bioquest_(mistakes|mem|synthesis|game|seen|gamebuf|exambuf|chats|tokens|recentg|recente|anssig|micro|microround|asked)_guest/i.test(key)) {
             toDel.push(key);
           }
         }
@@ -1489,9 +1497,18 @@
       remain5050 = 2; remainAdrenaline = 2; playerGender = 'female';
       seenQuestionKeys = new Set();
       seenTokenSets = [];
+      seenBigramSets = [];
+      seenShingleSets = [];
       seenHistorySnippets = [];
+      recentAskedReadable = [];
+      recentAnswerSigs = [];
+      recentTopicSeq = [];
+      usedMicroTopics = [];
+      microTopicRound = 1;
       recentGameKeys = [];
       recentExamKeys = [];
+      gameBufferPromise = null;
+      examBufferPromise = null;
       gameAiBuffers = { vi: [], en: [] };
       examAiBuffers = { vi: { mcqs: [], tfs: [], shorts: [] }, en: { mcqs: [], tfs: [], shorts: [] } };
       gameActive = false; answered = true; currentGameQuestion = null;
@@ -1543,7 +1560,20 @@
         const tokArr = JSON.parse(localStorage.getItem(`bioquest_tokens_${k}`) || '[]');
         seenTokenSets = Array.isArray(tokArr) ? tokArr.map((a) => new Set(Array.isArray(a) ? a : [])).slice(-250) : [];
       } catch (_) { seenTokenSets = []; }
-      seenHistorySnippets = [...seenQuestionKeys].slice(-40);
+      seenHistorySnippets = [...seenQuestionKeys].slice(-60);
+      try {
+        const ak = JSON.parse(localStorage.getItem(`bioquest_asked_${k}`) || '[]');
+        recentAskedReadable = Array.isArray(ak) ? ak.slice(-80) : [];
+      } catch (_) { recentAskedReadable = []; }
+      try {
+        const as = JSON.parse(localStorage.getItem(`bioquest_anssig_${k}`) || '[]');
+        recentAnswerSigs = Array.isArray(as) ? as.slice(-120) : [];
+      } catch (_) { recentAnswerSigs = []; }
+      try {
+        const mt = JSON.parse(localStorage.getItem(`bioquest_micro_${k}`) || '[]');
+        usedMicroTopics = Array.isArray(mt) ? mt.slice(-80) : [];
+      } catch (_) { usedMicroTopics = []; }
+      microTopicRound = Math.max(1, Number(localStorage.getItem(`bioquest_microround_${k}`) || '1') || 1);
       try {
         const rg = JSON.parse(localStorage.getItem(`bioquest_recentg_${k}`) || '[]');
         recentGameKeys = Array.isArray(rg) ? rg.slice(-300) : [];
@@ -1552,6 +1582,13 @@
         const re = JSON.parse(localStorage.getItem(`bioquest_recente_${k}`) || '[]');
         recentExamKeys = Array.isArray(re) ? re.slice(-300) : [];
       } catch (_) { recentExamKeys = []; }
+      // Rebuild bigram & char shingle indices from loaded token history
+      seenBigramSets = [];
+      seenShingleSets = [];
+      for (const prevKey of [...seenQuestionKeys].slice(-700)) {
+        seenBigramSets.push(bigramSetFromKey(prevKey));
+        seenShingleSets.push(charShingleSet(prevKey));
+      }
       try {
         const gb = JSON.parse(localStorage.getItem(`bioquest_gamebuf_${k}`) || 'null');
         if (gb && !Array.isArray(gb) && (Array.isArray(gb.vi) || Array.isArray(gb.en))) {
@@ -1578,6 +1615,8 @@
           examAiBuffers = { vi: { mcqs: [], tfs: [], shorts: [] }, en: { mcqs: [], tfs: [], shorts: [] } };
         }
       } catch (_) { examAiBuffers = { vi: { mcqs: [], tfs: [], shorts: [] }, en: { mcqs: [], tfs: [], shorts: [] } }; }
+      // Purge any duplicate items stuck inside cached AI buffers from older sessions
+      pruneDuplicateBufferItems();
       syncGenderButtons();
       loadChatSessions();
       updateMistakeBadge();
@@ -1632,8 +1671,12 @@
         localStorage.setItem(`bioquest_mem_${k}`, JSON.stringify(activityMemory));
         localStorage.setItem(`bioquest_synthesis_${k}`, customTheorySynthesis);
         localStorage.setItem(`bioquest_game_${k}`, JSON.stringify({ gameLevel, gameScore, gameStreak, gameCorrect, gameAttempted, gameCertUnlocked, remain5050, remainAdrenaline, playerGender }));
-        localStorage.setItem(`bioquest_seen_${k}`, JSON.stringify([...seenQuestionKeys].slice(-2000)));
-        localStorage.setItem(`bioquest_tokens_${k}`, JSON.stringify(seenTokenSets.slice(-250).map((s) => [...s])));
+        localStorage.setItem(`bioquest_seen_${k}`, JSON.stringify([...seenQuestionKeys].slice(-10000)));
+        localStorage.setItem(`bioquest_tokens_${k}`, JSON.stringify(seenTokenSets.slice(-1200).map((s) => [...s])));
+        localStorage.setItem(`bioquest_asked_${k}`, JSON.stringify(recentAskedReadable.slice(-100)));
+        localStorage.setItem(`bioquest_anssig_${k}`, JSON.stringify(recentAnswerSigs.slice(-300)));
+        localStorage.setItem(`bioquest_micro_${k}`, JSON.stringify(usedMicroTopics.slice(-80)));
+        localStorage.setItem(`bioquest_microround_${k}`, String(microTopicRound));
         localStorage.setItem(`bioquest_recentg_${k}`, JSON.stringify(recentGameKeys.slice(-300)));
         localStorage.setItem(`bioquest_recente_${k}`, JSON.stringify(recentExamKeys.slice(-300)));
         localStorage.setItem(`bioquest_gamebuf_${k}`, JSON.stringify({
@@ -2190,21 +2233,81 @@
       };
     }
 
-    function isSimilarTokenSet(tset, prev) {
-      const { jaccard, overlap } = setSimilarity(tset, prev);
-      const n1 = extractNumericTokens(tset);
-      const n2 = extractNumericTokens(prev);
-      // If both have distinct numeric values, only treat as duplicate when nearly identical
-      if (n1 && n2 && n1 !== n2) return jaccard >= 0.86;
-      return jaccard >= 0.74 || (Math.min(tset.size, prev.size) >= 6 && overlap >= 0.88);
+    function bigramSetFromKey(cleanedKey) {
+      const toks = String(cleanedKey || '').split(/\s+/).filter((t) => t.length >= 2 && !DUP_STOPWORDS.has(t));
+      const out = new Set();
+      for (let i = 0; i < toks.length - 1; i++) out.add(toks[i] + '_' + toks[i + 1]);
+      return out;
     }
 
-    function isDuplicateOrSimilar(text, extraTokenSets = []) {
+    function charShingleSet(cleanedKey, k = 4) {
+      const compact = String(cleanedKey || '').replace(/\s+/g, '');
+      const out = new Set();
+      if (compact.length < k) return out;
+      for (let i = 0; i <= compact.length - k && out.size < 140; i++) {
+        out.add(compact.slice(i, i + k));
+      }
+      return out;
+    }
+
+    function diceSimilarity(a, b) {
+      if (!a || !b || !a.size || !b.size) return 0;
+      let inter = 0;
+      const small = a.size <= b.size ? a : b;
+      const big = a.size <= b.size ? b : a;
+      for (const x of small) { if (big.has(x)) inter++; }
+      return (2 * inter) / (a.size + b.size);
+    }
+
+    function isSimilarTokenSet(tset, prev) {
+      const { jaccard, overlap } = setSimilarity(tset, prev);
+      // Stricter anti-template check: even if numbers change, reject if phrasing skeleton is nearly identical
+      if (jaccard >= 0.72) return true;
+      const n1 = extractNumericTokens(tset);
+      const n2 = extractNumericTokens(prev);
+      if (n1 && n2 && n1 !== n2) return jaccard >= 0.66;
+      return jaccard >= 0.58 || (Math.min(tset.size, prev.size) >= 5 && overlap >= 0.78);
+    }
+
+    function answerSignaturesFor(qObj) {
+      if (!qObj || !Array.isArray(qObj.opts) || !Number.isInteger(qObj.ans) || qObj.ans < 0 || qObj.ans >= qObj.opts.length) return [];
+      const ansText = stripDiacritics(plainBioText(qObj.opts[qObj.ans] || '').toLowerCase())
+        .replace(/[^a-z0-9/]+/g, '')
+        .trim();
+      if (!ansText || ansText.length < 2) return [];
+      // Skip overly generic single/boolean tokens
+      if (/^(dung|sai|true|false|yes|no|ca4|ca2|ca3|khong|tatca|\d+)$/.test(ansText)) return [];
+      const tp = qObj.topic || inferTopic(qObj.q || '');
+      const sigs = [`${tp}|${ansText}`];
+      // Distinctive concept/term answers (e.g. "dnaligase", "tithe", "bomaygolgi", "daicaspary") get global cooldown
+      if (ansText.length >= 5 && /[a-z]{3,}/.test(ansText)) sigs.push(`ans:${ansText}`);
+      return sigs;
+    }
+
+    function isAnswerOnCooldown(qObj, windowSize = 55) {
+      const sigs = answerSignaturesFor(qObj);
+      if (!sigs.length) return false;
+      const tail = recentAnswerSigs.slice(-windowSize);
+      return sigs.some((s) => tail.includes(s));
+    }
+
+    function recordAnswerSignature(qObj) {
+      for (const s of answerSignaturesFor(qObj)) {
+        const idx = recentAnswerSigs.indexOf(s);
+        if (idx >= 0) recentAnswerSigs.splice(idx, 1);
+        recentAnswerSigs.push(s);
+      }
+      if (recentAnswerSigs.length > 300) recentAnswerSigs.splice(0, recentAnswerSigs.length - 300);
+    }
+
+    function isDuplicateOrSimilar(text, extraTokenSets = [], extraKeys = []) {
       const k = normalizeQuestionKey(text);
       if (!k) return true;
       if (seenQuestionKeys.has(k)) return true;
       const tset = canonicalTokenSet(text);
-      if (tset.size >= 4) {
+      const bset = bigramSetFromKey(k);
+      const cset = charShingleSet(k);
+      if (tset.size >= 3) {
         for (const prev of seenTokenSets) {
           if (isSimilarTokenSet(tset, prev)) return true;
         }
@@ -2212,7 +2315,57 @@
           if (isSimilarTokenSet(tset, prev)) return true;
         }
       }
+      if (bset.size >= 3) {
+        for (const prevB of seenBigramSets) {
+          if (diceSimilarity(bset, prevB) >= 0.48) return true;
+        }
+      }
+      if (cset.size >= 18) {
+        for (const prevC of seenShingleSets) {
+          if (setSimilarity(cset, prevC).jaccard >= 0.50) return true;
+        }
+      }
+      for (const ek of extraKeys) {
+        if (!ek) continue;
+        if (ek === k) return true;
+        const eb = bigramSetFromKey(ek);
+        if (bset.size >= 3 && eb.size >= 3 && diceSimilarity(bset, eb) >= 0.46) return true;
+        const ec = charShingleSet(ek);
+        if (cset.size >= 18 && ec.size >= 18 && setSimilarity(cset, ec).jaccard >= 0.48) return true;
+      }
       return false;
+    }
+
+    function pruneDuplicateBufferItems() {
+      const dedupeList = (arr, getStem, checkAnswer = false) => {
+        const out = [];
+        const localToks = [];
+        const localKeys = [];
+        const localAns = new Set();
+        for (const item of arr || []) {
+          const stem = getStem(item);
+          if (!stem) continue;
+          const nk = normalizeQuestionKey(stem);
+          if (!nk || isDuplicateOrSimilar(stem, localToks, localKeys)) continue;
+          if (checkAnswer) {
+            const sigs = answerSignaturesFor(item);
+            if (sigs.some((s) => localAns.has(s))) continue;
+            sigs.forEach((s) => localAns.add(s));
+          }
+          localToks.push(canonicalTokenSet(stem));
+          localKeys.push(nk);
+          out.push(item);
+        }
+        return out;
+      };
+      gameAiBuffers.vi = dedupeList(gameAiBuffers.vi, (x) => x.q, true);
+      gameAiBuffers.en = dedupeList(gameAiBuffers.en, (x) => x.q, true);
+      examAiBuffers.vi.mcqs = dedupeList(examAiBuffers.vi.mcqs, (x) => x.q, false);
+      examAiBuffers.en.mcqs = dedupeList(examAiBuffers.en.mcqs, (x) => x.q, false);
+      examAiBuffers.vi.tfs = dedupeList(examAiBuffers.vi.tfs, (x) => x.lead, false);
+      examAiBuffers.en.tfs = dedupeList(examAiBuffers.en.tfs, (x) => x.lead, false);
+      examAiBuffers.vi.shorts = dedupeList(examAiBuffers.vi.shorts, (x) => x.q, false);
+      examAiBuffers.en.shorts = dedupeList(examAiBuffers.en.shorts, (x) => x.q, false);
     }
 
     function isQuestionSeen(text) {
@@ -2241,31 +2394,115 @@
       return best;
     }
 
-    function markQuestionSeen(text, bucket = '') {
+    function markQuestionSeen(text, bucket = '', qObj = null, isSecondaryLang = false) {
       const k = normalizeQuestionKey(text);
       if (!k) return;
       seenQuestionKeys.add(k);
       const tset = canonicalTokenSet(text);
       if (tset.size >= 3) {
         seenTokenSets.push(tset);
-        if (seenTokenSets.length > 320) seenTokenSets.shift();
+        if (seenTokenSets.length > 1200) seenTokenSets.shift();
       }
-      seenHistorySnippets.push(k.slice(0, 75));
-      if (seenHistorySnippets.length > 60) seenHistorySnippets.shift();
+      seenBigramSets.push(bigramSetFromKey(k));
+      if (seenBigramSets.length > 700) seenBigramSets.shift();
+      seenShingleSets.push(charShingleSet(k));
+      if (seenShingleSets.length > 700) seenShingleSets.shift();
+      if (!isSecondaryLang) {
+        seenHistorySnippets.push(k.slice(0, 80));
+        if (seenHistorySnippets.length > 75) seenHistorySnippets.shift();
+        const rawShort = plainBioText(text).replace(/\s+/g, ' ').trim().slice(0, 110);
+        const ansHint = (qObj && Array.isArray(qObj.opts) && Number.isInteger(qObj.ans) && qObj.opts[qObj.ans])
+          ? ` [ĐA: ${plainBioText(qObj.opts[qObj.ans]).slice(0, 32)}]`
+          : '';
+        if (rawShort) {
+          recentAskedReadable.push(rawShort + ansHint);
+          if (recentAskedReadable.length > 75) recentAskedReadable.shift();
+        }
+      }
+      if (qObj) {
+        recordAnswerSignature(qObj);
+        if (bucket === 'game' && !isSecondaryLang) {
+          const tp = qObj.topic || inferTopic(text);
+          recentTopicSeq.push(tp);
+          if (recentTopicSeq.length > 4) recentTopicSeq.shift();
+        }
+      }
       if (bucket === 'game') pushRecentKey(recentGameKeys, k, 300);
       else if (bucket === 'exam') pushRecentKey(recentExamKeys, k, 300);
     }
 
+    // 60-micro-topic curriculum rotation deck so AI explores the ENTIRE Grade 10–12 syllabus without repeating tropes
+    const MICRO_TOPICS_VI = [
+      'nước và liên kết hiđrô trong tế bào','cacbohiđrat (đường đơn, đường đôi, tinh bột, xenlulôzơ)','lipit và phôtpholipit màng','cấu trúc bậc 1-4 của protein','axit nucleic: cấu trúc tRNA và rRNA','nhân tế bào và màng nhân','lưới nội chất hạt vs trơn','lizôxôm và không bào','bộ khung xương tế bào (vi sợi, vi ống)','ti thể và chuỗi truyền electron','lục lạp và cấu trúc tilacôit','khuếch tán tăng cường qua kênh protein','nhập bào và xuất bào','động học enzim và ức chế cạnh tranh/không cạnh tranh','đường phân và chu trình Krebs','lên men lactic vs lên men rượu','kì đầu và kì sau nguyên phân','giảm phân và tạo biến dị tổ hợp','cấu trúc và chu trình nhân lên của virus','môi trường nuôi cấy và đường cong sinh trưởng vi khuẩn',
+      'hấp thụ nước và ion khoáng ở lông hút rễ','dòng mạch gỗ vs dòng mạch rây','cơ chế đóng mở khí khổng','vai trò nguyên tố khoáng đa/vi lượng ở cây','quang hợp pha sáng (quang phân li nước)','chu trình Calvin (C3)','quang hợp C4 vs CAM','hô hấp sáng và hô hấp tế bào ở thực vật','ứng động sinh trưởng vs không sinh trưởng','hormone thực vật (auxin, xitôkinin, êtilen, ABA)','quang chu kì và phitôcrôm ở thực vật','tiêu hóa nội bào vs ngoại bào ở động vật','hô hấp qua da, mang, ống khí và phổi','hệ tuần hoàn hở vs kín, đơn vs kép','tính tự động của tim và huyết áp','cân bằng nội môi qua gan và thận','điện thế nghỉ và điện thế hoạt động nơron','truyền tin qua xinap hóa học','phản xạ không điều kiện vs có điều kiện','sinh sản hữu tính và điều hòa bằng hormone ở người',
+      'cơ chế tái bản bán bảo tồn và enzim tái bản','phiên mã ở sinh vật nhân sơ vs nhân thực','cắt nối intron-exon và hoàn thiện mRNA','mã di truyền: tính đặc hiệu, thoái hóa, phổ biến','dịch mã và pôlixôm','điều hòa hoạt động gen ở operon lac','đột biến điểm (thay thế, mất, thêm cặp nu)','đột biến mất đoạn và lặp đoạn NST','đột biến đảo đoạn và chuyển đoạn NST','đột biến lệch bội (2n+1, 2n-1)','đột biến đa bội (tự đa bội, dị đa bội)','quy luật phân li độc lập Mendel','tương tác gen bổ sung và cộng gộp','di truyền liên kết hoàn toàn và hoán vị gen','di truyền liên kết giới tính X và Y','di truyền ngoài nhân (tế bào chất)','mức phản ứng và thường biến','cân bằng Hardy-Weinberg và quần thể tự phối','nhân tố tiến hóa: chọn lọc tự nhiên vs yếu tố ngẫu nhiên','cách li sinh sản và hình thành loài mới','quan hệ hỗ trợ và đối kháng trong quần xã','diễn thế sinh thái nguyên sinh và thứ sinh','chuỗi thức ăn, lưới thức ăn và tháp sinh thái','chu trình cacbon, nitơ và nước trong sinh quyển'
+    ];
+    const MICRO_TOPICS_EN = [
+      'water hydrogen bonding & cohesion','carbohydrates (mono/disaccharides, starch, cellulose)','phospholipids & membrane fluidity','protein primary to quaternary folding','tRNA and rRNA structure','nuclear envelope & nuclear pores','rough vs smooth ER','lysosomes & central vacuole','cytoskeleton (microfilaments & microtubules)','mitochondria & electron transport chain','chloroplast grana & stroma','facilitated diffusion & channel proteins','endocytosis & exocytosis','enzyme competitive vs noncompetitive inhibition','glycolysis & Krebs cycle','lactic acid vs alcoholic fermentation','mitosis prophase vs anaphase checkpoints','meiosis genetic variation','viral lytic vs lysogenic cycles','bacterial batch culture growth phases',
+      'root hair water & mineral uptake','xylem vs phloem transport','stomatal opening & K+ pump','plant macro/micronutrient roles','light reactions & photolysis of water','Calvin cycle carbon fixation','C4 vs CAM photosynthesis','photorespiration in C3 plants','plant tropisms vs nastic movements','plant hormones (auxin, cytokinin, ethylene, ABA)','photoperiodism & phytochrome','intracellular vs extracellular digestion','respiratory surfaces (skin, gills, trachea, lungs)','open vs closed circulatory systems','cardiac pacemaker & blood pressure','liver & kidney homeostasis','neuron resting vs action potential','chemical synapse transmission','innate vs learned reflexes','reproductive hormones in mammals',
+      'semiconservative DNA replication enzymes','prokaryotic vs eukaryotic transcription','intron-exon splicing & mRNA capping','genetic code degeneracy & universality','translation & polysomes','lac operon regulation','point mutations (missense, nonsense, frameshift)','chromosomal deletion & duplication','chromosomal inversion & translocation','aneuploidy (trisomy, monosomy)','auto- vs allopolyploidy','Mendelian independent assortment','gene epistasis & polygenic traits','complete linkage vs crossing over','X- and Y-linked inheritance','cytoplasmic (mitochondrial) inheritance','norm of reaction & phenotypic plasticity','Hardy-Weinberg & inbreeding depression','natural selection vs genetic drift','reproductive isolation & speciation','community mutualism, predation & competition','primary vs secondary ecological succession','food webs & trophic pyramids','carbon, nitrogen & water cycles'
+    ];
+
+    function nextMicroTopics(lang, count = 10) {
+      const deck = lang === 'en' ? MICRO_TOPICS_EN : MICRO_TOPICS_VI;
+      const picked = [];
+      for (const topic of deck) {
+        if (!usedMicroTopics.includes(topic)) {
+          picked.push(topic);
+          usedMicroTopics.push(topic);
+          if (picked.length >= count) break;
+        }
+      }
+      // If we exhausted all 64 micro-topics, advance round angle so new questions explore a brand-new framing
+      if (picked.length < count) {
+        microTopicRound++;
+        usedMicroTopics = [];
+        const remaining = shuffle(deck.filter((t) => !picked.includes(t)));
+        for (const t of remaining) {
+          picked.push(t);
+          usedMicroTopics.push(t);
+          if (picked.length >= count) break;
+        }
+      }
+      return picked;
+    }
+
+    function microTopicAngleHint(lang) {
+      const anglesVi = [
+        'cơ chế sinh học & nguyên nhân - kết quả',
+        'tình huống thí nghiệm thực tế hoặc phân tích số liệu',
+        'bài toán tính toán hoặc suy luận xác suất',
+        'nhận diện phát biểu bẫy / điều kiện ngoại lệ',
+        'so sánh hai cơ chế hoặc ứng dụng y học / thực tiễn'
+      ];
+      const anglesEn = [
+        'biological mechanism and cause-effect reasoning',
+        'experimental scenario or data interpretation',
+        'quantitative calculation or probability deduction',
+        'identifying subtle misconceptions or exceptions',
+        'comparing two mechanisms or medical applications'
+      ];
+      const list = lang === 'en' ? anglesEn : anglesVi;
+      return list[(Math.max(1, microTopicRound) - 1) % list.length];
+    }
+
     function resetSeenHistory() {
-      askInAppSave(isEn() ? 'Reset anti-duplicate history so older questions can reappear?' : 'Xóa lịch sử chống trùng lặp để có thể gặp lại các câu cũ?', () => {
+      askInAppSave(isEn() ? 'Reset question history so older questions can reappear?' : 'Xóa lịch sử câu đã làm để có thể gặp lại các câu cũ?', () => {
         seenQuestionKeys = new Set();
         seenTokenSets = [];
+        seenBigramSets = [];
+        seenShingleSets = [];
         seenHistorySnippets = [];
+        recentAskedReadable = [];
+        recentAnswerSigs = [];
+        recentTopicSeq = [];
+        usedMicroTopics = [];
+        microTopicRound = 1;
         recentGameKeys = [];
         recentExamKeys = [];
         saveUserData(false);
         updateBufferBadges();
-        showToast(isEn() ? 'Anti-duplicate history cleared' : 'Đã xóa lịch sử chống trùng lặp');
+        showToast(isEn() ? 'Question history cleared' : 'Đã xóa lịch sử câu đã làm');
       }, isEn() ? 'Reset' : 'Xóa lịch sử');
     }
 
@@ -2283,8 +2520,8 @@
         const libQs = parseLibraryQuestions(libraryCorpusText).length;
         const aiCount = (eBuf.mcqs?.length || 0) + (eBuf.tfs?.length || 0) + (eBuf.shorts?.length || 0);
         eStatus.textContent = isEn()
-          ? `🧠 AI Buffer (EN): ${aiCount}${examBufferBusy ? ' (refilling...)' : ''} (MC:${eBuf.mcqs?.length || 0} • T/F:${eBuf.tfs?.length || 0} • SA:${eBuf.shorts?.length || 0}) • 📚 Library: ${privateAssets.length} items (${libQs} text + ${libImageQuestions.length} img Qs) • 🛡️ Deduped: ${seenQuestionKeys.size}`
-          : `🧠 Đệm AI (VI): ${aiCount}${examBufferBusy ? ' (đang nạp...)' : ''} (TN:${eBuf.mcqs?.length || 0} • Đ/S:${eBuf.tfs?.length || 0} • Ngắn:${eBuf.shorts?.length || 0}) • 📚 Thư viện: ${privateAssets.length} mục (${libQs} câu chữ + ${libImageQuestions.length} câu ảnh) • 🛡️ Chống trùng: ${seenQuestionKeys.size}`;
+          ? `🧠 AI Buffer (EN): ${aiCount}${examBufferBusy ? ' (refilling...)' : ''} (MC:${eBuf.mcqs?.length || 0} • T/F:${eBuf.tfs?.length || 0} • SA:${eBuf.shorts?.length || 0}) • 📚 Library: ${privateAssets.length} items (${libQs} text + ${libImageQuestions.length} img Qs)`
+          : `🧠 Đệm AI (VI): ${aiCount}${examBufferBusy ? ' (đang nạp...)' : ''} (TN:${eBuf.mcqs?.length || 0} • Đ/S:${eBuf.tfs?.length || 0} • Ngắn:${eBuf.shorts?.length || 0}) • 📚 Thư viện: ${privateAssets.length} mục (${libQs} câu chữ + ${libImageQuestions.length} câu ảnh)`;
       }
     }
 
@@ -2839,7 +3076,26 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
       { q: '[Lớp 12] Phép lai nào sau đây giúp xác định nhanh kiểu gen của cơ thể mang tính trạng trội?', q_en: '[Grade 12] Which cross quickly determines the genotype of an organism showing a dominant phenotype?', opts: ['Lai thuận nghịch', 'Lai phân tích (lai với cơ thể đồng hợp lặn)', 'Tự thụ phấn bắt buộc', 'Lai khác dòng'], opts_en: ['Reciprocal cross', 'Testcross (cross with homozygous recessive)', 'Forced selfing', 'Outcross'], ans: 1, topic: 'mendel', sourceTag: 'Lớp 12' },
       { q: '[Lớp 12] Một quần thể cân bằng Hardy-Weinberg có tần số alen A là 0,6 và a là 0,4. Tỉ lệ kiểu gen dị hợp Aa bằng:', q_en: '[Grade 12] In a Hardy-Weinberg population with p(A) = 0.6 and q(a) = 0.4, what is the frequency of heterozygotes (Aa)?', opts: ['0,16', '0,36', '0,48', '0,24'], opts_en: ['0.16', '0.36', '0.48', '0.24'], ans: 2, topic: 'ecology', sourceTag: 'Lớp 12' },
       { q: '[Lớp 12] Cặp vợ chồng có kiểu gen nhóm máu IᴬIᴼ × IᴮIᴼ có thể sinh con mang nhóm máu nào?', q_en: '[Grade 12] A couple with blood-type genotypes IᴬIᴼ × IᴮIᴼ can have children with which blood types?', opts: ['Chỉ A hoặc B', 'Chỉ AB hoặc O', 'Cả 4 nhóm máu A, B, AB, O', 'Chỉ A, B hoặc AB'], opts_en: ['Only A or B', 'Only AB or O', 'All four: A, B, AB, O', 'Only A, B, or AB'], ans: 2, topic: 'abo', sourceTag: 'Lớp 12' },
-      { q: '[Lớp 12] Trong hệ sinh thái, nhân tố tiến hóa nào dưới đây có khả năng tạo ra alen mới trong quần thể?', q_en: '[Grade 12] Which evolutionary mechanism can create brand-new alleles in a population?', opts: ['Chọn lọc tự nhiên', 'Đột biến', 'Giao phối ngẫu nhiên', 'Di - nhập gen không đổi'], opts_en: ['Natural selection', 'Mutation', 'Random mating', 'Zero net migration'], ans: 1, topic: 'ecology', sourceTag: 'Lớp 12' }
+      { q: '[Lớp 12] Trong hệ sinh thái, nhân tố tiến hóa nào dưới đây có khả năng tạo ra alen mới trong quần thể?', q_en: '[Grade 12] Which evolutionary mechanism can create brand-new alleles in a population?', opts: ['Chọn lọc tự nhiên', 'Đột biến', 'Giao phối ngẫu nhiên', 'Di - nhập gen không đổi'], opts_en: ['Natural selection', 'Mutation', 'Random mating', 'Zero net migration'], ans: 1, topic: 'ecology', sourceTag: 'Lớp 12' },
+      // Extra Grade 10–12 unique core bank so even offline "Đổi đề mới" avoids repeating items
+      { q: '[Lớp 10] Loại đường đơn nào là nguồn năng lượng tức thời chủ yếu của tế bào sống?', q_en: '[Grade 10] Which monosaccharide serves as the primary immediate energy fuel for cells?', opts: ['Lactose', 'Glucose', 'Tinh bột', 'Xenlulôzơ'], opts_en: ['Lactose', 'Glucose', 'Starch', 'Cellulose'], ans: 1, topic: 'physiology', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 10] Thành phần cấu tạo chính tạo nên lớp màng kép (lớp lipid kép) của màng sinh chất là:', q_en: '[Grade 10] What molecule forms the bilayer backbone of biological membranes?', opts: ['Tinh bột', 'Phôtpholipit', 'Glycogen', 'DNA'], opts_en: ['Starch', 'Phospholipids', 'Glycogen', 'DNA'], ans: 1, topic: 'physiology', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 10] Trong tế bào thực vật, bào quan chứa sắc tố diệp lục thực hiện quang hợp là:', q_en: '[Grade 10] Which organelle in plant cells houses chlorophyll for photosynthesis?', opts: ['Ti thể', 'Lục lạp', 'Ribosome', 'Nhân con'], opts_en: ['Mitochondrion', 'Chloroplast', 'Ribosome', 'Nucleolus'], ans: 1, topic: 'physiology', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 10] Ở tế bào động vật, quá trình phân giải các bào quan già cỗi và mảnh vỡ tế bào do bào quan nào đảm nhiệm?', q_en: '[Grade 10] Which animal organelle digests worn-out organelles and cellular debris?', opts: ['Lizôxôm', 'Trung thể', 'Màng nhân', 'Không bào co bóp'], opts_en: ['Lysosome', 'Centrosome', 'Nuclear envelope', 'Contractile vacuole'], ans: 0, topic: 'physiology', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 10] Giai đoạn nào của hô hấp hiếu khí tạo ra nhiều phân tử ATP nhất?', q_en: '[Grade 10] Which stage of aerobic cellular respiration generates the most ATP?', opts: ['Đường phân', 'Chu trình Krebs', 'Chuỗi truyền electron hô hấp', 'Lên men lactic'], opts_en: ['Glycolysis', 'Krebs cycle', 'Electron transport chain', 'Lactic fermentation'], ans: 2, topic: 'physiology', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 10] Vi khuẩn khác với tế bào nhân thực ở đặc điểm cơ bản nào?', q_en: '[Grade 10] How do bacteria fundamentally differ from eukaryotic cells?', opts: ['Không có ribosome', 'Không có màng nhân bao bọc vật chất di truyền', 'Không có màng sinh chất', 'Không có DNA'], opts_en: ['Lack ribosomes', 'Lack a nuclear membrane around DNA', 'Lack a plasma membrane', 'Lack DNA'], ans: 1, topic: 'molecular', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 11] Thành phần chủ yếu được vận chuyển trong dòng mạch rây (phloem) ở thực vật là:', q_en: '[Grade 11] What is primarily transported through plant phloem sap?', opts: ['Chỉ nước nguyên chất', 'Đường sucrose và các hợp chất hữu cơ', 'O₂ hòa tan', 'Hạt tinh bột không tan'], opts_en: ['Pure water only', 'Sucrose and organic solutes', 'Dissolved O₂', 'Insoluble starch granules'], ans: 1, topic: 'physiology', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 11] Thực vật CAM (xương rồng, dứa) mở khí khổng vào ban đêm nhằm mục đích chính là:', q_en: '[Grade 11] CAM plants (cacti, pineapple) open stomata at night mainly to:', opts: ['Tăng thoát hơi nước', 'Hạn chế mất nước trong môi trường khô nóng', 'Giải phóng nhiệt dư', 'Hấp thụ ion NO₃⁻ qua lá'], opts_en: ['Increase transpiration', 'Minimize water loss in hot arid habitats', 'Release excess heat', 'Absorb nitrate through leaves'], ans: 1, topic: 'physiology', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 11] Bề mặt trao đổi khí ở côn trùng (châu chấu, gián) là hệ thống:', q_en: '[Grade 11] What gas-exchange system do insects use?', opts: ['Da ẩm', 'Mang trong', 'Hệ thống ống khí phân nhánh', 'Phổi có phế nang'], opts_en: ['Moist skin', 'Internal gills', 'Branching tracheal tubes', 'Alveolar lungs'], ans: 2, topic: 'physiology', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 11] Loại tế bào thần kinh truyền xung từ cơ quan thụ cảm về trung ương thần kinh gọi là:', q_en: '[Grade 11] Which neurons carry impulses from sensory receptors to the central nervous system?', opts: ['Nơron cảm giác (hướng tâm)', 'Nơron vận động (li tâm)', 'Nơron trung gian', 'Tế bào thần kinh đệm'], opts_en: ['Sensory (afferent) neurons', 'Motor (efferent) neurons', 'Interneurons', 'Glial cells'], ans: 0, topic: 'physiology', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 11] Phản xạ rụt tay lại ngay khi vô tình chạm vào vật nóng là ví dụ của:', q_en: '[Grade 11] Pulling your hand back instantly from a hot surface is an example of:', opts: ['Phản xạ có điều kiện', 'Phản xạ không điều kiện (bẩm sinh)', 'Tập tính học được', 'Quang hướng động'], opts_en: ['Conditioned reflex', 'Unconditioned (innate) reflex', 'Learned behavior', 'Phototropism'], ans: 1, topic: 'physiology', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 11] Chức năng chính của chất trung gian hóa học (như acetylcholine) tại xinap hóa học là:', q_en: '[Grade 11] What is the primary role of neurotransmitters like acetylcholine at chemical synapses?', opts: ['Sản xuất ATP cho sợi trục', 'Truyền tín hiệu thần kinh qua khe xinap sang tế bào sau', 'Cắt đứt màng tế bào thần kinh', 'Bao bọc bao myelin'], opts_en: ['Generate axonal ATP', 'Transmit signals across the synaptic cleft to the postsynaptic cell', 'Cut the neuron membrane', 'Form the myelin sheath'], ans: 1, topic: 'physiology', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 12] Đặc điểm "nhiều bộ ba khác nhau cùng mã hóa một axit amin" thể hiện tính chất nào của mã di truyền?', q_en: '[Grade 12] Multiple codons specifying the same amino acid demonstrates which genetic code property?', opts: ['Tính đặc hiệu', 'Tính thoái hóa (dư thừa)', 'Tính phổ biến', 'Tính liên tục'], opts_en: ['Specificity', 'Degeneracy (redundancy)', 'Universality', 'Non-overlapping'], ans: 1, topic: 'molecular', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12] Loại RNA nào trực tiếp vận chuyển axit amin tương ứng tới ribosome trong quá trình dịch mã?', q_en: '[Grade 12] Which RNA directly carries specific amino acids to the ribosome during translation?', opts: ['mRNA', 'tRNA', 'rRNA', 'snRNA'], opts_en: ['mRNA', 'tRNA', 'rRNA', 'snRNA'], ans: 1, topic: 'molecular', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12] Hiện tượng một gen đột biến làm thay đổi đồng thời nhiều tính trạng trên cơ thể gọi là:', q_en: '[Grade 12] A single mutated gene affecting multiple distinct traits is termed:', opts: ['Tương tác cộng gộp', 'Gen đa hiệu (tác động đa hiệu)', 'Liên kết gen hoàn toàn', 'Đột biến đa bội'], opts_en: ['Polygenic inheritance', 'Pleiotropy', 'Complete linkage', 'Polyploidy'], ans: 1, topic: 'mendel', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12] Hội chứng Down ở người (47 NST) là hậu quả của dạng đột biến số lượng NST nào?', q_en: '[Grade 12] Down syndrome (47 chromosomes) in humans results from which chromosomal mutation?', opts: ['Thể một nhiễm cặp 21', 'Thể ba nhiễm cặp 21 (2n + 1)', 'Thể tam bội (3n)', 'Mất đoạn NST 21'], opts_en: ['Monosomy 21', 'Trisomy 21 (2n + 1)', 'Triploidy (3n)', 'Deletion on chromosome 21'], ans: 1, topic: 'molecular', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12] Quan hệ sinh thái giữa vi khuẩn Rhizobium sống trong nốt sần rễ cây họ Đậu là quan hệ:', q_en: '[Grade 12] The relationship between Rhizobium bacteria and legume root nodules is:', opts: ['Kí sinh', 'Cạnh tranh khác loài', 'Cộng sinh', 'Ức chế - cảm nhiễm'], opts_en: ['Parasitism', 'Interspecific competition', 'Mutualism', 'Amensalism'], ans: 2, topic: 'ecology', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12] Trong diễn thế sinh thái, diễn thế bắt đầu từ môi trường trống trơn chưa có sinh vật (như dung nham mới nguội) là:', q_en: '[Grade 12] Succession starting on bare terrain lacking soil and prior life (e.g., cooled lava) is:', opts: ['Diễn thế thứ sinh', 'Diễn thế nguyên sinh', 'Diễn thế thoái hóa', 'Cân bằng sinh học'], opts_en: ['Secondary succession', 'Primary succession', 'Regressive succession', 'Ecological climax'], ans: 1, topic: 'ecology', sourceTag: 'Lớp 12' }
     ];
 
     const THPT_TF_BANK = [
@@ -2922,9 +3178,9 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
       { q: '[Lớp 12 • Khó] Trong một quần thể người cân bằng Hardy-Weinberg về hệ nhóm máu ABO với p(Iᴬ) = 0,2; q(Iᴮ) = 0,3; r(Iᴼ) = 0,5. Một người nhóm máu A kết hôn với một người nhóm máu B (đều lấy ngẫu nhiên từ quần thể). Xác suất (%) để đứa con đầu lòng của họ có nhóm máu O là bao nhiêu? (làm tròn 1 chữ số thập phân)', q_en: '[Grade 12 • Hard] In a Hardy-Weinberg ABO population with p(Iᴬ) = 0.2, q(Iᴮ) = 0.3, r(Iᴼ) = 0.5, a random type A person marries a random type B person. What % chance is their first child blood type O?', ans: 16, topic: 'abo', sourceTag: 'Lớp 12 • Khó' }
     ];
 
-    // ===== AI BUFFER ENGINE (Ưu tiên nạp đệm AI theo từng ngôn ngữ + lấy từ Thư viện khi có + chống trùng lặp siêu mạnh) =====
+    // ===== AI BUFFER ENGINE (Ưu tiên nạp đệm AI theo từng ngôn ngữ + lấy từ Thư viện khi có + chống lặp 4 lớp) =====
     async function ensureExamBuffer(force = false) {
-      if (examBufferBusy) return;
+      if (examBufferBusy && examBufferPromise) return examBufferPromise;
       const targetLang = appLang;
       const buf = examAiBuffers[targetLang] || examAiBuffers.vi;
       const needMcq = Math.max(0, 18 - (buf.mcqs?.length || 0));
@@ -2942,16 +3198,21 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
       if (btn) { btn.disabled = true; btn.textContent = isEn() ? '⏳ Refilling...' : '⏳ Đang nạp...'; }
       updateBufferBadges();
 
-      try {
-        const recentAvoid = seenHistorySnippets.slice(-35).join(' | ');
-        const libContext = libraryCorpusText ? `\nTư liệu đề từ Thư Viện (tham khảo khi có):\n${libraryCorpusText.slice(0, 3500)}` : '';
-        const prompt = `${targetLang === 'en' ? 'You are a high-school Biology exam writer. Cover Grades 10 (cells, enzymes, mitosis/meiosis, microbes), 11 (plant & animal physiology), and 12 (molecular biology, genetics, evolution, ecology).' : 'Bạn là giáo viên ra đề Sinh học THPT Quốc gia. Kiến thức phải TRẢI DÀI ĐỀU cả LỚP 10 (tế bào, enzim, phân bào, vi sinh), LỚP 11 (sinh lí thực vật & động vật), và LỚP 12 (phân tử, di truyền học, tiến hóa, sinh thái).'}
+      examBufferPromise = (async () => {
+        try {
+          const libContext = libraryCorpusText ? `\nTư liệu đề từ Thư Viện (tham khảo khi có):\n${libraryCorpusText.slice(0, 3500)}` : '';
+          const focusTopics = nextMicroTopics(targetLang, 11);
+          const avoidReadable = recentAskedReadable.slice(-45).concat((buf.mcqs || []).slice(-20).map((x) => plainBioText(x.q).slice(0, 90)));
+          const recentAvoid = [...new Set(avoidReadable)].join('\n- ');
+          const prompt = `${targetLang === 'en' ? 'You are a high-school Biology exam writer. Cover Grades 10, 11, and 12.' : 'Bạn là giáo viên ra đề Sinh học THPT Quốc gia. Kiến thức phải TRẢI DÀI ĐỀU cả LỚP 10, LỚP 11 và LỚP 12.'}
 ${targetLang === 'en' ? 'Respond strictly in clear, natural English.' : 'Viết hoàn toàn bằng tiếng Việt rõ ràng, chuẩn xác.'}
+GÁN CHỦ ĐỀ BẮT BUỘC (mỗi câu phải hỏi 1 chủ đề KHÁC NHAU trong danh sách này): ${focusTopics.join(' | ')}.
 PHÂN HÓA ĐỘ KHÓ RẤT QUAN TRỌNG:
-- "mcqs" (6 câu): ưu tiên LÝ THUYẾT NHẸ NHÀNG, nếu có tính toán cũng nhẹ 1 bước thôi; tỉ lệ dễ ít (khoảng 1 dễ, 4 trung bình/hiểu, 1 vận dụng nhẹ).
+- "mcqs" (8 câu): ưu tiên LÝ THUYẾT NHẸ NHÀNG, nếu có tính toán cũng nhẹ 1 bước thôi; tỉ lệ dễ ít (1 dễ, 5 trung bình/hiểu, 2 vận dụng nhẹ).
 - "tfs" (2 câu Đúng/Sai): BẮT BUỘC DÀI, KHÓ, CÓ TÍNH ĐÁNH ĐỐ (cả lý thuyết bẫy lẫn tính toán nhiều bước).
 - "shorts" (3 câu Điền số ngắn): BẮT BUỘC KHÓ, DÀI, ĐÁNH ĐỐ (tính toán nhiều bước hoặc bẫy điều kiện sinh học/xác suất có điều kiện).
-TUYỆT ĐỐI KHÔNG trùng lặp, KHÔNG lặp ý, KHÔNG đổi số cùng một dạng với các câu sau: ${recentAvoid || '(chưa có)'}${libContext}
+TUYỆT ĐỐI KHÔNG lặp lại nội dung, KHÔNG lặp đáp án đúng, KHÔNG đổi số trên cùng dạng với danh sách ĐÃ HỎI SAU:
+- ${recentAvoid || '(chưa có)'}${libContext}
 ${BIO_NO_LATEX_RULE}
 Trả về JSON đúng cấu trúc:
 {
@@ -2960,52 +3221,67 @@ Trả về JSON đúng cấu trúc:
   "shorts": [{"q":"[${targetLang === 'en' ? 'Grade' : 'Lớp'} 10/11/12] ...","ans":12.5,"topic":"..."}]
 }
 LƯU Ý BẮT BUỘC: KHÔNG mặc định "ans": 0! Hãy phân bố ngẫu nhiên đáp án đúng vào 0/1/2/3 và đảm bảo opts[ans] === correctText khớp tuyệt đối số liệu khoa học.`;
-        const data = parseRobustJson(await callGeminiAPI([{ text: prompt }], false, 3200, true, 0.55));
-        let added = 0;
+          const data = parseRobustJson(await callGeminiAPI([{ text: prompt }], false, 3600, true, 0.72));
+          let added = 0;
 
-        if (Array.isArray(data?.mcqs)) {
-          for (const q of data.mcqs) {
-            if (!q?.q || !Array.isArray(q.opts) || q.opts.length !== 4) continue;
-            reconcileQuestionAnswer(q);
-            if (!Number.isInteger(q.ans) || q.ans < 0 || q.ans > 3) continue;
-            if (isDuplicateOrSimilar(q.q, buf.mcqs.map((x) => canonicalTokenSet(x.q)))) continue;
-            buf.mcqs.push({ q: q.q, opts: q.opts, ans: q.ans, correctText: q.correctText, topic: q.topic || inferTopic(q.q), sourceTag: 'Đệm AI', lang: targetLang });
-            added++;
+          if (Array.isArray(data?.mcqs)) {
+            const localToks = buf.mcqs.map((x) => canonicalTokenSet(x.q));
+            const localKeys = buf.mcqs.map((x) => normalizeQuestionKey(x.q));
+            for (const q of data.mcqs) {
+              if (!q?.q || !Array.isArray(q.opts) || q.opts.length !== 4) continue;
+              reconcileQuestionAnswer(q);
+              if (!Number.isInteger(q.ans) || q.ans < 0 || q.ans > 3) continue;
+              if (isDuplicateOrSimilar(q.q, localToks, localKeys)) continue;
+              localToks.push(canonicalTokenSet(q.q));
+              localKeys.push(normalizeQuestionKey(q.q));
+              buf.mcqs.push({ q: q.q, opts: q.opts, ans: q.ans, correctText: q.correctText, topic: q.topic || inferTopic(q.q), sourceTag: 'Đệm AI', lang: targetLang });
+              added++;
+            }
           }
-        }
-        if (Array.isArray(data?.tfs)) {
-          for (const g of data.tfs) {
-            if (!g?.lead || !Array.isArray(g.items) || g.items.length !== 4 || !Array.isArray(g.keys) || g.keys.length !== 4) continue;
-            if (isDuplicateOrSimilar(g.lead, buf.tfs.map((x) => canonicalTokenSet(x.lead)))) continue;
-            buf.tfs.push({ lead: g.lead, items: g.items, keys: g.keys.map(Boolean), topic: g.topic || inferTopic(g.lead), sourceTag: 'Đệm AI', lang: targetLang });
-            added++;
+          if (Array.isArray(data?.tfs)) {
+            const localToks = buf.tfs.map((x) => canonicalTokenSet(x.lead));
+            const localKeys = buf.tfs.map((x) => normalizeQuestionKey(x.lead));
+            for (const g of data.tfs) {
+              if (!g?.lead || !Array.isArray(g.items) || g.items.length !== 4 || !Array.isArray(g.keys) || g.keys.length !== 4) continue;
+              if (isDuplicateOrSimilar(g.lead, localToks, localKeys)) continue;
+              localToks.push(canonicalTokenSet(g.lead));
+              localKeys.push(normalizeQuestionKey(g.lead));
+              buf.tfs.push({ lead: g.lead, items: g.items, keys: g.keys.map(Boolean), topic: g.topic || inferTopic(g.lead), sourceTag: 'Đệm AI', lang: targetLang });
+              added++;
+            }
           }
-        }
-        if (Array.isArray(data?.shorts)) {
-          for (const s of data.shorts) {
-            const num = Number(String(s?.ans ?? '').replace(',', '.'));
-            if (!s?.q || !Number.isFinite(num)) continue;
-            if (isDuplicateOrSimilar(s.q, buf.shorts.map((x) => canonicalTokenSet(x.q)))) continue;
-            buf.shorts.push({ q: s.q, ans: num, topic: s.topic || inferTopic(s.q), sourceTag: 'Đệm AI', lang: targetLang });
-            added++;
+          if (Array.isArray(data?.shorts)) {
+            const localToks = buf.shorts.map((x) => canonicalTokenSet(x.q));
+            const localKeys = buf.shorts.map((x) => normalizeQuestionKey(x.q));
+            for (const s of data.shorts) {
+              const num = Number(String(s?.ans ?? '').replace(',', '.'));
+              if (!s?.q || !Number.isFinite(num)) continue;
+              if (isDuplicateOrSimilar(s.q, localToks, localKeys)) continue;
+              localToks.push(canonicalTokenSet(s.q));
+              localKeys.push(normalizeQuestionKey(s.q));
+              buf.shorts.push({ q: s.q, ans: num, topic: s.topic || inferTopic(s.q), sourceTag: 'Đệm AI', lang: targetLang });
+              added++;
+            }
           }
+          saveUserData(false);
+          if (force) showToast(added ? (isEn() ? `Added ${added} unique questions to AI buffer` : `Đã nạp thêm ${added} câu MỚI (chống lặp 4 lớp) vào đệm AI`) : (isEn() ? 'No unique new questions returned.' : 'Không có câu mới hợp lệ hoặc bị lọc trùng.'));
+        } catch (err) {
+          if (force) showToast(`${isEn() ? 'Refill failed:' : 'Nạp đệm AI thất bại:'} ${err.message}`, true);
+        } finally {
+          examBufferBusy = false;
+          examBufferPromise = null;
+          if (btn) { btn.disabled = false; btn.textContent = tr('exam_refill'); }
+          updateBufferBadges();
         }
-        saveUserData(false);
-        if (force) showToast(added ? (isEn() ? `Added ${added} new questions to AI buffer` : `Đã nạp thêm ${added} câu mới vào đệm AI`) : (isEn() ? 'No unique new questions returned.' : 'Không có câu mới hợp lệ hoặc bị lọc trùng.'));
-      } catch (err) {
-        if (force) showToast(`${isEn() ? 'Refill failed:' : 'Nạp đệm AI thất bại:'} ${err.message}`, true);
-      } finally {
-        examBufferBusy = false;
-        if (btn) { btn.disabled = false; btn.textContent = tr('exam_refill'); }
-        updateBufferBadges();
-      }
+      })();
+      return examBufferPromise;
     }
 
     async function ensureGameBuffer(force = false) {
-      if (gameBufferBusy) return;
+      if (gameBufferBusy && gameBufferPromise) return gameBufferPromise;
       const targetLang = appLang;
       const buf = gameAiBuffers[targetLang] || gameAiBuffers.vi;
-      if (!force && buf.length >= 8) { updateBufferBadges(); return; }
+      if (!force && buf.length >= 10) { updateBufferBadges(); return; }
       if (!GEMINI_API_KEY) {
         if (force) showToast(isEn() ? 'Owner Gemini API Key required to refill game buffer.' : 'Cần Gemini API Key (chủ sở hữu) để nạp đệm AI cho Game.', true);
         updateBufferBadges();
@@ -3015,48 +3291,61 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định "ans": 0! Hãy phân bố ngẫu nhi�
       const btn = document.getElementById('btnRefillGameBuffer');
       if (btn) { btn.disabled = true; btn.textContent = '⏳…'; }
       updateBufferBadges();
-      try {
-        const libContext = libraryCorpusText ? `\nTham khảo tư liệu thư viện:\n${libraryCorpusText.slice(0, 2200)}` : '';
-        const topicPool = targetLang === 'en'
-          ? ['osmosis & membrane transport', 'enzyme kinetics & inhibitors', 'mitosis vs meiosis errors', 'microbial growth curves', 'xylem/phloem & Casparian strip', 'C3/C4/CAM photosynthesis', 'cardiac cycle & gas exchange', 'plant hormones & tropisms', 'DNA replication & Okazaki fragments', 'lac operon regulation', 'translation & genetic code', 'chromosomal mutations', 'Mendelian epistasis', 'sex-linked inheritance', 'genetic linkage & recombination', 'Hardy-Weinberg equilibrium', 'speciation & natural selection', 'ecological pyramids & energy flow', 'biogeochemical cycles', 'population growth models']
-          : ['thẩm thấu & vận chuyển qua màng', 'động học enzim & chất ức chế', 'nguyên phân / giảm phân & đột biến lệch bội', 'sinh trưởng vi sinh vật', 'mạch gỗ/rây & đai Caspary', 'quang hợp C3/C4/CAM', 'chu kì tim & trao đổi khí', 'hormone thực vật & ứng động', 'nhân đôi DNA & đoạn Okazaki', 'điều hòa operon lac', 'dịch mã & mã di truyền', 'đột biến cấu trúc NST', 'tương tác gen', 'di truyền liên kết giới tính', 'liên kết & hoán vị gen', 'cân bằng Hardy-Weinberg', 'hình thành loài & chọn lọc tự nhiên', 'tháp sinh thái & dòng năng lượng', 'chu trình sinh địa hóa', 'mô hình tăng trưởng quần thể'];
-        let totalAdded = 0;
 
-        for (let attempt = 0; attempt < 2; attempt++) {
-          const existingBufSnippets = buf.slice(-20).map((x) => normalizeQuestionKey(x.q).slice(0, 65));
-          const recentAvoid = [...new Set([...seenHistorySnippets.slice(-45), ...existingBufSnippets])].join(' | ');
-          const focusTopics = shuffle(topicPool).slice(0, 8).join('; ');
-          const prompt = `${targetLang === 'en' ? 'Create 8 brand-new multiple-choice high-school Biology questions for Path of Medicine spanning Grades 10, 11, and 12.' : 'Tạo 8 câu trắc nghiệm Sinh học THPT hoàn toàn MỚI cho game Path of Medicine, trải dài từ LỚP 10, LỚP 11 đến LỚP 12.'}
+      gameBufferPromise = (async () => {
+        try {
+          const libContext = libraryCorpusText ? `\nTham khảo tư liệu thư viện:\n${libraryCorpusText.slice(0, 2200)}` : '';
+          let totalAdded = 0;
+
+          for (let attempt = 0; attempt < 3; attempt++) {
+            const focusTopics = nextMicroTopics(targetLang, 10);
+            const bufSnippets = buf.slice(-25).map((x) => `${plainBioText(x.q).slice(0, 85)} [ĐA: ${plainBioText(x.opts?.[x.ans] || '').slice(0, 25)}]`);
+            const recentAvoid = [...new Set([...recentAskedReadable.slice(-50), ...bufSnippets])].join('\n- ');
+            const prompt = `${targetLang === 'en' ? 'Create 10 completely NEW multiple-choice high-school Biology questions for Path of Medicine.' : 'Tạo 10 câu trắc nghiệm Sinh học THPT HOÀN TOÀN MỚI cho game Path of Medicine.'}
 ${targetLang === 'en' ? 'Respond strictly in clear, natural English.' : 'Viết hoàn toàn bằng tiếng Việt rõ ràng, chuẩn xác.'}
-Mỗi câu NÊN khai thác 1 chủ đề KHÁC NHAU trong danh sách gợi ý: ${focusTopics}.
-Phân hóa độ khó: ít câu dễ (1 dễ, 4 trung bình/thông hiểu, 3 khó/vận dụng cao).
-TUYỆT ĐỐI KHÔNG trùng lặp hoặc gần giống với: ${recentAvoid || '(chưa có)'}${libContext}
+BẮT BUỘC: Viết ĐÚNG 1 câu cho MỖI chủ đề riêng biệt sau (10 câu = 10 chủ đề khác hẳn nhau):
+${focusTopics.map((t, idx) => `${idx + 1}. ${t}`).join('\n')}
+Phân hóa độ khó: ít câu dễ (2 dễ, 5 trung bình/hiểu, 3 khó/vận dụng cao).
+TUYỆT ĐỐI CẤM lặp lại câu hỏi, CẤM diễn đạt lại ý cũ, CẤM lặp lại cùng đáp án đúng với danh sách ĐÃ HỎI SAU:
+- ${recentAvoid || '(chưa có)'}${libContext}
 ${BIO_NO_LATEX_RULE}
-Trả về JSON mảng: [{"q":"[${targetLang === 'en' ? 'Grade' : 'Lớp'} 10/11/12] ...","opts":["...","...","...","..."],"ans":2,"correctText":"<chép chính xác nội dung đáp án đúng trong opts>","exp":"...","topic":"abo|mendel|morgan|molecular|physiology|ecology"}]
+Trả về JSON mảng đúng 10 phần tử: [{"q":"[${targetLang === 'en' ? 'Grade' : 'Lớp'} 10/11/12] ...","opts":["...","...","...","..."],"ans":2,"correctText":"<chép chính xác nội dung đáp án đúng trong opts>","exp":"...","topic":"abo|mendel|morgan|molecular|physiology|ecology"}]
 QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra kết quả cuối cùng trong "exp", chép ĐÚNG kết quả đó vào "correctText", rồi đặt "ans" (0/1/2/3) sao cho opts[ans] === correctText.`;
-          const temp = attempt === 0 ? 0.55 : 0.78;
-          const arr = parseRobustJson(await callGeminiAPI([{ text: prompt }], false, 2800, true, temp));
-          if (Array.isArray(arr)) {
-            for (const q of arr) {
-              if (!q?.q || !Array.isArray(q.opts) || q.opts.length !== 4) continue;
-              reconcileQuestionAnswer(q);
-              if (!Number.isInteger(q.ans) || q.ans < 0 || q.ans > 3) continue;
-              if (isDuplicateOrSimilar(q.q, buf.map((x) => canonicalTokenSet(x.q)))) continue;
-              buf.push({ q: q.q, opts: q.opts, ans: q.ans, correctText: q.correctText, exp: q.exp || '', topic: q.topic || inferTopic(q.q), img: '', sourceTag: 'Đệm AI', lang: targetLang });
-              totalAdded++;
+            const temp = attempt === 0 ? 0.65 : attempt === 1 ? 0.85 : 0.95;
+            const arr = parseRobustJson(await callGeminiAPI([{ text: prompt }], false, 3400, true, temp));
+            if (Array.isArray(arr)) {
+              const localToks = buf.map((x) => canonicalTokenSet(x.q));
+              const localKeys = buf.map((x) => normalizeQuestionKey(x.q));
+              const localAns = new Set(buf.flatMap((x) => answerSignaturesFor(x)));
+              for (const q of arr) {
+                if (!q?.q || !Array.isArray(q.opts) || q.opts.length !== 4) continue;
+                reconcileQuestionAnswer(q);
+                if (!Number.isInteger(q.ans) || q.ans < 0 || q.ans > 3) continue;
+                if (isDuplicateOrSimilar(q.q, localToks, localKeys)) continue;
+                const candObj = { q: q.q, opts: q.opts, ans: q.ans, topic: q.topic || inferTopic(q.q) };
+                const sigs = answerSignaturesFor(candObj);
+                if (sigs.some((s) => localAns.has(s)) || isAnswerOnCooldown(candObj, 45)) continue;
+                localToks.push(canonicalTokenSet(q.q));
+                localKeys.push(normalizeQuestionKey(q.q));
+                sigs.forEach((s) => localAns.add(s));
+                buf.push({ q: q.q, opts: q.opts, ans: q.ans, correctText: q.correctText, exp: q.exp || '', topic: candObj.topic, img: '', sourceTag: 'Đệm AI', lang: targetLang });
+                totalAdded++;
+              }
             }
+            if (totalAdded >= 4 || buf.length >= 10) break;
           }
-          if (totalAdded >= 3 || buf.length >= 8) break;
+          saveUserData(false);
+          if (force) showToast(totalAdded ? (isEn() ? `Added ${totalAdded} unique questions (4-layer dedup)` : `Đã nạp ${totalAdded} câu MỚI (chống lặp 4 lớp & soát đáp án)`) : (isEn() ? 'No unique questions returned.' : 'Không thêm được câu mới (bị lọc trùng).'));
+        } catch (err) {
+          if (force) showToast(`${isEn() ? 'Game refill error:' : 'Nạp đệm Game lỗi:'} ${err.message}`, true);
+        } finally {
+          gameBufferBusy = false;
+          gameBufferPromise = null;
+          if (btn) { btn.disabled = false; btn.textContent = tr('btn_refill'); }
+          updateBufferBadges();
         }
-        saveUserData(false);
-        if (force) showToast(totalAdded ? (isEn() ? `Added ${totalAdded} unique questions to game buffer` : `Đã nạp ${totalAdded} câu MỚI (đã lọc trùng & soát đáp án) vào đệm Game`) : (isEn() ? 'No unique questions returned.' : 'Không thêm được câu mới (bị lọc trùng).'));
-      } catch (err) {
-        if (force) showToast(`${isEn() ? 'Game refill error:' : 'Nạp đệm Game lỗi:'} ${err.message}`, true);
-      } finally {
-        gameBufferBusy = false;
-        if (btn) { btn.disabled = false; btn.textContent = tr('btn_refill'); }
-        updateBufferBadges();
-      }
+      })();
+      return gameBufferPromise;
     }
 
     function shuffle(arr) {
@@ -3072,15 +3361,21 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
       const picked = [];
       const usedKeys = new Set();
       const usedTokenSets = [];
-      // Pass 1: strictly unseen & non-similar items in pool priority order (AI buffer -> Library Img -> Library Text -> Fallback)
+      const usedKeyList = [];
+      const usedAnsSigs = new Set();
+      // Pass 1: strictly unseen, non-similar, distinct answer signature in pool priority order
       for (const pool of pools) {
         const kept = [];
         for (const item of pool.list) {
           const stem = getStem(item);
           const nk = normalizeQuestionKey(stem);
-          if (picked.length < needed && nk && !usedKeys.has(nk) && !isDuplicateOrSimilar(stem, usedTokenSets)) {
+          const sigs = answerSignaturesFor(item);
+          const ansClash = sigs.some((s) => usedAnsSigs.has(s));
+          if (picked.length < needed && nk && !usedKeys.has(nk) && !isDuplicateOrSimilar(stem, usedTokenSets, usedKeyList) && !ansClash) {
             usedKeys.add(nk);
+            usedKeyList.push(nk);
             usedTokenSets.push(canonicalTokenSet(stem));
+            sigs.forEach((s) => usedAnsSigs.add(s));
             picked.push({ ...item, sourceTag: item.sourceTag || pool.tag });
           } else {
             kept.push(item);
@@ -3106,7 +3401,7 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
           }
         }
       }
-      picked.forEach((x) => markQuestionSeen(getStem(x), 'exam'));
+      picked.forEach((x) => markQuestionSeen(getStem(x), 'exam', x, false));
       return picked;
     }
 
@@ -3444,7 +3739,23 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
       { q: '[Lớp 12 • Vừa] Phân tử DNA mẹ đánh dấu ¹⁵N nhân đôi 3 lần trong môi trường chỉ chứa ¹⁴N. Có bao nhiêu phân tử DNA con chứa ít nhất 1 mạch ¹⁵N?', q_en: '[Grade 12 • Medium] A ¹⁵N-labeled DNA molecule replicates 3 times in ¹⁴N medium. How many daughter DNA molecules retain at least one ¹⁵N strand?', opts: ['1', '2', '4', '8'], ans: 1, exp: 'Do nhân đôi bán bảo tồn, luôn chỉ có đúng 2 mạch đơn ban đầu mang ¹⁵N phân bố vào 2 phân tử lai.', exp_en: 'By semiconservative replication, the 2 original ¹⁵N strands always reside in exactly 2 hybrid molecules.', topic: 'molecular', img: '', sourceTag: 'Lớp 12' },
       { q: '[Lớp 12 • Khó] Trong operon lac ở E. coli, khi đột biến làm mất vùng vận hành (O), sự tổng hợp enzim phân giải lactose sẽ:', q_en: '[Grade 12 • Hard] In the E. coli lac operon, if a mutation deletes the operator (O), enzyme synthesis will:', opts: ['Bị khóa hoàn toàn dù có lactose', 'Diễn ra liên tục ngay cả khi không có lactose', 'Chỉ diễn ra khi thiếu glucose', 'Không bao giờ phiên mã'], opts_en: ['Remain permanently blocked', 'Occur constitutively even without lactose', 'Occur only without glucose', 'Never be transcribed'], ans: 1, exp: 'Protein ức chế không có vị trí bám ở O nên RNA polymerase liên tục trượt qua phiên mã lacZ, lacY, lacA.', exp_en: 'The repressor cannot bind O, allowing continuous transcription of structural genes.', topic: 'molecular', img: '', sourceTag: 'Lớp 12' },
       { q: '[Lớp 12 • Vừa] Trong quần thể tự thụ phấn qua nhiều thế hệ, thành phần kiểu gen thay đổi theo hướng:', q_en: '[Grade 12 • Medium] Over many generations of self-fertilization, population genotype frequencies shift toward:', opts: ['Tăng dị hợp, giảm đồng hợp', 'Giảm dị hợp, tăng đồng hợp (tần số alen không đổi)', 'Thay đổi nhanh tần số alen lặn', 'Duy trì cân bằng Hardy-Weinberg'], opts_en: ['More heterozygotes, fewer homozygotes', 'Fewer heterozygotes, more homozygotes (constant allele frequencies)', 'Rapid shift in recessive allele frequency', 'Hardy-Weinberg equilibrium'], ans: 1, exp: 'Sau n thế hệ tự thụ phấn, Aa giảm còn y/2ⁿ còn tần số alen không đổi nếu không có nhân tố tiến hóa khác.', exp_en: 'Heterozygosity halves each generation while allele frequencies remain unchanged.', topic: 'mendel', img: '', sourceTag: 'Lớp 12' },
-      { q: '[Lớp 12 • Khó] Theo giả thuyết của Darwin, nguyên nhân chính dẫn đến sự hình thành đặc điểm thích nghi trên cơ thể sinh vật là:', q_en: '[Grade 12 • Hard] According to Darwin, the main driver producing adaptive traits in organisms is:', opts: ['Ảnh hưởng trực tiếp của môi trường lên cá thể', 'Chọn lọc tự nhiên tác động lên biến dị cá thể qua nhiều thế hệ', 'Tập quán hoạt động của cơ quan', 'Đột biến định hướng theo nhu cầu'], opts_en: ['Direct environmental molding of individuals', 'Natural selection acting on heritable variation over generations', 'Use and disuse of organs', 'Directed mutation on demand'], ans: 1, exp: 'Các cá thể mang biến dị có lợi sống sót và sinh sản nhiều hơn, tích lũy dần qua nhiều thế hệ.', exp_en: 'Differential survival and reproduction of advantageous variations gradually shapes adaptations.', topic: 'ecology', img: '', sourceTag: 'Lớp 12' }
+      { q: '[Lớp 12 • Khó] Theo giả thuyết của Darwin, nguyên nhân chính dẫn đến sự hình thành đặc điểm thích nghi trên cơ thể sinh vật là:', q_en: '[Grade 12 • Hard] According to Darwin, the main driver producing adaptive traits in organisms is:', opts: ['Ảnh hưởng trực tiếp của môi trường lên cá thể', 'Chọn lọc tự nhiên tác động lên biến dị cá thể qua nhiều thế hệ', 'Tập quán hoạt động của cơ quan', 'Đột biến định hướng theo nhu cầu'], opts_en: ['Direct environmental molding of individuals', 'Natural selection acting on heritable variation over generations', 'Use and disuse of organs', 'Directed mutation on demand'], ans: 1, exp: 'Các cá thể mang biến dị có lợi sống sót và sinh sản nhiều hơn, tích lũy dần qua nhiều thế hệ.', exp_en: 'Differential survival and reproduction of advantageous variations gradually shapes adaptations.', topic: 'ecology', img: '', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 10 • Dễ] Liên kết giữ các axit amin nối tiếp nhau trong chuỗi pôlipeptit là:', q_en: '[Grade 10 • Easy] Which bond links consecutive amino acids in a polypeptide chain?', opts: ['Liên kết cộng hóa trị glycosidic', 'Liên kết peptit', 'Liên kết hiđrô giữa hai bazơ', 'Liên kết phôtphodieste'], opts_en: ['Glycosidic bond', 'Peptide bond', 'Hydrogen bond', 'Phosphodiester bond'], ans: 1, exp: 'Nhóm -COOH của axit amin trước ngưng tụ với nhóm -NH₂ của axit amin sau tạo liên kết peptit.', exp_en: 'Condensation between carboxyl and amino groups creates a peptide bond.', topic: 'molecular', img: '', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 10 • Vừa] Bào quan nào chứa enzim thủy phân mạnh giúp tiêu hóa nội bào và phân hủy bào quan già?', q_en: '[Grade 10 • Medium] Which organelle contains hydrolytic enzymes for intracellular digestion?', opts: ['Lizôxôm', 'Trung thể', 'Ribosome', 'Màng nhân'], opts_en: ['Lysosome', 'Centrosome', 'Ribosome', 'Nuclear envelope'], ans: 0, exp: 'Lizôxôm có màng đơn bao bọc môi trường axit chứa enzim thủy phân.', exp_en: 'Lysosomes isolate acidic hydrolases within a single membrane.', topic: 'physiology', img: '', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 10 • Khó] Trong ức chế cạnh tranh của enzim, chất ức chế làm giảm tốc độ phản ứng bằng cách nào?', q_en: '[Grade 10 • Hard] How does a competitive inhibitor reduce enzyme reaction rate?', opts: ['Phá vỡ cấu trúc bậc 1 vĩnh viễn', 'Gắn trực tiếp vào trung tâm hoạt động tranh chấp với cơ chất', 'Tăng nhiệt độ tối ưu của enzim', 'Thay đổi độ pH của dung dịch'], opts_en: ['Permanently breaks primary structure', 'Binds the active site competing directly with substrate', 'Raises optimal temperature', 'Changes solution pH'], ans: 1, exp: 'Chất ức chế cạnh tranh có cấu trúc gần giống cơ chất nên gắn vào trung tâm hoạt động; có thể khắc phục bằng tăng nồng độ cơ chất.', exp_en: 'Competitive inhibitors mimic the substrate at the active site; adding more substrate overcomes inhibition.', topic: 'physiology', img: '', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 10 • Vừa] Lên men lactic ở cơ xương người khi hoạt động mạnh thiếu O₂ tạo ra sản phẩm cuối cùng là:', q_en: '[Grade 10 • Medium] Lactic fermentation in oxygen-starved skeletal muscle converts pyruvate into:', opts: ['Etanol và CO₂', 'Axit lactic', 'Axit citric', 'Glucose'], opts_en: ['Ethanol and CO₂', 'Lactic acid (lactate)', 'Citric acid', 'Glucose'], ans: 1, exp: 'Quá trình này tái tạo NAD⁺ giúp đường phân tiếp tục tạo lượng ATP nhỏ nhanh chóng.', exp_en: 'It regenerates NAD⁺ so glycolysis can continue producing ATP.', topic: 'physiology', img: '', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 10 • Vừa] Virus bắt buộc phải kí sinh nội bào vì lý do chính nào?', q_en: '[Grade 10 • Medium] Why are viruses obligate intracellular parasites?', opts: ['Kích thước quá lớn không ra khỏi tế bào', 'Chưa có cấu tạo tế bào và không có bộ máy tự tổng hợp protein, ATP', 'Chỉ sống được ở nhiệt độ cao', 'Thiếu lớp vỏ capsid bảo vệ'], opts_en: ['Too large to exit cells', 'Lack cellular machinery for protein synthesis and ATP generation', 'Can only survive at high heat', 'Lack a protein capsid'], ans: 1, exp: 'Virus không có ribosome và hệ enzim chuyển hóa nên phải mượn của tế bào vật chủ.', exp_en: 'Viruses hijack host ribosomes and metabolic enzymes to replicate.', topic: 'molecular', img: '', sourceTag: 'Lớp 10' },
+      { q: '[Lớp 11 • Vừa] Ion khoáng nào kích thích sự mở khí khổng khi được bơm chủ động vào tế bào bảo vệ?', q_en: '[Grade 11 • Medium] Which ion is actively pumped into guard cells to trigger stomatal opening?', opts: ['Ca²⁺', 'K⁺', 'Fe³⁺', 'PO₄³⁻'], opts_en: ['Ca²⁺', 'K⁺', 'Fe³⁺', 'PO₄³⁻'], ans: 1, exp: 'K⁺ tăng làm giảm thế nước trong tế bào khí khổng → nước đi vào → tế bào trương nước và mở khí khổng.', exp_en: 'K⁺ uptake lowers water potential, causing water influx and guard cell turgor.', topic: 'physiology', img: '', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 11 • Khó] Hormone nào ở thực vật ức chế sự nảy mầm sớm của hạt và kích thích đóng khí khổng khi cây hạn hán?', q_en: '[Grade 11 • Hard] Which plant hormone inhibits premature seed germination and triggers stomatal closure during drought?', opts: ['Auxin', 'Gibberellin', 'Axit abxixic (ABA)', 'Xitôkinin'], opts_en: ['Auxin', 'Gibberellin', 'Abscisic acid (ABA)', 'Cytokinin'], ans: 2, exp: 'ABA là hormone phản ứng stress hạn giúp cây giữ nước và duy trì trạng thái ngủ của hạt.', exp_en: 'ABA signals drought stress, promoting stomatal closure and seed dormancy.', topic: 'physiology', img: '', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 11 • Vừa] Trong hệ tuần hoàn kép ở thú, nửa tim bên phải bơm máu giàu CO₂ trực tiếp đến:', q_en: '[Grade 11 • Medium] In mammals, the right side of the heart pumps deoxygenated blood directly to the:', opts: ['Não', 'Gan', 'Phổi', 'Thận'], opts_en: ['Brain', 'Liver', 'Lungs', 'Kidneys'], ans: 2, exp: 'Tâm thất phải đẩy máu theo động mạch phổi lên mao mạch phổi để trao đổi khí.', exp_en: 'The right ventricle drives pulmonary circulation to the lungs for oxygenation.', topic: 'physiology', img: '', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 11 • Khó] Ở nơron lúc trạng thái nghỉ (điện thế nghỉ khoảng -70 mV), bên trong màng tích điện âm so với bên ngoài chủ yếu do:', q_en: '[Grade 11 • Hard] At resting potential (~-70 mV), the inside of a neuron is negative primarily because of:', opts: ['Bơm K⁺ đi vào ồ ạt', 'Sự phân bố chênh lệch ion (K⁺ cao bên trong, Na⁺ cao bên ngoài) và protein âm trong tế bào', 'Kênh Na⁺ mở liên tục', 'ATP phân giải phát sáng'], opts_en: ['Massive K⁺ influx', 'Unequal ion gradients (high internal K⁺, high external Na⁺), K⁺ leak, and negative intracellular proteins', 'Constantly open Na⁺ channels', 'ATP luminescence'], ans: 1, exp: 'Màng nghỉ thấm K⁺ hơn Na⁺, K⁺ khuếch tán ra ngoài kéo điện tích dương ra khỏi bào tương.', exp_en: 'Leak channels favor K⁺ efflux leaving excess negative charge inside.', topic: 'physiology', img: '', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 11 • Vừa] Cơ quan nào ở động vật có vú có khả năng chuyển hóa amôniac (NH₃) độc thành urê ít độc hơn?', q_en: '[Grade 11 • Medium] Which mammalian organ converts toxic ammonia (NH₃) into less toxic urea?', opts: ['Thận', 'Gan', 'Phổi', 'Lách'], opts_en: ['Kidneys', 'Liver', 'Lungs', 'Spleen'], ans: 1, exp: 'Chu trình urê diễn ra tại gan, sau đó urê được thận lọc thải ra ngoài qua nước tiểu.', exp_en: 'The liver executes the urea cycle before kidneys excrete urea in urine.', topic: 'physiology', img: '', sourceTag: 'Lớp 11' },
+      { q: '[Lớp 12 • Vừa] Loại đột biến điểm nào dễ gây thay đổi cấu trúc protein nghiêm trọng nhất (đột biến dịch khung)?', q_en: '[Grade 12 • Medium] Which point mutation most severely disrupts the protein via a frameshift?', opts: ['Thay thế 1 cặp nu đồng nghĩa', 'Mất hoặc thêm 1 cặp nucleotide trong vùng mã hóa', 'Thay thế ở intron', 'Đột biến câm ở bộ ba cuối'], opts_en: ['Synonymous substitution', 'Insertion or deletion of 1 base pair in the coding region', 'Mutation in an intron', 'Silent mutation at the last codon'], ans: 1, exp: 'Mất/thêm 1 cặp nu làm lệch khung đọc toàn bộ các bộ ba từ điểm đột biến trở về sau.', exp_en: 'Indels not divisible by 3 shift the reading frame for all downstream codons.', topic: 'molecular', img: '', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12 • Khó] Bệnh di truyền do gen nằm trong DNA ti thể (ngoài nhân) có đặc điểm truyền đời nào?', q_en: '[Grade 12 • Hard] How are genetic disorders encoded in mitochondrial DNA inherited?', opts: ['Chỉ truyền từ bố sang con trai', 'Truyền theo dòng mẹ (mẹ bệnh truyền cho 100% các con)', 'Luôn tuân theo tỉ lệ 3:1 Mendel', 'Chỉ biểu hiện ở giới cái'], opts_en: ['Father to sons only', 'Strictly maternal inheritance (affected mothers pass to all children)', '3:1 Mendelian ratio', 'Females only'], ans: 1, exp: 'Tế bào trứng cung cấp hầu hết tế bào chất và ti thể cho hợp tử.', exp_en: 'The egg contributes virtually all zygotic cytoplasm and mitochondria.', topic: 'molecular', img: '', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12 • Khó] Nhân tố tiến hóa nào làm biến đổi tần số alen của quần thể nhỏ một cách VÔ HƯỚNG (dễ làm mất alen quý)?', q_en: '[Grade 12 • Hard] Which evolutionary force randomly alters allele frequencies in small populations?', opts: ['Chọn lọc tự nhiên', 'Yếu tố ngẫu nhiên (biến động di truyền)', 'Giao phối không ngẫu nhiên', 'Đột biến định hướng'], opts_en: ['Natural selection', 'Genetic drift', 'Non-random mating', 'Directed mutation'], ans: 1, exp: 'Biến động di truyền (như hiệu ứng thắt cổ chai, kẻ sáng lập) tác động ngẫu nhiên mạnh nhất ở quần thể nhỏ.', exp_en: 'Genetic drift causes unpredictable fluctuations that can fix or lose alleles randomly.', topic: 'ecology', img: '', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12 • Vừa] Dạng đột biến cấu trúc NST nào có thể làm giảm khả năng tái tổ hợp và tạo ra giao tử bất thường khi tiếp hợp?', q_en: '[Grade 12 • Medium] Which structural chromosome rearrangement suppresses recombination around the inverted segment?', opts: ['Đảo đoạn NST', 'Nhân đôi toàn bộ bộ NST', 'Đột biến im lặng', 'Chuyển đoạn cân bằng trong ty thể'], opts_en: ['Chromosomal inversion', 'Whole-genome duplication', 'Silent mutation', 'Mitochondrial point mutation'], ans: 0, exp: 'Vòng đảo đoạn làm trao đổi chéo tạo ra giao tử mất/lặp đoạn thiếu sức sống.', exp_en: 'Crossovers inside an inversion loop produce unbalanced, often inviable gametes.', topic: 'molecular', img: '', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12 • Khó] Hai loài thực vật cùng sống trên một cánh đồng nhưng một loài nở hoa buổi sáng, một loài nở hoa buổi tối là ví dụ của:', q_en: '[Grade 12 • Hard] Two plant species sharing a meadow where one blooms at dawn and the other at dusk illustrate:', opts: ['Cách li địa lí', 'Cách li thời gian (mùa vụ)', 'Cách li cơ học', 'Cách li sau hợp tử'], opts_en: ['Geographic isolation', 'Temporal isolation', 'Mechanical isolation', 'Postzygotic isolation'], ans: 1, exp: 'Thời điểm sinh sản lệch nhau ngăn cản thụ phấn chéo ngay trong cùng môi trường.', exp_en: 'Different blooming times prevent interbreeding despite overlapping habitats.', topic: 'ecology', img: '', sourceTag: 'Lớp 12' },
+      { q: '[Lớp 12 • Vừa] Vi khuẩn phản nitrat hóa đóng vai trò nào trong chu trình nitơ?', q_en: '[Grade 12 • Medium] What role do denitrifying bacteria play in the nitrogen cycle?', opts: ['Cố định N₂ thành NH₄⁺', 'Chuyển NO₃⁻ trở lại khí N₂ bay vào khí quyển', 'Chuyển NH₄⁺ thành NO₂⁻', 'Tổng hợp trực tiếp protein từ N₂'], opts_en: ['Fix N₂ into NH₄⁺', 'Convert nitrate (NO₃⁻) back into atmospheric N₂ gas', 'Oxidize NH₄⁺ to NO₂⁻', 'Make protein directly from N₂'], ans: 1, exp: 'Phản nitrat hóa diễn ra trong điều kiện kị khí, hoàn trả nitơ dạng khí về khí quyển.', exp_en: 'Under anaerobic conditions, denitrifiers reduce nitrate to N₂ gas.', topic: 'ecology', img: '', sourceTag: 'Lớp 12' }
     ];
 
     function setGender(g) {
@@ -3660,43 +3971,85 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
       let q = null;
       const gBuf = getGameBuffer();
       const recentActiveTokens = currentGameQuestion ? [canonicalTokenSet(currentGameQuestion.q)] : [];
-      // Nếu đệm AI đang trống và có API Key -> ưu tiên nạp nhanh ngay để không rơi về fallback lặp lại
-      if (!gBuf.length && GEMINI_API_KEY && !gameBufferBusy) {
+      const recentActiveKeys = currentGameQuestion ? [normalizeQuestionKey(currentGameQuestion.q)] : [];
+      const lastBroadTopic = recentTopicSeq.length ? recentTopicSeq[recentTopicSeq.length - 1] : '';
+
+      // Nếu đệm AI đang trống và có API Key -> ưu tiên CHỜ nạp nhanh (kể cả khi đang có request chạy dở!) để không rơi về fallback lặp lại
+      if (!gBuf.length && GEMINI_API_KEY) {
         document.getElementById('gameQuestion').innerHTML = isEn()
-          ? '⏳ Loading fresh AI Biology questions...'
-          : '⏳ Đang nạp câu hỏi Sinh học AI mới (chống trùng)...';
-        await ensureGameBuffer(false);
+          ? '⏳ Loading fresh unique AI Biology questions...'
+          : '⏳ Đang nạp câu hỏi Sinh học AI mới (chống lặp 4 lớp)...';
+        if (gameBufferBusy && gameBufferPromise) {
+          await gameBufferPromise;
+        } else {
+          await ensureGameBuffer(false);
+        }
       }
-      // Ưu tiên 1: Đệm AI theo đúng ngôn ngữ hiện tại (lọc trùng & lọc tương đồng)
-      while (gBuf.length) {
-        const cand = gBuf.shift();
-        if (cand?.q && !isDuplicateOrSimilar(cand.q, recentActiveTokens)) { q = cand; break; }
-      }
-      // Ưu tiên 2: Câu hỏi có hình ảnh từ Thư Viện (giữ nguyên hoặc câu tạo từ ảnh)
+
+      // Helper picks the best item from a pool across strictness levels (4 layers -> 3 layers -> 2 layers)
+      const pickBestFromPool = (pool, mutateRemove = false) => {
+        if (!pool || !pool.length) return null;
+        // Layer 1–4: unseen + non-similar + answer not on cooldown + different broad topic from last question
+        for (let i = 0; i < pool.length; i++) {
+          const c = pool[i];
+          if (!c?.q) continue;
+          const tp = c.topic || inferTopic(c.q);
+          if (!isDuplicateOrSimilar(c.q, recentActiveTokens, recentActiveKeys) && !isAnswerOnCooldown(c, 45) && tp !== lastBroadTopic) {
+            if (mutateRemove) pool.splice(i, 1);
+            return c;
+          }
+        }
+        // Layer 1–3: allow same broad topic if needed
+        for (let i = 0; i < pool.length; i++) {
+          const c = pool[i];
+          if (!c?.q) continue;
+          if (!isDuplicateOrSimilar(c.q, recentActiveTokens, recentActiveKeys) && !isAnswerOnCooldown(c, 45)) {
+            if (mutateRemove) pool.splice(i, 1);
+            return c;
+          }
+        }
+        // Layer 1–2: allow older answer signature if buffer nearly empty
+        for (let i = 0; i < pool.length; i++) {
+          const c = pool[i];
+          if (!c?.q) continue;
+          if (!isDuplicateOrSimilar(c.q, recentActiveTokens, recentActiveKeys)) {
+            if (mutateRemove) pool.splice(i, 1);
+            return c;
+          }
+        }
+        return null;
+      };
+
+      // Ưu tiên 1: Đệm AI theo đúng ngôn ngữ hiện tại (chống lặp 4 lớp)
+      q = pickBestFromPool(gBuf, true);
+      // Ưu tiên 2: Câu hỏi có hình ảnh từ Thư Viện
       if (!q && libImageQuestions.length) {
-        q = shuffle(libImageQuestions).find((x) => !isDuplicateOrSimilar(x.q, recentActiveTokens)) || null;
+        q = pickBestFromPool(shuffle(libImageQuestions), false);
       }
-      // Ưu tiên 3: Câu hỏi chữ tách từ Thư Viện Đề (nếu có và chưa trùng)
+      // Ưu tiên 3: Câu hỏi chữ tách từ Thư Viện Đề
       if (!q && libraryCorpusText) {
-        const libQs = shuffle(parseLibraryQuestions(libraryCorpusText));
-        q = libQs.find((x) => !isDuplicateOrSimilar(x.q, recentActiveTokens)) || null;
+        q = pickBestFromPool(shuffle(parseLibraryQuestions(libraryCorpusText)), false);
       }
-      // Ưu tiên 4: Ngân hàng song ngữ mặc định (ưu tiên câu CHƯA TỪNG GẶP)
+      // Ưu tiên 4: Ngân hàng song ngữ mặc định (36 câu đa dạng)
       if (!q) {
-        q = shuffle(FALLBACK_GAME).find((x) => !isDuplicateOrSimilar(x.q, recentActiveTokens));
+        q = pickBestFromPool(shuffle(FALLBACK_GAME), false);
       }
       if (!q) {
-        // Pool exhausted (e.g. no API key) — ALWAYS pick the LEAST RECENTLY SEEN item so repeats are spaced maximally apart!
-        const candidates = FALLBACK_GAME.filter((x) => x.q !== currentGameQuestion?.q);
-        q = pickLeastRecentlySeen(candidates.length ? candidates : FALLBACK_GAME, recentGameKeys, (x) => normalizeQuestionKey(x.q));
+        // Pool exhausted (e.g. offline / no API key) — pick LEAST RECENTLY SEEN & avoid repeating last answer/topic
+        const nonCurrent = FALLBACK_GAME.filter((x) => x.q !== currentGameQuestion?.q);
+        const coolPool = nonCurrent.filter((x) => !isAnswerOnCooldown(x, 12));
+        const finalPool = coolPool.length ? coolPool : (nonCurrent.length ? nonCurrent : FALLBACK_GAME);
+        q = pickLeastRecentlySeen(finalPool, recentGameKeys, (x) => normalizeQuestionKey(x.q));
       }
-      markQuestionSeen(q.q, 'game');
-      if (q.q_en) markQuestionSeen(q.q_en, 'game');
+
+      // Reconcile ans against correctText/exp and shuffle options BEFORE recording answer sig
+      const prepared = shuffleQuestionOptions({ ...q });
+      markQuestionSeen(prepared.q, 'game', prepared, false);
+      if (prepared.q_en) markQuestionSeen(prepared.q_en, 'game', null, true);
       saveUserData(false);
       updateBufferBadges();
 
-      // Reconcile ans against correctText/exp and shuffle options so correct answers aren't stuck on slot A
-      currentGameQuestion = shuffleQuestionOptions({ ...q });
+      currentGameQuestion = prepared;
       renderCurrentGameQuestion();
 
       stopGameTimer();
