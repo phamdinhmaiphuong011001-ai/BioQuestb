@@ -1718,9 +1718,18 @@
       }
 
       if (!key) throw new Error(isEn() ? 'AI is not configured for this device yet.' : 'Chưa cấu hình AI (Gemini API Key / Proxy) cho thiết bị này.');
-      const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+      const defaultModels = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+      const modelList = window._bioquestWorkingGeminiModel
+        ? [window._bioquestWorkingGeminiModel, ...defaultModels.filter((x) => x !== window._bioquestWorkingGeminiModel)]
+        : defaultModels.slice();
+      const tried = new Set();
+      let discovered = false;
       let lastErr = 'Không gọi được Gemini API.';
-      for (const m of GEMINI_MODELS) {
+
+      for (let idx = 0; idx < modelList.length; idx++) {
+        const m = modelList[idx];
+        if (!m || tried.has(m)) continue;
+        tried.add(m);
         try {
           const reqBody = {
             ...payload,
@@ -1737,7 +1746,10 @@
           if (r.ok) {
             const parts = j.candidates?.[0]?.content?.parts || [];
             const txt = parts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('').trim();
-            if (txt) return txt;
+            if (txt) {
+              window._bioquestWorkingGeminiModel = m;
+              return txt;
+            }
             const reason = j.candidates?.[0]?.finishReason || '';
             lastErr = `Model ${m} trả về nội dung rỗng${reason ? ` (${reason})` : ''}.`;
             continue;
@@ -1753,6 +1765,22 @@
           if (r.status === 429 || errStatus === 'RESOURCE_EXHAUSTED') {
             lastErr = isEn() ? `Quota exceeded on ${m}. Trying fallback...` : `Model ${m} hết lượt gọi tạm thời (429).`;
             continue;
+          }
+          // Auto-discover active Gemini Flash models if a model is retired / 404
+          if (!discovered && (r.status === 404 || /no longer available|not found|update your code/i.test(errMsg))) {
+            discovered = true;
+            try {
+              const mr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+              const mj = await mr.json().catch(() => ({}));
+              const found = (mj.models || [])
+                .filter((x) => Array.isArray(x.supportedGenerationMethods) && x.supportedGenerationMethods.includes('generateContent'))
+                .map((x) => String(x.name || '').replace(/^models\//, ''))
+                .filter((name) => /gemini/i.test(name) && /flash/i.test(name) && !/image|tts|audio|embedding/i.test(name))
+                .sort((a, b) => b.localeCompare(a));
+              for (const fn of found) {
+                if (!tried.has(fn) && !modelList.includes(fn)) modelList.push(fn);
+              }
+            } catch (_) {}
           }
           lastErr = errMsg;
         } catch (err) {
@@ -6805,8 +6833,8 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
           messages: [{
             role: 'bot',
             text: isEn()
-              ? 'Hi! I am Dr. Coda 🐦. Guest mode: chats are not saved after closing the tab. Sign in with Google to save history.'
-              : 'Chào bạn! Tôi là Dr. Coda 🐦. Chế độ khách: lịch sử chat không được lưu lại. Đăng nhập Google để lưu & đồng bộ.'
+              ? 'Hi! I am Dr. Coda 🐭. Guest mode: chats are not saved after closing the tab. Sign in with Google to save history.'
+              : 'Chào bạn! Tôi là Dr. Coda 🐭. Chế độ khách: lịch sử chat không được lưu lại. Đăng nhập Google để lưu & đồng bộ.'
           }]
         }];
         activeChatId = chatSessions[0].id;
@@ -6821,8 +6849,8 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
           messages: [{
             role: 'bot',
             text: isEn()
-              ? 'Hi! I am Dr. Coda 🐦. You can take photos, attach images, or save multiple conversations.'
-              : 'Chào bạn! Tôi là Dr. Coda 🐦. Bạn có thể chụp ảnh, chọn ảnh hoặc lưu nhiều cuộc trò chuyện.'
+              ? 'Hi! I am Dr. Coda 🐭. You can take photos, attach images, or save multiple conversations.'
+              : 'Chào bạn! Tôi là Dr. Coda 🐭. Bạn có thể chụp ảnh, chọn ảnh hoặc lưu nhiều cuộc trò chuyện.'
           }]
         }];
       }
@@ -6983,8 +7011,8 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
             + (isEn() ? '\n\n_(Quick offline reply — AI mode is not yet connected on this device.)_' : '\n\n_(Trả lời nhanh ngoại tuyến — thiết bị này chưa kết nối AI trực tuyến của chủ sở hữu.)_');
         }
         return isEn()
-          ? '🐦 Dr. Coda AI is currently in offline mode on this device. You can ask about: **DNA replication, lac operon, ABO blood type, Mendel, Morgan linkage, Hardy-Weinberg, C3/C4/CAM photosynthesis, Casparian strip, mitosis/meiosis**, or browse **Bio Wiki** and **Handbook**!'
-          : '🐦 Dr. Coda đang chạy chế độ hỗ trợ nhanh trên thiết bị này (chủ web chưa bật AI dùng chung). Bạn có thể hỏi các chủ đề: **nhân đôi DNA, operon lac, nhóm máu ABO, Mendel, hoán vị gen Morgan, Hardy-Weinberg, quang hợp C3/C4/CAM, đai Caspary, nguyên phân/giảm phân**, hoặc mở **Bio Wiki** & **Cẩm Nang** nhé!';
+          ? '🐭 Dr. Coda AI is currently in offline mode on this device. You can ask about: **DNA replication, lac operon, ABO blood type, Mendel, Morgan linkage, Hardy-Weinberg, C3/C4/CAM photosynthesis, Casparian strip, mitosis/meiosis**, or browse **Bio Wiki** and **Handbook**!'
+          : '🐭 Dr. Coda đang chạy chế độ hỗ trợ nhanh trên thiết bị này (chủ web chưa bật AI dùng chung). Bạn có thể hỏi các chủ đề: **nhân đôi DNA, operon lac, nhóm máu ABO, Mendel, hoán vị gen Morgan, Hardy-Weinberg, quang hợp C3/C4/CAM, đai Caspary, nguyên phân/giảm phân**, hoặc mở **Bio Wiki** & **Cẩm Nang** nhé!';
       }
 
       chatBusy = true;
