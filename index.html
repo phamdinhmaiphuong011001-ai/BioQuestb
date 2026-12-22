@@ -1718,7 +1718,10 @@
       }
 
       if (!key) throw new Error(isEn() ? 'AI is not configured for this device yet.' : 'Chưa cấu hình AI (Gemini API Key / Proxy) cho thiết bị này.');
-      const defaultModels = ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+      // Prefer fast Flash-Lite models for chat/short tests, flagship Flash for heavy exam generation
+      const defaultModels = (isChat || maxTokens <= 200)
+        ? ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.8-flash', 'gemini-2.5-flash']
+        : ['gemini-3.8-flash', 'gemini-flash-latest', 'gemini-3.5-flash-lite', 'gemini-2.5-flash'];
       const modelList = window._bioquestWorkingGeminiModel
         ? [window._bioquestWorkingGeminiModel, ...defaultModels.filter((x) => x !== window._bioquestWorkingGeminiModel)]
         : defaultModels.slice();
@@ -1726,23 +1729,38 @@
       let discovered = false;
       let lastErr = 'Không gọi được Gemini API.';
 
+      const fetchWithTimeout = (url, bodyObj, ms = 12000) => {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), ms);
+        return fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(bodyObj),
+          signal: ctrl.signal
+        }).finally(() => clearTimeout(t));
+      };
+
       for (let idx = 0; idx < modelList.length; idx++) {
         const m = modelList[idx];
         if (!m || tried.has(m)) continue;
         tried.add(m);
         try {
+          const wantsFastNoThink = (isChat || (!isJson && maxTokens <= 200)) && /^gemini-(2\.5|3\.)/.test(m);
           const reqBody = {
             ...payload,
             generationConfig: {
               ...payload.generationConfig,
-              ...(m.startsWith('gemini-2.5-') && !isJson && maxTokens <= 200 ? { thinkingConfig: { thinkingBudget: 0 } } : {})
+              ...(wantsFastNoThink ? { thinkingConfig: { thinkingBudget: 0 } } : {})
             }
           };
-          const r = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`,
-            { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(reqBody) }
-          );
-          const j = await r.json().catch(() => ({}));
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
+          let r = await fetchWithTimeout(endpoint, reqBody, isChat ? 12000 : 25000);
+          let j = await r.json().catch(() => ({}));
+          // If a model rejects thinkingConfig, retry once cleanly without it
+          if (!r.ok && wantsFastNoThink && r.status === 400 && /thinking/i.test(j.error?.message || '')) {
+            r = await fetchWithTimeout(endpoint, payload, isChat ? 12000 : 25000);
+            j = await r.json().catch(() => ({}));
+          }
           if (r.ok) {
             const parts = j.candidates?.[0]?.content?.parts || [];
             const txt = parts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('').trim();
@@ -6952,7 +6970,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
       const rawHistory = sess.messages
         .slice(0, -1)
         .filter((m) => !m.isError)
-        .slice(-8)
+        .slice(-6)
         .map((m) => ({
           role: m.role === 'user' ? 'user' : 'model',
           parts: [{ text: m.text }]
@@ -7025,7 +7043,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
         if (!hasActiveAI()) {
           sess.messages.push({ role: 'bot', text: offlineDrCodaReply(txt) });
         } else {
-          const reply = await callGeminiAPI(history, true, 1200);
+          const reply = await callGeminiAPI(history, true, 900);
           sess.messages.push({ role: 'bot', text: reply });
         }
       } catch (e) {
