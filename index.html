@@ -1351,8 +1351,61 @@
     // Universal biology/math formatter: turns raw LaTeX ($...$, \frac{}{}, \underline{}, ^, _, symbols) & markdown into crisp HTML (XSS-safe)
     const BIO_NO_LATEX_RULE = 'QUY ƯỚC KÍ HIỆU: KHÔNG dùng LaTeX (KHÔNG dùng $, \\frac, \\underline, \\text, ^, _). Viết trực tiếp kí hiệu Sinh học chuẩn Unicode dễ đọc như: AB/ab, Ab/aB, XᴰXᵈ, XᴰYᵈ, IᴬIᴼ, IᴮIᴼ, CO₂, H₂O, ¹⁵N, ¹⁴N, ×, →, ≤, ≥, ≠, %.';
 
-    function formatBioText(raw, allowNewlines = false) {
+    function healSpacedVietnamese(raw) {
       let s = String(raw ?? '');
+      if (!s || s.length < 6) return s;
+      // Only activate when string clearly shows PDF.js split-diacritic artifacts (e.g. "N ế u", "đ ượ c", "qu ầ n")
+      const vnAcc = 'àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ';
+      const vnVowels = 'àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴ';
+      const detectRe = new RegExp(`(?:^|\\s)[A-Za-zđĐ]{1,4} [${vnVowels}]{1,2}(?:\\s|$)`, 'g');
+      const hitCount = (s.match(detectRe) || []).length;
+      if (hitCount < 2) return s;
+
+      // Pass 1: join consonant onset / "đ" separated from accented vowel/nucleus ("N ế", "chi ế", "đ ượ", "đ em", "t ừ", "qu ầ")
+      const p1 = new RegExp(`(^|[\\s([{"'.,;:])(ngh|ng|nh|ch|gh|gi|kh|ph|qu|th|tr|[bcdfghklmnpqrstvwxzđĐBCDFGHKLMNPQRSTVWXZ]|chi|khi|nhi|thi|tri|ngi|gi|qu|nu|su|tu|du|cu|bu|mu|lu|hu|ru|di|ti|bi|mi|li|hi|ri|pi|vi|si|ki|ni|xi|eo|ao|ia|ua|oa|oe|uy|ai|ay|au|oi|ui|eu|iu|N|T|D|K|C|B|H|M|L|R|S|V|X|P|G|Q) ([${vnAcc}])`, 'g');
+      // Simpler & safer iterative join:
+      // 1) "wordFragment" + space + "vnAccentedCluster" (e.g. "chi ế", "Hi ệ", "t ượ", "qu ầ", "th ể", "gi ả", "m ứ", "d ễ", "r ơ")
+      const joinBeforeAcc = new RegExp(`([A-Za-zđĐ]) +([${vnAcc}]+)`, 'g');
+      const joinAfterAcc  = new RegExp(`([${vnAcc}]+) +([a-zA-Z]{1,3})(?=\\s|[.,;:?!)]|$)`, 'g');
+      const joinĐ         = /(^|[\s([{"'])([đĐ]) +([a-zA-Zàáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]+)/g;
+      // Preserve common real Vietnamese standalone words before accented words when preceded by space
+      const keepPrev = /^(và|là|mà|có|do|vì|từ|tới|đến|về|ở|để|cho|khi|nếu|thì|hay|hoặc|của|trong|trên|dưới|giữa|không|chưa|đã|đang|sẽ|rất|cũng|chỉ|như|với|theo|này|đó|kia|một|hai|ba|các|những|nhiều|ít|mọi|mỗi|đều|còn|nhưng|nên|được|bị|phải|vẫn|luôn|hơn|nhất|rồi|lại|ra|vào|lên|xuống|đi|đem|tạo|sinh|làm|gây|giảm|tăng|gồm|gọi|thế|thể|dễ|khó|vào|qua|đến|sau|trước)$/i;
+
+      // Token-aware reconstruction: inspect pairs inside each space-split run
+      s = s.replace(joinBeforeAcc, (m, left, right, offset, full) => {
+        // Look backward to grab the full left token
+        const before = full.slice(0, offset + 1);
+        const leftTok = (before.match(/[A-Za-zđĐàáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]+$/) || [''])[0];
+        if (keepPrev.test(leftTok) && right.length >= 2) return m;
+        // Single consonant or known PDF-broken onset always joins
+        if (leftTok.length <= 2 || /[bcdfghklmnpqrstvwxzđĐ]$/.test(leftTok) || /(?:i|u|o|e|a)$/.test(leftTok) && right.length === 1) {
+          return left + right;
+        }
+        return m;
+      });
+      // Join accented vowel cluster + short coda ("ệ n", "ầ n", "ậ t", "ả m", "ẫ n", "ớ i", "ờ i", "ể u", "ố i", "ị", "ư ờ", "ắ n", "ấ y", "ơ i", "ề", "ế t")
+      const keepNext = /^(và|là|có|do|vì|từ|bị|đi|ra|đã|để|so|về|ở|sẽ|họ|ta|em|an|ai|ảo|ăn|ôm|ôn|ổn|út|ít|ốc|ếch|ý|ô|a|mà|gì|nó|họ|vì|ba|ha|ca|da|la|ma|na|pa|sa|va|xa|bi|di|gi|hi|ki|li|mi|ni|pi|ri|si|ti|vi|xi|bo|co|go|ho|lo|mo|no|po|ro|so|to|vo|xo|bu|cu|du|gu|hu|ku|lu|mu|nu|pu|ru|su|tu|vu|xu|be|de|ge|he|ke|le|me|ne|pe|re|se|te|ve|xe|cho|qua|nhu|khi|nếu|lại|làm|nên|rồi|này|kia|sau|đây|đó|cây|con|hai|một|ba|vào|của|hay|trên|dưới|giữa|trong|theo|nào|nơi|gồm|gọi|vật|hệ|số|độ|bộ|tế|bào|cá|thể|dòng|lọc|quá|với|sinh|tới|đến|đem|thu|chỉ|như|môi|hội|gặp|gỡ|cơ|đầu|cuối|tối|mới|rơi|sự|hỗ|trợ|tăng|giảm|dẫn|diệt|vong|chống|chọi|những|thay|đổi|trồng|người|chiết|cành|nuôi|cấy|hạt|phấn|lưỡng|bội|hóa|kiểu|gen|phối|gần|giữa|giao|nhân|nguyên|kích|thước|trạng|thái|suy|mức|bao|nhiêu|đây|thiểu|thiếu|đứng|biến|chất|nước|lượng)$/i;
+      for (let pass = 0; pass < 3; pass++) {
+        s = s.replace(new RegExp(`([${vnAcc}]+) +([bcdfghklmnpqrstvwxz][a-z]{0,2}|[uoiye])(?=\\s|[.,;:?!)]|$)`, 'g'), (m, left, right) => {
+          if (keepNext.test(right)) return m;
+          return left + right;
+        });
+      }
+      // Join standalone "đ" / "Đ" before broken vowel ("đ em", "đ ượ c", "đ ây", "đ ổi")
+      s = s.replace(/(^|[\s([{"'])([đĐ]) +([a-zàáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]{1,4})(?=\s|[.,;:?!)]|$)/g, '$1$2$3');
+      // Join single floating consonant at end of word after lowercase letters ("đượ c", "thướ c", "chố ng", "ngườ i", "gầ n")
+      for (let pass = 0; pass < 2; pass++) {
+        s = s.replace(/([A-Za-zđĐàáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]) +([cghmnpt]|ng|nh|ch|i|u)(?=\s|[.,;:?!)]|$)/g, (m, prev, tail) => {
+          if (/^[iu]$/i.test(tail)) return prev + tail;
+          if (/^(?:c|g|h|m|n|p|t|ng|nh|ch)$/i.test(tail)) return prev + tail;
+          return m;
+        });
+      }
+      return s;
+    }
+
+    function formatBioText(raw, allowNewlines = false) {
+      let s = healSpacedVietnamese(String(raw ?? ''));
       // Recover LaTeX commands corrupted by JSON escape sequences (\f, \t, \b, \r)
       s = s.replace(/\x0c(?=rac\{|rac\s|orall\b)/g, '\\f');
       s = s.replace(/\t(?=imes\b|ext\{|frac\{|heta\b|au\b|o\b)/g, '\\t');
@@ -3049,9 +3102,31 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
       let out = '';
       for (let p = 1; p <= Math.min(pdf.numPages, 20); p++) {
         const tc = await (await pdf.getPage(p)).getTextContent();
-        out += '\n' + tc.items.map((x) => x.str).join(' ');
+        let pageText = '';
+        let prevEndX = null;
+        let prevY = null;
+        for (const it of tc.items) {
+          const str = String(it.str || '');
+          if (!str) continue;
+          const x = Array.isArray(it.transform) ? it.transform[4] : 0;
+          const y = Array.isArray(it.transform) ? it.transform[5] : 0;
+          const fs = Math.max(8, Math.abs((Array.isArray(it.transform) ? it.transform[3] : 12) || 12));
+          if (pageText && prevY !== null) {
+            const dy = Math.abs(y - prevY);
+            const gap = prevEndX !== null ? (x - prevEndX) : 0;
+            if (dy > fs * 0.45 || it.hasEOL) {
+              pageText += ' ';
+            } else if (gap > fs * 0.18 && !/\s$/.test(pageText) && !/^\s/.test(str)) {
+              pageText += ' ';
+            }
+          }
+          pageText += str;
+          prevEndX = x + (it.width || 0);
+          prevY = y;
+        }
+        out += '\n' + pageText;
       }
-      return out.replace(/\s+/g, ' ').trim().slice(0, 14000);
+      return healSpacedVietnamese(out.replace(/\s+/g, ' ').trim()).slice(0, 14000);
     }
 
     function getAssetUrl(key, blob) {
