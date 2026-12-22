@@ -117,26 +117,99 @@
     .bento-stats { padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; gap: 0.65rem; }
     .stat-pill { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.6rem 0.85rem; border-radius: 10px; background: var(--surface-alt); }
 
-    /* GAME — Exact match to Path of Medicine pixel-art card */
-    .game-char-bar { max-width: 580px; margin: 0 auto 0.7rem; padding: 0.55rem 0.85rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
-    .rpg-card { max-width: 580px; margin: 0 auto; border-radius: 18px; overflow: hidden; border: 3px solid #2dd4bf; background: #071626; box-shadow: 0 12px 32px rgba(7, 22, 38, 0.35); }
-    .rpg-stage { position: relative; width: 100%; aspect-ratio: 520 / 380; overflow: hidden; background: #8ed6fb; }
+    /* GAME — Beautified Path of Medicine + Bio-Mint (Light) & Rừng Đêm (Dark) */
+    .game-char-bar { max-width: 640px; margin: 0 auto 0.7rem; padding: 0.6rem 0.85rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; }
+    .game-cert-bar { max-width: 640px !important; }
+    .game-ctrl-select { padding: 0.3rem 0.58rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text-main); font-size: 0.76rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .game-ctrl-select:focus { outline: 2px solid var(--emerald); outline-offset: 1px; }
+    .rpg-card { max-width: 640px; margin: 0 auto; border-radius: 20px; overflow: hidden; border: 2.5px solid #10b981; background: #ffffff; box-shadow: 0 14px 36px rgba(16, 185, 129, 0.18); }
+    body.dark-mode .rpg-card { border-color: #34d399; background: rgba(15, 32, 42, 0.96); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38); }
+    .rpg-stage { position: relative; width: 100%; aspect-ratio: 520 / 360; overflow: hidden; background: #7dd3fc; }
     #pixelStageCanvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
-    .rpg-hud-banner { position: absolute; top: 0.5rem; left: 0.5rem; right: 0.5rem; z-index: 6; display: flex; justify-content: space-between; align-items: center; gap: 0.45rem; flex-wrap: wrap; padding: 0.48rem 0.78rem; border-radius: 12px; background: rgba(6, 56, 52, 0.92); border: 2px solid #2dd4bf; color: #ecfdf5; pointer-events: none; box-shadow: 0 3px 10px rgba(0,0,0,0.28); }
-    .rpg-hud-pills { display: flex; align-items: center; gap: 0.38rem; flex-wrap: wrap; }
-    .rpg-hud-pill { padding: 0.2rem 0.52rem; border-radius: 8px; font-size: 0.78rem; font-weight: 800; color: #fef08a; background: rgba(4, 29, 36, 0.9); border: 1.5px solid rgba(250, 204, 21, 0.55); font-family: ui-monospace, monospace; }
-    .rpg-side-tools { position: absolute; right: 0.5rem; top: 4.15rem; z-index: 6; display: flex; flex-direction: column; gap: 0.4rem; }
-    .rpg-side-btn { width: 62px; padding: 0.38rem 0.25rem; border-radius: 10px; border: 1.5px solid #38bdf8; background: linear-gradient(180deg, #164e7a 0%, #0d3659 100%); color: #f0f9ff; font-weight: 800; font-size: 0.72rem; line-height: 1.2; cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.35); }
+    .rpg-hud-banner { position: absolute; top: 0.55rem; left: 0.55rem; right: 0.55rem; z-index: 6; display: flex; justify-content: space-between; align-items: center; gap: 0.45rem; flex-wrap: wrap; padding: 0.46rem 0.78rem; border-radius: 13px; background: rgba(6, 78, 59, 0.88); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 2px solid rgba(110, 231, 183, 0.92); color: #ecfdf5; pointer-events: none; box-shadow: 0 4px 14px rgba(6, 40, 34, 0.32); }
+    .rpg-hud-pills { display: flex; align-items: center; gap: 0.36rem; flex-wrap: wrap; }
+    .rpg-hud-pill { padding: 0.2rem 0.54rem; border-radius: 8px; font-size: 0.77rem; font-weight: 800; color: #fef08a; background: rgba(4, 34, 29, 0.9); border: 1.5px solid rgba(250, 204, 21, 0.65); font-family: ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    .rpg-hud-pill.warn { color: #fecaca; border-color: #fb7185; background: rgba(127, 29, 29, 0.9); animation: pulseWarn 0.75s ease-in-out infinite alternate; }
+    @keyframes pulseWarn { from { transform: scale(1); } to { transform: scale(1.06); } }
+    .rpg-side-tools { position: absolute; right: 0.55rem; top: 4.35rem; z-index: 6; display: flex; flex-direction: column; gap: 0.45rem; }
+    .rpg-side-btn { width: 66px; padding: 0.42rem 0.25rem; border-radius: 11px; border: 2px solid #7dd3fc; background: linear-gradient(180deg, rgba(14, 116, 144, 0.94) 0%, rgba(12, 74, 110, 0.96) 100%); color: #f0f9ff; font-weight: 800; font-size: 0.73rem; line-height: 1.22; cursor: pointer; box-shadow: 0 4px 12px rgba(7, 22, 38, 0.38); transition: transform 0.12s ease, opacity 0.15s ease; }
+    .rpg-side-btn:hover:not(:disabled) { transform: translateY(-1px) scale(1.03); }
     .rpg-side-btn:disabled { opacity: 0.42; cursor: not-allowed; }
-    .rpg-dialog { background: #071326; border-top: 2px solid #2dd4bf; padding: 1.05rem 1.2rem 1.25rem; color: #f8fafc; }
+
+    /* Wayground smooth horizontal timer bar */
+    .wg-timer-track { width: 100%; height: 10px; background: #d1fae5; position: relative; overflow: hidden; }
+    body.dark-mode .wg-timer-track { background: rgba(52, 211, 153, 0.2); }
+    .wg-timer-fill { height: 100%; width: 100%; background: linear-gradient(90deg, #10b981 0%, #06b6d4 100%); transition: width 0.25s linear, background 0.3s ease; border-radius: 0 999px 999px 0; }
+    .wg-timer-fill.mid { background: linear-gradient(90deg, #f59e0b 0%, #fbbf24 100%); }
+    .wg-timer-fill.low { background: linear-gradient(90deg, #ef4444 0%, #fb7185 100%); }
+    .wg-timer-fill.off { width: 100% !important; background: linear-gradient(90deg, #94a3b8, #cbd5e1); opacity: 0.5; }
+
+    /* Bio-Mint (Light) & Rừng Đêm (Dark) dialog */
+    .rpg-dialog { background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 34%); border-top: 2px solid #10b981; padding: 1rem 1.2rem 1.3rem; color: #0f172a; }
+    body.dark-mode .rpg-dialog { background: linear-gradient(180deg, rgba(16, 44, 48, 0.96) 0%, rgba(15, 32, 42, 0.98) 100%); border-top-color: #34d399; color: #f1f5f9; }
+    .rpg-q-meta { display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; flex-wrap: wrap; margin-bottom: 0.58rem; }
+    .rpg-q-badges { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+    .rpg-qnum-pill { display: inline-flex; align-items: center; padding: 0.16rem 0.55rem; border-radius: 7px; font-size: 0.78rem; font-weight: 800; background: #059669; color: #ffffff; }
+    body.dark-mode .rpg-qnum-pill { background: #10b981; color: #052e16; }
+    .rpg-diff-pill { display: inline-flex; align-items: center; padding: 0.16rem 0.55rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: #e0f2fe; color: #0369a1; }
+    .rpg-diff-pill.easy { background: #dcfce7; color: #15803d; }
+    .rpg-diff-pill.medium { background: #e0f2fe; color: #0369a1; }
+    .rpg-diff-pill.hard { background: #fef3c7; color: #b45309; }
+    body.dark-mode .rpg-diff-pill.easy { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+    body.dark-mode .rpg-diff-pill.medium { background: rgba(56, 189, 248, 0.22); color: #bae6fd; }
+    body.dark-mode .rpg-diff-pill.hard { background: rgba(251, 191, 36, 0.22); color: #fde68a; }
+    .wg-score-pop { font-size: 0.76rem; font-weight: 800; font-family: ui-monospace, monospace; padding: 0.16rem 0.55rem; border-radius: 999px; background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+    body.dark-mode .wg-score-pop { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.45); }
+    .wg-score-pop.bad { background: #ffe4e6; color: #be123c; border-color: #fda4af; }
+    body.dark-mode .wg-score-pop.bad { background: rgba(225, 29, 72, 0.22); color: #fecdd3; border-color: rgba(251, 113, 133, 0.45); }
+
+    #gameQuestion { font-weight: 600; font-size: 0.96rem; line-height: 1.62; text-align: justify; text-justify: inter-word; }
+    .bio-stmt { display: block; margin: 0.26rem 0 0.26rem 0.35rem; padding-left: 0.55rem; border-left: 2.5px solid rgba(16, 185, 129, 0.38); line-height: 1.54; text-align: justify; }
+    .exam-q-stem, .mistake-q-stem { text-align: justify; line-height: 1.6; }
+
     #gameActionBtn { border-radius: 999px; padding: 0.7rem 1.85rem; font-size: 0.95rem; font-weight: 800; background: linear-gradient(180deg, #10b981 0%, #059669 100%); box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35); }
-    .q-media-img { max-width: 100%; max-height: 190px; object-fit: contain; border-radius: 10px; border: 1px solid var(--border-accent); background: #fff; margin: 0.55rem 0; display: block; }
-    .rpg-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.55rem; margin-top: 0.65rem; }
-    .rpg-opt { display: flex; align-items: center; gap: 0.55rem; text-align: left; padding: 0.65rem 0.78rem; border-radius: 10px; cursor: pointer; background: rgba(13,33,60,0.95); border: 2px solid #2563eb; color: #f8fafc; font-weight: 700; }
-    .rpg-opt.correct { border-color: #4ade80 !important; background: rgba(20,83,45,0.55) !important; }
-    .rpg-opt.wrong { border-color: #fb7185 !important; background: rgba(127,29,29,0.55) !important; }
-    .rpg-opt.eliminated { opacity: 0.25; pointer-events: none; text-decoration: line-through; }
-    .rpg-exp { margin-top: 0.75rem; padding: 0.7rem 0.85rem; border-radius: 9px; background: rgba(16,185,129,0.16); border-left: 3px solid #34d399; color: #d1fae5; font-size: 0.85rem; display: none; }
+    .q-media-wrap { margin: 0.7rem auto; text-align: center; padding: 0.55rem; border-radius: 14px; background: #ffffff; border: 1.5px solid rgba(16, 185, 129, 0.42); box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08); display: inline-block; max-width: 100%; }
+    .q-media-wrap-center { text-align: center; }
+    .q-media-img { max-width: 100%; max-height: 310px; object-fit: contain; border-radius: 10px; background: #fff; margin: 0.45rem auto; display: block; cursor: zoom-in; border: 1px solid #e2e8f0; transition: transform 0.15s ease; }
+    .q-media-img:hover { transform: scale(1.015); }
+    .q-media-hint { font-size: 0.72rem; color: #64748b; margin-top: 0.25rem; display: block; }
+    body.dark-mode .q-media-hint { color: #94a3b8; }
+
+    .rpg-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.62rem; margin-top: 0.78rem; }
+    .rpg-opt { display: flex; align-items: center; gap: 0.6rem; text-align: left; padding: 0.68rem 0.82rem; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 0.9rem; line-height: 1.42; transition: transform 0.12s ease, box-shadow 0.14s ease, border-color 0.14s ease, background 0.14s ease; }
+    .rpg-opt-badge { flex-shrink: 0; width: 26px; height: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.8rem; color: #fff; }
+    /* Bio-Mint Light Mode distinct pastel option tints (easy Wayground-style visual scan!) */
+    .rpg-opt:nth-child(1) { background: #eff6ff; border: 2px solid #93c5fd; color: #1e3a8a; }
+    .rpg-opt:nth-child(1) .rpg-opt-badge { background: #2563eb; }
+    .rpg-opt:nth-child(2) { background: #f0f9ff; border: 2px solid #7dd3fc; color: #0c4a6e; }
+    .rpg-opt:nth-child(2) .rpg-opt-badge { background: #0284c7; }
+    .rpg-opt:nth-child(3) { background: #fffbeb; border: 2px solid #fcd34d; color: #78350f; }
+    .rpg-opt:nth-child(3) .rpg-opt-badge { background: #d97706; }
+    .rpg-opt:nth-child(4) { background: #fdf2f8; border: 2px solid #f9a8d4; color: #831843; }
+    .rpg-opt:nth-child(4) .rpg-opt-badge { background: #db2777; }
+    .rpg-opt:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15, 23, 42, 0.1); }
+    /* Rừng Đêm Dark Mode distinct jewel tones */
+    body.dark-mode .rpg-opt:nth-child(1) { background: rgba(30, 64, 110, 0.58); border-color: #60a5fa; color: #eff6ff; }
+    body.dark-mode .rpg-opt:nth-child(2) { background: rgba(14, 78, 102, 0.58); border-color: #38bdf8; color: #f0f9ff; }
+    body.dark-mode .rpg-opt:nth-child(3) { background: rgba(102, 68, 18, 0.56); border-color: #fbbf24; color: #fffbeb; }
+    body.dark-mode .rpg-opt:nth-child(4) { background: rgba(112, 34, 78, 0.54); border-color: #f472b6; color: #fdf2f8; }
+    .rpg-opt.correct { border-color: #16a34a !important; background: #dcfce7 !important; color: #14532d !important; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25) !important; }
+    .rpg-opt.correct .rpg-opt-badge { background: #16a34a !important; }
+    body.dark-mode .rpg-opt.correct { border-color: #4ade80 !important; background: rgba(20, 83, 45, 0.72) !important; color: #dcfce7 !important; }
+    .rpg-opt.wrong { border-color: #e11d48 !important; background: #ffe4e6 !important; color: #881337 !important; }
+    .rpg-opt.wrong .rpg-opt-badge { background: #e11d48 !important; }
+    body.dark-mode .rpg-opt.wrong { border-color: #fb7185 !important; background: rgba(127, 29, 29, 0.68) !important; color: #ffe4e6 !important; }
+    .rpg-opt.eliminated { opacity: 0.28; pointer-events: none; text-decoration: line-through; }
+    .rpg-exp { margin-top: 0.85rem; padding: 0.78rem 0.95rem; border-radius: 12px; background: #ecfdf5; border: 1.5px solid #6ee7b7; border-left: 4px solid #059669; color: #064e3b; font-size: 0.88rem; line-height: 1.58; text-align: justify; display: none; }
+    body.dark-mode .rpg-exp { background: rgba(16, 185, 129, 0.16); border-color: rgba(52, 211, 153, 0.4); border-left-color: #34d399; color: #d1fae5; }
+    .img-zoom-overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.82); z-index: 10050; display: none; align-items: center; justify-content: center; padding: 1.2rem; cursor: zoom-out; }
+    .img-zoom-overlay.open { display: flex; }
+    .img-zoom-overlay img { max-width: min(96vw, 1080px); max-height: 88vh; object-fit: contain; background: #fff; border-radius: 14px; padding: 0.5rem; box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55); cursor: default; }
+    .img-zoom-close { position: fixed; top: 1rem; right: 1rem; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(255, 255, 255, 0.92); color: #0f172a; font-size: 1.35rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+    .lib-q-review { margin-top: 0.65rem; padding: 0.7rem 0.85rem; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+    .lib-q-item { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.55rem 0; border-bottom: 1px dashed var(--border); font-size: 0.82rem; }
+    .lib-q-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .lib-q-item img { width: 88px; height: 68px; object-fit: contain; border-radius: 6px; background: #fff; border: 1px solid var(--border); flex-shrink: 0; cursor: zoom-in; }
     .buffer-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; font-size: 0.8rem; color: var(--text-muted); padding: 0.5rem 0.8rem; border-radius: 10px; background: var(--surface-alt); border: 1px solid var(--border); margin-top: 0.65rem; }
     .lib-edit-box { display: flex; gap: 0.45rem; flex-wrap: wrap; align-items: center; padding: 0.65rem; border-radius: 10px; background: var(--surface); border: 1px dashed var(--emerald); margin-bottom: 0.65rem; }
     .lib-img-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.65rem; margin-top: 0.55rem; }
@@ -384,10 +457,16 @@
         <section id="game" class="tab-content">
           <div class="guest-notice hidden" id="guestModeNotice"></div>
           <div class="glass game-char-bar">
-            <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
-              <span style="font-size:0.84rem; color:var(--text-muted); font-weight:700;" data-i18n="game_char_label">Nhân vật:</span>
+            <div style="display:flex; align-items:center; gap:0.42rem; flex-wrap:wrap;">
+              <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;" data-i18n="game_char_label">Nhân vật:</span>
               <button class="exam-subbtn active" id="btnCharGirl" onclick="setGender('female')" data-i18n="game_char_girl">👧 Nữ Bác Sĩ</button>
               <button class="exam-subbtn" id="btnCharBoy" onclick="setGender('male')" data-i18n="game_char_boy">👦 Nam Bác Sĩ</button>
+              <select id="gameTimerMode" class="game-ctrl-select" onchange="setGameTimerMode(this.value)" title="Chế độ thời gian kiểu Wayground">
+                <option value="practice">⏱ Luyện tập (không khóa)</option>
+                <option value="strict">🏁 Thi đấu (khóa khi hết giờ)</option>
+                <option value="off">∞ Tắt đồng hồ</option>
+              </select>
+              <button class="btn-secondary" id="btnGameSfx" style="padding:0.28rem 0.62rem;font-size:0.76rem;border-radius:999px;font-weight:700;" onclick="toggleGameSfx()" title="Bật / Tắt âm thanh">🔊 Âm thanh</button>
             </div>
             <div style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
               <span id="gameCorpusBadge" style="font-size:0.76rem; color:var(--accent-text); font-weight:700;">🧠 Đệm AI: 0 • 📚 Tư liệu: 0</span>
@@ -408,7 +487,7 @@
               <div class="rpg-hud-banner">
                 <div>
                   <div id="hudLevelTitle" style="font-weight:800; font-size:0.86rem;">LEVEL 1 - HỌC SINH THPT</div>
-                  <div id="hudStageTitle" style="font-size:0.74rem; color:#99f6e4;">Chặng 1: Lab Sinh Học Phổ Thông</div>
+                  <div id="hudStageTitle" style="font-size:0.74rem; color:#a7f3d0;">Chặng 1: Lab Sinh Học Phổ Thông</div>
                 </div>
                 <div class="rpg-hud-pills">
                   <span class="rpg-hud-pill" id="hudTimer">30s</span>
@@ -421,14 +500,28 @@
                 <button class="rpg-side-btn" id="life5050" onclick="use5050()">50:50<br><span id="lbl5050">(x2)</span></button>
                 <button class="rpg-side-btn" id="lifeTime" onclick="useAdrenaline()">+15s<br><span id="lblTime">(x2)</span></button>
               </div>
-              <canvas id="pixelStageCanvas" width="520" height="380"></canvas>
+              <canvas id="pixelStageCanvas" width="520" height="360"></canvas>
             </div>
+            <div class="wg-timer-track"><div class="wg-timer-fill" id="wgTimerFill"></div></div>
             <div class="rpg-dialog">
-              <div id="gameQuestion" style="font-weight:700; line-height:1.5;" data-i18n="game_intro">Nhấn "Bắt đầu ca trực" để khám phá Path of Medicine!</div>
-              <img id="gameQuestionImg" class="q-media-img hidden" alt="Hình minh họa câu hỏi" />
+              <div class="rpg-q-meta" id="gameQMeta">
+                <div class="rpg-q-badges">
+                  <span class="rpg-qnum-pill" id="gameQNumBadge">Path of Medicine</span>
+                  <span class="rpg-diff-pill medium hidden" id="gameDiffBadge">Thông hiểu • 50s</span>
+                  <span id="gameSourceBadge"></span>
+                </div>
+                <span class="wg-score-pop hidden" id="gameScorePop"></span>
+              </div>
+              <div id="gameQuestion" data-i18n="game_intro">Nhấn "Bắt đầu ca trực" để khám phá Path of Medicine!</div>
+              <div class="q-media-wrap-center">
+                <div class="q-media-wrap hidden" id="gameImgWrap">
+                  <img id="gameQuestionImg" class="q-media-img" alt="Hình minh họa câu hỏi" onclick="openImgZoom(this.src)" />
+                  <span class="q-media-hint" id="gameImgHint">🔍 Bấm vào ảnh để phóng to</span>
+                </div>
+              </div>
               <div class="rpg-opts" id="gameOptions"></div>
               <div class="rpg-exp" id="gameExplain"></div>
-              <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap; margin-top:0.8rem;">
+              <div style="display:flex; gap:0.5rem; justify-content:center; flex-wrap:wrap; margin-top:0.9rem;">
                 <button class="btn-primary" id="gameActionBtn" onclick="nextQuestion()" data-i18n="game_start">Bắt đầu ca trực</button>
                 <button class="btn-secondary hidden" id="gameWikiBtn" onclick="openWikiForGameQuestion()" data-i18n="game_wiki">📖 Tra lý thuyết câu này</button>
               </div>
@@ -699,6 +792,12 @@
     </div>
   </div>
 
+  <!-- IMAGE LIGHTBOX ZOOM MODAL -->
+  <div class="img-zoom-overlay" id="imgZoomModal" onclick="if(event.target===this)closeImgZoom()">
+    <button class="img-zoom-close" onclick="closeImgZoom()" title="Đóng">×</button>
+    <img id="imgZoomTarget" alt="Phóng to hình minh họa" />
+  </div>
+
   <!-- API KEY & SHARED AI CONFIG MODAL (OWNER ONLY) -->
   <div class="modal-overlay" id="apiKeyModal" onclick="if(event.target===this)closeApiKeyModal()">
     <div class="glass" style="max-width:480px; width:100%; padding:1.4rem;">
@@ -794,10 +893,17 @@
     const CERT_TARGET = 200;
     let gameLevel = 1, gameScore = 0, gameStreak = 0, gameCorrect = 0, gameAttempted = 0, gameCertUnlocked = false;
     let playerGender = 'female', remain5050 = 2, remainAdrenaline = 2;
-    let gameTimer = null, remTime = 30, answered = true, gameActive = false;
+    let gameTimer = null, remTime = 30, qMaxTime = 30, qTimedOutPractice = false, answered = true, gameActive = false;
+    let gameTimerMode = (() => {
+      const s = localStorage.getItem('bioquest_timer_mode');
+      return (s === 'strict' || s === 'off' || s === 'practice') ? s : 'practice';
+    })();
+    let gameSfxEnabled = localStorage.getItem('bioquest_game_sfx') !== '0';
+    let lastScoreDeltaHtml = '';
     let currentGameQuestion = null, lastGameTerm = 'abo', lastGameImg = '';
     let gameAnimRunning = false;
     let libImageQuestions = [];
+    let gameParticles = [];
 
     // Chat
     let chatSessions = [], activeChatId = null, pendingChatImage = null, chatBusy = false;
@@ -1304,6 +1410,57 @@
       const div = document.createElement('div');
       div.innerHTML = formatBioText(raw, false);
       return (div.textContent || div.innerText || '').trim();
+    }
+
+    // Strip duplicate leading question numbers ("Câu 5:", "Question 12.", "[Lớp 12] Câu 1:")
+    function stripQuestionPrefix(raw) {
+      let s = String(raw || '').trim();
+      for (let pass = 0; pass < 3; pass++) {
+        const before = s;
+        s = s.replace(/^(\[(?:Lớp|Grade)[^\]]*\]\s*)/i, '$1');
+        // Strip leading "Câu X:" / "Question X:" (optionally right after a [Lớp ...] tag)
+        s = s.replace(/^(\[(?:Lớp|Grade)[^\]]*\]\s*)(?:Câu|Question|Bài|Q)\s*\d+\s*[:.)\-]?\s*/i, '$1');
+        s = s.replace(/^(?:Câu|Question|Bài|Q)\s*\d+\s*[:.)\-]?\s*/i, '');
+        if (s === before) break;
+      }
+      return s.trim();
+    }
+
+    // Format question stem: strips duplicate prefix + formats LaTeX/Unicode + splits numbered statements (1)(2)(3)... cleanly
+    function formatQuestionStem(raw) {
+      const cleaned = stripQuestionPrefix(raw);
+      let h = formatBioText(cleaned, true);
+      // Break inline "(1) ... (2) ... (3) ..." into clean readable lines when >= 2 numbered items exist
+      const stmtMatches = cleaned.match(/\(\d{1,2}\)\s+/g);
+      if (stmtMatches && stmtMatches.length >= 2) {
+        h = h.replace(/(\s|^|\<br\>)(?=\(\d{1,2}\)\s+)/g, '<br><span class="bio-stmt">');
+        // Ensure each opened bio-stmt span closes cleanly before next <br>
+        const parts = h.split('<br><span class="bio-stmt">');
+        if (parts.length > 1) {
+          h = parts[0] + parts.slice(1).map((p) => {
+            // Split closing question prompt like "Có bao nhiêu..." / "Số phát biểu đúng..." onto its own line
+            const tailMatch = p.match(/(\s+(?:(?:Có bao nhiêu|Số (?:kết luận|phát biểu|nhận định|ý|phương án)|Trong các (?:phát biểu|kết luận|nhận định)|How many|Which of the following)[^<]{0,160}\??))$/i);
+            if (tailMatch) {
+              const body = p.slice(0, p.length - tailMatch[1].length).trim();
+              return `<span class="bio-stmt">${body}</span><div style="margin-top:0.35rem;font-weight:700;">${tailMatch[1].trim()}</div>`;
+            }
+            return `<span class="bio-stmt">${p.trim()}</span>`;
+          }).join('');
+        }
+      }
+      return h;
+    }
+
+    function openImgZoom(src) {
+      if (!src) return;
+      const modal = document.getElementById('imgZoomModal');
+      const img = document.getElementById('imgZoomTarget');
+      if (!modal || !img) return;
+      img.src = src;
+      modal.classList.add('open');
+    }
+    function closeImgZoom() {
+      document.getElementById('imgZoomModal')?.classList.remove('open');
     }
     const userKey = () => (currentUser?.uid || currentUser?.email || 'guest').replace(/[^a-zA-Z0-9_-]/g, '_');
     const isOwner = () => Boolean(currentUser?.email && currentUser.email.toLowerCase() === OWNER_EMAIL.toLowerCase());
@@ -2174,8 +2331,8 @@
             <span><strong>${escapeHtml(m.source)}</strong> • <span class="cat-pill">${escapeHtml(topicName(m.topic))}</span> • ${isEn() ? `Missed ${m.count || 1}x` : `Sai ${m.count || 1} lần`}</span>
             <span>${m.reviewed ? (isEn() ? '✅ Reviewed' : '✅ Đã ôn') : (isEn() ? '⏳ Pending' : '⏳ Chưa ôn')}</span>
           </div>
-          <h4>${formatBioText(m.question)}</h4>
-          ${m.imageUrl ? `<img src="${escapeHtml(m.imageUrl)}" class="q-media-img" alt="Question image"/>` : ''}
+          <h4 class="mistake-q-stem">${formatQuestionStem(m.question)}</h4>
+          ${m.imageUrl ? `<img src="${escapeHtml(m.imageUrl)}" class="q-media-img" alt="Question image" onclick="openImgZoom(this.src)"/>` : ''}
           <div class="mistake-diff">
             <div class="diff-bad"><strong>${isEn() ? 'Your answer:' : 'Bạn chọn:'}</strong> ${formatBioText(m.userAnswer || (isEn() ? '(Blank)' : '(Trống)'))}</div>
             <div class="diff-good"><strong>${isEn() ? 'Correct answer:' : 'Đáp án đúng:'}</strong> ${formatBioText(m.correctAnswer || '')}</div>
@@ -2596,13 +2753,13 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
     }
 
     function normalizeQuestionKey(text) {
-      return stripDiacritics(String(text || '').toLowerCase())
+      return stripDiacritics(stripQuestionPrefix(String(text || '')).toLowerCase())
         .replace(/\[(l[oơ]p|grade)\s*\d+[^\]]*\]/gi, ' ')
-        .replace(/^(cau|q)\s*\d+\s*[:.)\-]?\s*/i, '')
+        .replace(/\b(?:cau|q|bai|question)\s*\d+\s*[:.)\-]?\s*/gi, ' ')
         .replace(/\bdanh\s*do\s*[:\-]?\s*/gi, '')
         .replace(/[^a-z0-9]+/g, ' ')
         .trim()
-        .slice(0, 200);
+        .slice(0, 220);
     }
 
     function canonicalTokenSet(text) {
@@ -2903,18 +3060,49 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
       }
     }
 
-    // ===== AI AUTO-CROP HELPERS (tự cắt riêng hình vẽ/sơ đồ/bảng/đoạn câu hỏi, không bê nguyên 1 trang) =====
+    // ===== AI AUTO-CROP HELPERS & ANSWER-KEY JUNK FILTER =====
+    function isTrashLibraryQuestion(q) {
+      if (!q || !q.q) return true;
+      const text = stripDiacritics(String(q.q).toLowerCase());
+      // Block questions mistakenly extracted from answer-key sheets / exam cover headers / exam codes
+      const junkPatterns = [
+        /bang\s*dap\s*an/,
+        /phieu\s*tra\s*loi/,
+        /ma\s*de\s*\d{2,5}.*dap\s*an/,
+        /dap\s*an\s*(?:chinh\s*xac\s*)?(?:cho|cua)?\s*cau\s*(?:hoi\s*)?(?:so\s*)?\d+\s*la\s*gi/,
+        /ma\s*de\s*thi/,
+        /so\s*bao\s*danh/,
+        /thi\s*sinh\s*khong\s*duoc\s*su\s*dung\s*tai\s*lieu/,
+        /thoi\s*gian\s*lam\s*bai.*\d+\s*phut/,
+        /truong\s*thpt.*ma\s*de/
+      ];
+      if (junkPatterns.some((re) => re.test(text))) return true;
+      // Reject options that are solely single letters A/B/C/D (typically extracted from answer keys!)
+      if (Array.isArray(q.opts) && q.opts.length === 4) {
+        const allSingleLetters = q.opts.every((o) => /^[A-D]$/i.test(String(o || '').trim()));
+        if (allSingleLetters && (text.includes('dap an') || text.includes('ma de') || text.includes('cau hoi so'))) return true;
+      }
+      // Reject ultra-short broken stems
+      if (stripQuestionPrefix(q.q).length < 12) return true;
+      return false;
+    }
+
     function isValidCropBox(box) {
       if (!Array.isArray(box) || box.length !== 4) return false;
       const [ymin, xmin, ymax, xmax] = box.map(Number);
       if (![ymin, xmin, ymax, xmax].every(Number.isFinite)) return false;
       const h = ymax - ymin, w = xmax - xmin;
       if (ymin < 0 || xmin < 0 || ymax > 1000 || xmax > 1000) return false;
-      if (w < 60 || h < 50) return false;
+      // Reject tiny slivers and full-page boxes
+      if (w < 90 || h < 70) return false;
+      if (w > 820 && h > 820) return false;
+      // Reject absurdly skinny vertical/horizontal strips (e.g., cropped "5010" exam-code column!)
+      const aspect = w / h;
+      if (aspect < 0.28 || aspect > 6.0) return false;
       return true;
     }
 
-    function cropBlobToDataUrl(blob, box, padRatio = 0.025) {
+    function cropBlobToDataUrl(blob, box, padRatio = 0.045) {
       return new Promise((res, rej) => {
         if (!blob || !isValidCropBox(box)) { rej(new Error('Invalid crop input')); return; }
         const [ymin, xmin, ymax, xmax] = box.map(Number);
@@ -2927,23 +3115,26 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
             let y1 = (ymin / 1000) * natH;
             let x2 = (xmax / 1000) * natW;
             let y2 = (ymax / 1000) * natH;
-            const padX = (x2 - x1) * padRatio + 8;
-            const padY = (y2 - y1) * padRatio + 8;
+            // Generous safe margin so edge labels like [1], [2], [3], [4] and axes are NEVER sliced off
+            const padX = Math.max(14, (x2 - x1) * padRatio + 10);
+            const padY = Math.max(14, (y2 - y1) * padRatio + 10);
             x1 = Math.max(0, Math.floor(x1 - padX));
             y1 = Math.max(0, Math.floor(y1 - padY));
             x2 = Math.min(natW, Math.ceil(x2 + padX));
             y2 = Math.min(natH, Math.ceil(y2 + padY));
-            const cw = Math.max(16, x2 - x1);
-            const ch = Math.max(16, y2 - y1);
-            const scale = Math.min(1, 960 / Math.max(cw, ch));
+            const cw = Math.max(24, x2 - x1);
+            const ch = Math.max(24, y2 - y1);
+            const scale = Math.min(1.5, 1100 / Math.max(cw, ch));
             const canvas = document.createElement('canvas');
-            canvas.width = Math.max(16, Math.round(cw * scale));
-            canvas.height = Math.max(16, Math.round(ch * scale));
+            canvas.width = Math.max(24, Math.round(cw * scale));
+            canvas.height = Math.max(24, Math.round(ch * scale));
             const ctx = canvas.getContext('2d');
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             ctx.drawImage(img, x1, y1, cw, ch, 0, 0, canvas.width, canvas.height);
-            const outUrl = canvas.toDataURL('image/jpeg', 0.86);
+            const outUrl = canvas.toDataURL('image/jpeg', 0.9);
             URL.revokeObjectURL(objUrl);
             res(outUrl);
           } catch (err) {
@@ -2980,6 +3171,7 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
               const gImg = document.getElementById('gameQuestionImg');
               if (gImg && currentGameQuestion?.imgRef && cropCacheKeyFor(currentGameQuestion.imgRef) === cKey) {
                 gImg.src = croppedUrl;
+                document.getElementById('gameImgWrap')?.classList.remove('hidden');
                 gImg.classList.remove('hidden');
               }
             }).catch(() => {});
@@ -3006,17 +3198,17 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
           a.blobs.forEach((b, i) => libraryImageUrls.push({ title: a.title, assetId: a.id, imgIdx: i, url: getAssetUrl(`${a.id}_${i}`, b) }));
           if (Array.isArray(a.extractedQuestions)) {
             a.extractedQuestions.forEach((q) => {
-              if (q && q.q && Array.isArray(q.opts) && q.opts.length === 4 && Number.isInteger(q.ans)) {
+              if (q && q.q && Array.isArray(q.opts) && q.opts.length === 4 && Number.isInteger(q.ans) && !isTrashLibraryQuestion(q)) {
                 const idx = Math.min(Math.max(0, q.imgIdx || 0), Math.max(0, a.blobs.length - 1));
                 const cropBox = (q.hasFigure !== false && isValidCropBox(q.cropBox)) ? q.cropBox.map((n) => Math.round(Number(n))) : null;
-                const isCroppedBig = cropBox && ((cropBox[3] - cropBox[1]) > 820 && (cropBox[2] - cropBox[0]) > 820);
-                const finalBox = (cropBox && !isCroppedBig) ? cropBox : null;
+                const cleanQ = stripQuestionPrefix(q.q);
                 libImageQuestions.push({
                   ...q,
-                  imgRef: finalBox ? { assetId: a.id, imgIdx: idx, cropBox: finalBox } : null,
-                  croppedImg: finalBox ? (q.croppedImg || '') : '',
+                  q: cleanQ,
+                  imgRef: cropBox ? { assetId: a.id, imgIdx: idx, cropBox } : null,
+                  croppedImg: cropBox ? (q.croppedImg || '') : '',
                   img: '',
-                  sourceTag: finalBox ? (isEn() ? 'Library Img' : 'Ảnh Thư viện') : (isEn() ? 'Library' : 'Thư viện')
+                  sourceTag: cropBox ? (isEn() ? 'Library Img' : 'Ảnh Thư viện') : (isEn() ? 'Library' : 'Thư viện')
                 });
               }
             });
@@ -3040,32 +3232,41 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
         try {
           const im = await compressImageFile(a.blobs[i], 1280, 0.82);
           const prompt = `Quan sát kỹ hình ảnh trang đề / tư liệu Sinh học này.
+QUY TẮC LỌC RÁC BẮT BUỘC:
+- Nếu ảnh là TRANG BÌA, HƯỚNG DẪN, BẢNG ĐÁP ÁN, PHIẾU TRẢ LỜI, hoặc chỉ chứa MÃ ĐỀ (5010, made, bảng A/B/C/D): TRẢ VỀ MẢNG RỖNG [] NGAY!
+- BỎ QUA mọi câu hỏi bị thiếu dữ kiện, thiếu hình minh họa cần thiết, chữ mờ không đọc rõ, hoặc không thể tự giải độc lập.
+- KHÔNG ghi tiền tố "Câu 1:", "Câu 5:", "Question 2:" ở đầu trường "q".
+- Tự kiểm chứng lại tính chính xác khoa học giữa dữ kiện đề, hình vẽ và opts[ans] trước khi trả về.
+
 NHIỆM VỤ:
-1) Nếu trong ảnh có sẵn câu hỏi trắc nghiệm: giữ nguyên nội dung câu hỏi & đáp án (chỉ chuẩn hóa chữ rõ ràng).
-2) Nếu là hình vẽ/sơ đồ/bảng số liệu không có sẵn câu hỏi: hãy TỰ TẠO 1 câu hỏi trắc nghiệm Sinh học THPT hay bám sát trực tiếp hình ảnh đó.
-3) CẮT ẢNH TỰ ĐỘNG RẤT QUAN TRỌNG (KHÔNG bê nguyên cả trang & KHÔNG gắn ảnh cho câu lý thuyết suông!):
-   - Chỉ khi câu hỏi THẬT SỰ CÓ HÌNH MINH HỌA riêng (sơ đồ, phả hệ, đồ thị, bảng số liệu, ảnh kính hiển vi, cấu trúc phân tử...) mới đặt "hasFigure": true và trả "cropBox": [ymin, xmin, ymax, xmax] (0–1000) khoanh VỪA KHÍT riêng phần hình đó.
-   - Nếu là câu LÝ THUYẾT SUÔNG hoặc bài tập chỉ có chữ (không có hình vẽ/sơ đồ/bảng riêng), BẮT BUỘC đặt "hasFigure": false và "cropBox": null!
+1) Nếu trong ảnh có sẵn câu hỏi trắc nghiệm ĐẦY ĐỦ DỮ KIỆN & ĐỌC RÕ: giữ nguyên nội dung câu hỏi & 4 đáp án (chuẩn hóa chữ sạch đẹp).
+2) Nếu là hình vẽ/sơ đồ/bảng số liệu rõ ràng (đầy đủ chú thích): tạo 1 câu hỏi Sinh học THPT chính xác bám sát trực tiếp hình đó.
+3) CẮT ẢNH CHÍNH XÁC TUYỆT ĐỐI (cực kỳ quan trọng!):
+   - Chỉ khi câu hỏi THẬT SỰ CÓ HÌNH MINH HỌA riêng (sơ đồ, phả hệ, đồ thị, bảng số liệu, ảnh kính hiển vi, cấu trúc phân tử/neuron/gene...) mới đặt "hasFigure": true và trả "cropBox": [ymin, xmin, ymax, xmax] (0–1000).
+   - "cropBox" PHẢI bao TRỌN VẸN 100% hình vẽ + MỌI chú thích, mũi tên, số [1] [2] [3] [4], tên trục, tiêu đề/ghi chú của hình — KHÔNG ĐƯỢC CẮT MẤT BẤT KỲ NHÃN NÀO ở rìa trái/phải/trên/dưới!
+   - Đồng thời LOẠI BỎ các dòng chữ đề bài không thuộc hình nằm phía trên/dưới hình.
+   - Nếu là câu LÝ THUYẾT SUÔNG hoặc bài tập chỉ có chữ, BẮT BUỘC đặt "hasFigure": false và "cropBox": null!
 ${langRule()}
 ${BIO_NO_LATEX_RULE}
-Trả về JSON mảng (1–2 câu): [{"q":"...","opts":["...","...","...","..."],"ans":2,"correctText":"<chép chính xác nội dung đáp án đúng trong opts>","exp":"...","topic":"abo|mendel|morgan|molecular|physiology|ecology","hasFigure":true,"cropBox":[ymin,xmin,ymax,xmax]}]
+Trả về JSON mảng (0–2 câu; trả [] nếu ảnh là bảng đáp án hoặc không có câu hỏi đạt chuẩn):
+[{"q":"<không ghi Câu X:>","opts":["...","...","...","..."],"ans":2,"correctText":"<chép chính xác nội dung đáp án đúng trong opts>","exp":"<giải thích rõ từng bước>","topic":"abo|mendel|morgan|molecular|physiology|ecology","hasFigure":true,"cropBox":[ymin,xmin,ymax,xmax]}]
 LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ngẫu nhiên 0/1/2/3 và đảm bảo opts[ans] === correctText khớp tuyệt đối với giải thích.`;
           const arr = parseRobustJson(await callGeminiAPI([
             { text: prompt },
             { inline_data: { mime_type: im.mimeType, data: im.base64 } }
-          ], false, 1800, true));
+          ], false, 2000, true));
           if (Array.isArray(arr)) {
             for (const q of arr) {
               if (!q?.q || !Array.isArray(q.opts) || q.opts.length !== 4) continue;
+              q.q = stripQuestionPrefix(q.q);
+              if (isTrashLibraryQuestion(q)) continue;
               reconcileQuestionAnswer(q);
               if (!Number.isInteger(q.ans) || q.ans < 0 || q.ans > 3) continue;
-              // Only crop when the question genuinely has a figure (not pure text theory or full page >82% area)
+              // Only crop when the question genuinely has a well-formed figure (reject full pages & skinny strips)
               let validBox = null;
               if (q.hasFigure !== false && isValidCropBox(q.cropBox)) {
                 const [y1, x1, y2, x2] = q.cropBox.map(Number);
-                if (!((x2 - x1) > 820 && (y2 - y1) > 820)) {
-                  validBox = [Math.round(y1), Math.round(x1), Math.round(y2), Math.round(x2)];
-                }
+                validBox = [Math.round(y1), Math.round(x1), Math.round(y2), Math.round(x2)];
               }
               let croppedImg = '';
               if (validBox) {
@@ -3859,6 +4060,34 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
       }
     }
 
+    async function removeExtractedQuestion(assetId, qIdx) {
+      if (!requireOwner()) return;
+      const a = privateAssets.find((x) => x.id === assetId);
+      if (!a || !Array.isArray(a.extractedQuestions)) return;
+      a.extractedQuestions.splice(qIdx, 1);
+      a.updatedAt = Date.now();
+      await idbPut(a);
+      await pushAssetMetaToCloud({ ...a, extractedQuestions: a.extractedQuestions.map(({ croppedImg, ...rest }) => rest) });
+      rebuildCorpus();
+      renderLibrary();
+      showToast('Đã bỏ câu hỏi khỏi bộ tư liệu.');
+    }
+
+    async function cleanTrashExtractedQuestions(assetId) {
+      if (!requireOwner()) return;
+      const a = privateAssets.find((x) => x.id === assetId);
+      if (!a || !Array.isArray(a.extractedQuestions)) return;
+      const before = a.extractedQuestions.length;
+      a.extractedQuestions = a.extractedQuestions.filter((q) => !isTrashLibraryQuestion(q)).map((q) => ({ ...q, q: stripQuestionPrefix(q.q) }));
+      const removed = before - a.extractedQuestions.length;
+      a.updatedAt = Date.now();
+      await idbPut(a);
+      await pushAssetMetaToCloud({ ...a, extractedQuestions: a.extractedQuestions.map(({ croppedImg, ...rest }) => rest) });
+      rebuildCorpus();
+      renderLibrary();
+      showToast(removed ? `Đã lọc bỏ ${removed} câu rác / bảng đáp án!` : 'Tất cả câu hỏi trong mục đều hợp lệ.');
+    }
+
     async function deleteLibraryAsset(id) {
       if (!requireOwner()) return;
       askInAppSave('Xóa toàn bộ mục tài liệu này khỏi Thư Viện Đề?', async () => {
@@ -4046,6 +4275,27 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
                   </div>`
                 : `<div style="color:var(--text-soft);font-size:0.84rem;">${isEn() ? 'No images in this set.' : 'Mục này chưa có ảnh nào.'}</div>`)
             : `<pre style="white-space:pre-wrap;font-size:0.82rem;margin-top:0.5rem;">${escapeHtml((a.text || (isEn() ? '(Click Preview to open original file)' : '(Nhấn "Xem ngay" để mở file gốc)')).slice(0, 1000))}</pre>`}
+          ${owner && Array.isArray(a.extractedQuestions) && a.extractedQuestions.length ? `
+            <details class="lib-q-review">
+              <summary style="cursor:pointer;font-weight:700;font-size:0.84rem;color:var(--accent-text);">
+                🔎 Duyệt câu hỏi đã tách (${a.extractedQuestions.length} câu) — bấm để kiểm tra ảnh cắt & bỏ câu lỗi
+              </summary>
+              <div style="margin:0.45rem 0;">
+                <button class="lib-mini-btn" data-aid="${safeId}" onclick="cleanTrashExtractedQuestions(this.dataset.aid)">🧹 Tự lọc câu rác / bảng đáp án</button>
+              </div>
+              ${a.extractedQuestions.map((eq, qi) => {
+                const eqImg = eq.croppedImg || resolveQuestionImageUrl({ ...eq, imgRef: isValidCropBox(eq.cropBox) ? { assetId: a.id, imgIdx: eq.imgIdx || 0, cropBox: eq.cropBox } : null });
+                const isJunk = isTrashLibraryQuestion(eq);
+                return `<div class="lib-q-item" style="${isJunk ? 'opacity:0.6;' : ''}">
+                  ${eqImg ? `<img src="${escapeHtml(eqImg)}" alt="Crop" onclick="openImgZoom(this.src)" />` : ''}
+                  <div style="flex:1;min-width:0;">
+                    <div>${isJunk ? '<span class="source-tag" style="background:rgba(225,29,72,0.16);color:var(--rose);margin-left:0;">Đã chặn rác</span> ' : ''}<strong>${qi + 1}.</strong> ${formatBioText(stripQuestionPrefix(eq.q))}</div>
+                    <div style="color:var(--accent-text);font-size:0.78rem;margin-top:0.2rem;">✓ ${formatBioText(eq.opts?.[eq.ans] || '')}</div>
+                  </div>
+                  <button class="lib-mini-btn danger" data-aid="${safeId}" onclick="removeExtractedQuestion(this.dataset.aid, ${qi})">🗑️ Bỏ</button>
+                </div>`;
+              }).join('')}
+            </details>` : ''}
         </div>
       </div>`;
     }
@@ -4567,8 +4817,8 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
         const qTxt = isEn() ? (q.q_en || q.q) : q.q;
         const opts = isEn() ? (q.opts_en || q.opts) : q.opts;
         return `
-        <div class="glass question-item"><strong>${isEn() ? 'Q' : 'Câu'} ${i + 1}.</strong>${renderSourceTag(q.sourceTag)} ${formatBioText(qTxt)}
-          ${liveImg ? `<img src="${escapeHtml(liveImg)}" ${cropKey ? `data-crop-key="${escapeHtml(cropKey)}"` : ''} class="q-media-img" alt="Question image"/>` : (cropKey && q.imgRef?.cropBox ? `<img data-crop-key="${escapeHtml(cropKey)}" class="q-media-img hidden" alt="Cropped figure"/>` : '')}
+        <div class="glass question-item"><div class="exam-q-stem"><strong>${isEn() ? 'Q' : 'Câu'} ${i + 1}.</strong>${renderSourceTag(q.sourceTag)} ${formatQuestionStem(qTxt)}</div>
+          ${liveImg ? `<img src="${escapeHtml(liveImg)}" ${cropKey ? `data-crop-key="${escapeHtml(cropKey)}"` : ''} class="q-media-img" alt="Question image" onclick="openImgZoom(this.src)"/>` : (cropKey && q.imgRef?.cropBox ? `<img data-crop-key="${escapeHtml(cropKey)}" class="q-media-img hidden" alt="Cropped figure" onclick="openImgZoom(this.src)"/>` : '')}
           <div class="mcq-opts">${opts.map((o, oi) => `<label><input type="radio" name="mcq_${i}" value="${oi}" ${prevMcq.get(`mcq_${i}`) === String(oi) ? 'checked' : ''} /> ${String.fromCharCode(65 + oi)}. ${formatBioText(o)}</label>`).join('')}</div>
           <div class="exam-solution-box" id="sol_mcq_${i}" ${thptSubmitted ? 'style="display:block;"' : ''}>${isEn() ? 'Answer' : 'Đáp án đúng'}: ${String.fromCharCode(65 + q.ans)}. ${formatBioText(opts[q.ans])}</div>
         </div>`;
@@ -4577,7 +4827,7 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
         const leadTxt = isEn() ? (g.lead_en || g.lead) : g.lead;
         const items = isEn() ? (g.items_en || g.items) : g.items;
         return `
-        <div class="glass question-item"><strong>${isEn() ? 'Q' : 'Câu'} ${gi + 1}.</strong>${renderSourceTag(g.sourceTag)} ${formatBioText(leadTxt)}
+        <div class="glass question-item"><div class="exam-q-stem"><strong>${isEn() ? 'Q' : 'Câu'} ${gi + 1}.</strong>${renderSourceTag(g.sourceTag)} ${formatQuestionStem(leadTxt)}</div>
           ${items.map((it, ii) => `<div class="tf-row"><span>${formatBioText(it)}</span><span><label><input type="radio" name="tf_${gi}_${ii}" value="true" ${prevTf.get(`tf_${gi}_${ii}`) === 'true' ? 'checked' : ''}/> ${isEn() ? 'True' : 'Đúng'}</label> <label><input type="radio" name="tf_${gi}_${ii}" value="false" ${prevTf.get(`tf_${gi}_${ii}`) === 'false' ? 'checked' : ''}/> ${isEn() ? 'False' : 'Sai'}</label></span></div>`).join('')}
           <div class="exam-solution-box" id="sol_tf_${gi}" ${thptSubmitted ? 'style="display:block;"' : ''}>${isEn() ? 'Key' : 'Khóa'}: ${g.keys.map((k, idx) => `${String.fromCharCode(97 + idx)}=${k ? (isEn() ? 'True' : 'Đúng') : (isEn() ? 'False' : 'Sai')}`).join(', ')}</div>
         </div>`;
@@ -4585,7 +4835,7 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
       html += `<h3 class="text-emerald" style="margin:1.1rem 0 0.6rem;">${isEn() ? 'PART III. Short Answer — Hard & tricky (6 Qs • 1.5 pts)' : 'PHẦN III. Điền số ngắn — Khó & đánh đố (6 câu • 1,5 điểm)'}</h3>` + shorts.map((q, si) => {
         const qTxt = isEn() ? (q.q_en || q.q) : q.q;
         return `
-        <div class="glass question-item"><strong>${isEn() ? 'Q' : 'Câu'} ${si + 1}.</strong>${renderSourceTag(q.sourceTag)} ${formatBioText(qTxt)}<br>
+        <div class="glass question-item"><div class="exam-q-stem"><strong>${isEn() ? 'Q' : 'Câu'} ${si + 1}.</strong>${renderSourceTag(q.sourceTag)} ${formatQuestionStem(qTxt)}</div>
           <input class="short-input" style="margin-top:0.45rem;" id="short_${si}" inputmode="decimal" value="${escapeHtml(prevShort.get(`short_${si}`) || '')}" placeholder="${isEn() ? 'Enter number...' : 'Nhập số...'}" />
           <div class="exam-solution-box" id="sol_short_${si}" ${thptSubmitted ? 'style="display:block;"' : ''}>${isEn() ? 'Answer' : 'Đáp án'}: ${q.ans}</div>
         </div>`;
@@ -4909,7 +5159,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
         if (collectedMcqs.length) {
           html += `<h3 class="text-emerald" style="margin:0.6rem 0;">PHẦN I. Trắc nghiệm (${collectedMcqs.length} câu)</h3>` + collectedMcqs.map((q, i) => `
             <div class="glass question-item">
-              <strong>Câu ${i + 1}.</strong> ${formatBioText(q.q)}
+              <div class="exam-q-stem"><strong>Câu ${i + 1}.</strong> ${formatQuestionStem(q.q)}</div>
               <div class="mcq-opts">${(q.opts || []).map((o, oi) => `<label><input type="radio" name="mx_mcq_${i}" value="${oi}"/> ${String.fromCharCode(65 + oi)}. ${formatBioText(o)}</label>`).join('')}</div>
               <div class="exam-solution-box" id="sol_mx_mcq_${i}">Khóa: ${String.fromCharCode(65 + (q.ans ?? 0))}. ${formatBioText(q.opts?.[q.ans] || '')}${q.exp ? `<br>💡 ${formatBioText(q.exp, true)}` : ''}</div>
             </div>`).join('');
@@ -4917,7 +5167,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
         if (collectedTfs.length) {
           html += `<h3 class="text-emerald" style="margin:1.1rem 0 0.6rem;">PHẦN II. Đúng / Sai (${collectedTfs.length} câu)</h3>` + collectedTfs.map((g, gi) => `
             <div class="glass question-item">
-              <strong>Câu ${gi + 1}.</strong> ${formatBioText(g.lead)}
+              <div class="exam-q-stem"><strong>Câu ${gi + 1}.</strong> ${formatQuestionStem(g.lead)}</div>
               ${g.items.map((it, ii) => `<div class="tf-row"><span>${formatBioText(it)}</span><span><label><input type="radio" name="mx_tf_${gi}_${ii}" value="true"/> Đúng</label> <label><input type="radio" name="mx_tf_${gi}_${ii}" value="false"/> Sai</label></span></div>`).join('')}
               <div class="exam-solution-box" id="sol_mx_tf_${gi}">Khóa: ${g.keys.map((k, idx) => `${String.fromCharCode(97 + idx)}=${k ? 'Đúng' : 'Sai'}`).join(', ')}${g.exp ? `<br>💡 ${formatBioText(g.exp, true)}` : ''}</div>
             </div>`).join('');
@@ -4925,7 +5175,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
         if (collectedShorts.length) {
           html += `<h3 class="text-emerald" style="margin:1.1rem 0 0.6rem;">PHẦN III. Điền số ngắn (${collectedShorts.length} câu)</h3>` + collectedShorts.map((q, si) => `
             <div class="glass question-item">
-              <strong>Câu ${si + 1}.</strong> ${formatBioText(q.q)}<br>
+              <div class="exam-q-stem"><strong>Câu ${si + 1}.</strong> ${formatQuestionStem(q.q)}</div>
               <input class="short-input" style="margin-top:0.45rem;" id="mx_short_${si}" inputmode="decimal" placeholder="Nhập số..." />
               <div class="exam-solution-box" id="sol_mx_short_${si}">Đáp án: ${q.ans}${q.exp ? `<br>💡 ${formatBioText(q.exp, true)}` : ''}</div>
             </div>`).join('');
@@ -5020,6 +5270,143 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
       { q: '[Lớp 12 • Vừa] Vi khuẩn phản nitrat hóa đóng vai trò nào trong chu trình nitơ?', q_en: '[Grade 12 • Medium] What role do denitrifying bacteria play in the nitrogen cycle?', opts: ['Cố định N₂ thành NH₄⁺', 'Chuyển NO₃⁻ trở lại khí N₂ bay vào khí quyển', 'Chuyển NH₄⁺ thành NO₂⁻', 'Tổng hợp trực tiếp protein từ N₂'], opts_en: ['Fix N₂ into NH₄⁺', 'Convert nitrate (NO₃⁻) back into atmospheric N₂ gas', 'Oxidize NH₄⁺ to NO₂⁻', 'Make protein directly from N₂'], ans: 1, exp: 'Phản nitrat hóa diễn ra trong điều kiện kị khí, hoàn trả nitơ dạng khí về khí quyển.', exp_en: 'Under anaerobic conditions, denitrifiers reduce nitrate to N₂ gas.', topic: 'ecology', img: '', sourceTag: 'Lớp 12' }
     ];
 
+    // ===== WEB AUDIO SFX (zero external MP3s, works offline everywhere) =====
+    let _audioCtx = null;
+    function getAudioCtx() {
+      if (!_audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) _audioCtx = new AC();
+      }
+      if (_audioCtx && _audioCtx.state === 'suspended') {
+        _audioCtx.resume().catch(() => {});
+      }
+      return _audioCtx;
+    }
+
+    function playTone(freq, startOffset, duration, type = 'sine', gainVal = 0.14) {
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const t = ctx.currentTime + startOffset;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(gainVal, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + duration + 0.02);
+      } catch (_) {}
+    }
+
+    function playGameSfx(kind) {
+      if (!gameSfxEnabled) return;
+      try {
+        if (kind === 'correct') {
+          const boost = Math.min(gameStreak, 5) * 28;
+          playTone(523.25 + boost, 0, 0.14, 'triangle', 0.16);      // C5
+          playTone(659.25 + boost, 0.08, 0.15, 'triangle', 0.16);   // E5
+          playTone(783.99 + boost, 0.16, 0.22, 'triangle', 0.18);   // G5
+          if (gameStreak >= 3) playTone(1046.5 + boost, 0.24, 0.28, 'sine', 0.15); // C6 sparkle!
+        } else if (kind === 'wrong') {
+          playTone(300, 0, 0.14, 'sawtooth', 0.09);
+          playTone(235, 0.12, 0.24, 'triangle', 0.12);
+        } else if (kind === 'timeout') {
+          playTone(440, 0, 0.14, 'square', 0.07);
+          playTone(330, 0.16, 0.22, 'triangle', 0.1);
+        } else if (kind === 'tick') {
+          playTone(880, 0, 0.045, 'sine', 0.05);
+        } else if (kind === 'cert') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => playTone(f, idx * 0.11, 0.34, 'triangle', 0.16));
+        }
+      } catch (_) {}
+    }
+
+    function toggleGameSfx() {
+      gameSfxEnabled = !gameSfxEnabled;
+      localStorage.setItem('bioquest_game_sfx', gameSfxEnabled ? '1' : '0');
+      const btn = document.getElementById('btnGameSfx');
+      if (btn) btn.textContent = gameSfxEnabled ? (isEn() ? '🔊 Sound' : '🔊 Âm thanh') : (isEn() ? '🔇 Muted' : '🔇 Đã tắt');
+      if (gameSfxEnabled) playGameSfx('tick');
+    }
+
+    // ===== WAYGROUND-STYLE DYNAMIC TIMER & SCORING =====
+    function classifyQuestionTiming(q) {
+      if (!q) return { tier: 'medium', labelVi: 'Thông hiểu', labelEn: 'Medium', seconds: 50 };
+      const rawText = String(q.q || '');
+      const low = stripDiacritics(rawText.toLowerCase());
+      const hasImg = Boolean(q.img || q.croppedImg || (q.imgRef && isValidCropBox(q.imgRef.cropBox)));
+      const stmtCount = (rawText.match(/\(\d{1,2}\)\s+/g) || []).length;
+      const isCalc = /tinh|phan tram|%|ti le|xac suat|tan so|newton|atp|nucleotid|so tinh trung|so trung|so loai|bao nhieu|nguyen phan|giam phan|tu thu phan|hardy|hoan vi/i.test(low) || /\d+\s*(?:%|nu|bp|aa|nm|m|giay|phut)/.test(low);
+      const isHardTag = /\[(l[oơ]p|grade)[^\]]*(kho|hard|danh do)/i.test(low);
+      const isEasyTag = /\[(l[oơ]p|grade)[^\]]*(de|easy)/i.test(low);
+
+      if (stmtCount >= 3 || (isHardTag && (hasImg || isCalc || rawText.length > 180))) {
+        return { tier: 'hard', labelVi: 'Vận dụng cao', labelEn: 'Challenge', seconds: 120 };
+      }
+      if (isHardTag || hasImg || isCalc || rawText.length > 185 || stmtCount >= 2) {
+        return { tier: 'hard', labelVi: 'Vận dụng', labelEn: 'Application', seconds: 90 };
+      }
+      if (isEasyTag || (rawText.length < 115 && !hasImg && !isCalc)) {
+        return { tier: 'easy', labelVi: 'Nhận biết', labelEn: 'Recall', seconds: 30 };
+      }
+      return { tier: 'medium', labelVi: 'Thông hiểu', labelEn: 'Comprehension', seconds: 50 };
+    }
+
+    function setGameTimerMode(mode) {
+      gameTimerMode = (mode === 'strict' || mode === 'off' || mode === 'practice') ? mode : 'practice';
+      localStorage.setItem('bioquest_timer_mode', gameTimerMode);
+      if (gameActive && !answered) {
+        if (gameTimerMode === 'off') {
+          stopGameTimer();
+          qTimedOutPractice = false;
+        } else if (!gameTimer && remTime > 0) {
+          startGameTimer();
+        }
+      }
+      updateHud();
+    }
+
+    function updateWaygroundTimerBar() {
+      const fill = document.getElementById('wgTimerFill');
+      const timerPill = document.getElementById('hudTimer');
+      if (gameTimerMode === 'off') {
+        if (fill) { fill.style.width = '100%'; fill.className = 'wg-timer-fill off'; }
+        if (timerPill) { timerPill.textContent = '∞'; timerPill.classList.remove('warn'); }
+        return;
+      }
+      const denom = Math.max(1, qMaxTime);
+      const pct = Math.max(0, Math.min(100, (remTime / denom) * 100));
+      if (fill) {
+        fill.style.width = `${pct}%`;
+        fill.className = 'wg-timer-fill' + (pct <= 25 ? ' low' : (pct <= 52 ? ' mid' : ''));
+      }
+      if (timerPill) {
+        timerPill.textContent = qTimedOutPractice ? (isEn() ? '0s+' : 'Hết giờ') : `${Math.max(0, remTime)}s`;
+        timerPill.classList.toggle('warn', !answered && remTime <= Math.min(8, Math.ceil(denom * 0.2)));
+      }
+    }
+
+    function spawnConfettiBurst(count = 28) {
+      const colors = ['#10b981', '#38bdf8', '#facc15', '#fb7185', '#a78bfa', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+        const speed = 1.6 + Math.random() * 3.8;
+        gameParticles.push({
+          x: 272 + (Math.random() - 0.5) * 44,
+          y: 164 + (Math.random() - 0.5) * 18,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.6,
+          size: 3 + Math.random() * 3,
+          color: colors[i % colors.length],
+          life: 48 + Math.floor(Math.random() * 28)
+        });
+      }
+    }
+
     function setGender(g) {
       playerGender = g;
       syncGenderButtons();
@@ -5032,10 +5419,28 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
 
     function startGameTimer() {
       stopGameTimer();
+      if (gameTimerMode === 'off') {
+        updateWaygroundTimerBar();
+        return;
+      }
+      updateWaygroundTimerBar();
       gameTimer = setInterval(() => {
+        if (answered || !gameActive) { stopGameTimer(); return; }
         remTime = Math.max(0, remTime - 1);
-        document.getElementById('hudTimer').textContent = remTime + 's';
-        if (remTime <= 0) revealGameAnswer(-1, true);
+        updateWaygroundTimerBar();
+        if (remTime > 0 && remTime <= 5) playGameSfx('tick');
+        if (remTime <= 0) {
+          stopGameTimer();
+          if (gameTimerMode === 'strict') {
+            revealGameAnswer(-1, true);
+          } else {
+            // Wayground "Allow answers after time ends": no unfair lock, just remove speed bonus!
+            qTimedOutPractice = true;
+            playGameSfx('timeout');
+            updateWaygroundTimerBar();
+            showToast(isEn() ? 'Time up! You can still answer (no speed bonus).' : 'Hết giờ! Bạn vẫn được chọn đáp án (không cộng điểm tốc độ).');
+          }
+        }
       }, 1000);
     }
 
@@ -5049,7 +5454,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
       document.getElementById('hudStageTitle').textContent = isEn()
         ? `Stage ${stageIdx + 1}: ${stageNamesEn[stageIdx]}`
         : `Chặng ${stageIdx + 1}: ${stageNamesVi[stageIdx]}`;
-      document.getElementById('hudTimer').textContent = `${Math.max(0, remTime)}s`;
+      updateWaygroundTimerBar();
       document.getElementById('hudScore').textContent = `Score: ${gameScore}`;
       document.getElementById('hudStreak').textContent = `🔥 ${gameStreak}`;
       const progEl = document.getElementById('hudProgress');
@@ -5057,7 +5462,11 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
       document.getElementById('lbl5050').textContent = `(x${remain5050})`;
       document.getElementById('lblTime').textContent = `(x${remainAdrenaline})`;
       document.getElementById('life5050').disabled = remain5050 <= 0 || answered || !gameActive;
-      document.getElementById('lifeTime').disabled = remainAdrenaline <= 0 || answered || !gameActive;
+      document.getElementById('lifeTime').disabled = remainAdrenaline <= 0 || answered || !gameActive || gameTimerMode === 'off';
+      const modeSel = document.getElementById('gameTimerMode');
+      if (modeSel && modeSel.value !== gameTimerMode) modeSel.value = gameTimerMode;
+      const sfxBtn = document.getElementById('btnGameSfx');
+      if (sfxBtn) sfxBtn.textContent = gameSfxEnabled ? (isEn() ? '🔊 Sound' : '🔊 Âm thanh') : (isEn() ? '🔇 Muted' : '🔇 Đã tắt');
 
       // Update 200-correct-answer certificate progress bar
       const pct = Math.min(100, (gameCorrect / CERT_TARGET) * 100);
@@ -5150,11 +5559,45 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
       const qText = isEn() ? (q.q_en || q.q) : q.q;
       const opts = isEn() ? (q.opts_en || q.opts) : q.opts;
       const imgUrl = resolveQuestionImageUrl(q);
+      const timing = q._timing || classifyQuestionTiming(q);
+      q._timing = timing;
       lastGameTerm = q.topic;
       lastGameImg = imgUrl;
-      document.getElementById('gameQuestion').innerHTML = `${isEn() ? 'Q' : 'Câu'} ${gameLevel}:${renderSourceTag(q.sourceTag || 'Cơ bản')} ${formatBioText(qText)}`;
+
+      const qNumBadge = document.getElementById('gameQNumBadge');
+      if (qNumBadge) qNumBadge.textContent = `${isEn() ? 'Q' : 'Câu'} ${gameLevel}`;
+      const diffBadge = document.getElementById('gameDiffBadge');
+      if (diffBadge) {
+        diffBadge.className = `rpg-diff-pill ${timing.tier}`;
+        diffBadge.textContent = gameTimerMode === 'off'
+          ? (isEn() ? timing.labelEn : timing.labelVi)
+          : `${isEn() ? timing.labelEn : timing.labelVi} • ${timing.seconds}s`;
+      }
+      const srcBadge = document.getElementById('gameSourceBadge');
+      if (srcBadge) srcBadge.innerHTML = renderSourceTag(q.sourceTag || 'Cơ bản');
+      const pop = document.getElementById('gameScorePop');
+      if (pop) {
+        if (answered && lastScoreDeltaHtml) {
+          pop.innerHTML = lastScoreDeltaHtml;
+          pop.classList.remove('hidden');
+        } else {
+          pop.classList.add('hidden');
+        }
+      }
+
+      document.getElementById('gameQuestion').innerHTML = formatQuestionStem(qText);
+      const imgWrap = document.getElementById('gameImgWrap');
       const imgEl = document.getElementById('gameQuestionImg');
-      if (imgUrl) { imgEl.src = imgUrl; imgEl.classList.remove('hidden'); } else imgEl.classList.add('hidden');
+      const imgHint = document.getElementById('gameImgHint');
+      if (imgHint) imgHint.textContent = isEn() ? '🔍 Click image to zoom in' : '🔍 Bấm vào ảnh để phóng to';
+      if (imgUrl) {
+        imgEl.src = imgUrl;
+        imgWrap?.classList.remove('hidden');
+        imgEl.classList.remove('hidden');
+      } else {
+        imgWrap?.classList.add('hidden');
+        imgEl.classList.add('hidden');
+      }
       const box = document.getElementById('gameOptions');
       box.innerHTML = '';
       opts.forEach((opt, i) => {
@@ -5162,7 +5605,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
         b.className = 'rpg-opt';
         b.dataset.ok = i === q.ans ? '1' : '0';
         b.disabled = answered;
-        b.innerHTML = `<strong>${String.fromCharCode(65 + i)}.</strong> <span>${formatBioText(opt)}</span>`;
+        b.innerHTML = `<span class="rpg-opt-badge">${String.fromCharCode(65 + i)}</span><span>${formatBioText(opt)}</span>`;
         b.onclick = () => { if (!answered) revealGameAnswer(i, false); };
         box.appendChild(b);
       });
@@ -5184,23 +5627,48 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
         else if (idx === pickedIdx) x.classList.add('wrong');
       });
       const exp = document.getElementById('gameExplain');
+      const pop = document.getElementById('gameScorePop');
       exp.style.display = 'block';
       if (!timedOut && pickedIdx === q.ans) {
         gameCorrect++;
-        gameScore += 10;
         gameStreak++;
+        // Wayground-style scoring: 600 base + up to 400 speed bonus (0 if timer off or after timeout in practice mode)
+        const basePts = 600;
+        const speedBonus = (gameTimerMode === 'off' || qTimedOutPractice)
+          ? 0
+          : Math.round(400 * Math.max(0, Math.min(1, remTime / Math.max(1, qMaxTime))));
+        const earned = basePts + speedBonus;
+        gameScore += earned;
+        lastScoreDeltaHtml = speedBonus > 0
+          ? `+${basePts} (+${speedBonus} ${isEn() ? 'speed' : 'tốc độ'})`
+          : `+${basePts}`;
+        if (pop) {
+          pop.className = 'wg-score-pop';
+          pop.textContent = lastScoreDeltaHtml;
+          pop.classList.remove('hidden');
+        }
+        playGameSfx('correct');
+        spawnConfettiBurst(26 + Math.min(gameStreak * 4, 24));
         exp.innerHTML = '✅ ' + formatBioText(expText, true);
         if (gameCorrect >= CERT_TARGET && !gameCertUnlocked) {
           gameCertUnlocked = true;
-          setTimeout(() => openCertificateModal(), 350);
+          playGameSfx('cert');
+          setTimeout(() => openCertificateModal(), 450);
           showToast(isEn() ? '🎉 Certificate unlocked (200 correct answers)!' : '🎉 Bạn đã hoàn thành 200 câu đúng & nhận chứng nhận!');
         }
       } else {
         gameStreak = 0;
+        lastScoreDeltaHtml = timedOut ? (isEn() ? 'Time up • +0' : 'Hết giờ • +0') : '+0';
+        if (pop) {
+          pop.className = 'wg-score-pop bad';
+          pop.textContent = lastScoreDeltaHtml;
+          pop.classList.remove('hidden');
+        }
+        playGameSfx(timedOut ? 'timeout' : 'wrong');
         exp.innerHTML = (timedOut ? (isEn() ? '⏰ Time up! ' : '⏰ Hết giờ! ') : '❌ ') + formatBioText(expText, true);
         recordMistake({
           source: 'Path of Medicine',
-          question: qText,
+          question: stripQuestionPrefix(qText),
           userAnswer: timedOut ? (isEn() ? '(Time up)' : '(Hết giờ)') : (opts[pickedIdx] || ''),
           correctAnswer: opts[q.ans],
           explanation: expText,
@@ -5507,10 +5975,15 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
       updateBufferBadges();
 
       currentGameQuestion = prepared;
+      const timing = classifyQuestionTiming(prepared);
+      prepared._timing = timing;
+      qMaxTime = timing.seconds;
+      remTime = timing.seconds;
+      qTimedOutPractice = false;
+      lastScoreDeltaHtml = '';
       renderCurrentGameQuestion();
 
       stopGameTimer();
-      remTime = 30;
       updateHud();
       startGameTimer();
       ensureGameBuffer(false);
@@ -5523,19 +5996,24 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
       if (!candidates.length) return;
       remain5050--;
       candidates.slice(0, 2).forEach((b) => b.classList.add('eliminated'));
+      playGameSfx('tick');
       updateHud();
       saveUserData(false);
     }
 
     function useAdrenaline() {
-      if (remainAdrenaline <= 0 || answered || !gameActive) return;
+      if (remainAdrenaline <= 0 || answered || !gameActive || gameTimerMode === 'off') return;
       remainAdrenaline--;
       remTime += 15;
+      qMaxTime = Math.max(qMaxTime, remTime);
+      qTimedOutPractice = false;
+      playGameSfx('tick');
       updateHud();
+      if (!gameTimer) startGameTimer();
       saveUserData(false);
     }
 
-    // ===== PIXEL-ART SCENE — Exact match to uploaded screenshot =====
+    // ===== BEAUTIFIED PIXEL-ART SCENE (keeps exact iconic composition: 3 snow peaks, lake, pier, lily pads, doctor & black cat!) =====
     const pCanvas = document.getElementById('pixelStageCanvas');
     const pCtx = pCanvas.getContext('2d');
     pCtx.imageSmoothingEnabled = false;
@@ -5546,39 +6024,67 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
       pCtx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
     }
 
+    function drawPixelCloud(x, y, scale = 1, alpha = 0.92) {
+      pCtx.save();
+      pCtx.globalAlpha = alpha;
+      pxRect(x, y + 4 * scale, 40 * scale, 10 * scale, '#f0f9ff');
+      pxRect(x + 6 * scale, y, 26 * scale, 8 * scale, '#ffffff');
+      pxRect(x + 12 * scale, y - 4 * scale, 14 * scale, 6 * scale, '#ffffff');
+      pxRect(x + 2 * scale, y + 12 * scale, 36 * scale, 2 * scale, '#dbeafe');
+      pCtx.restore();
+    }
+
     function drawPixelMountain(cx, peakY, baseY, halfW, snowH) {
       const h = baseY - peakY;
       for (let row = 0; row < h; row += 2) {
         const ratio = row / h;
         const hw = Math.max(2, Math.round(halfW * ratio));
         const y = peakY + row;
-        // Left sunlit slate-grey slope
-        pxRect(cx - hw, y, hw, 2, '#5a6b73');
-        // Subtle darker left ridge edge
-        pxRect(cx - hw, y, Math.min(4, hw), 2, '#475569');
-        // Right shaded deep teal-green slope
-        pxRect(cx, y, hw, 2, '#2d574c');
-        // Crisp triangular white snow cap at peak
+        // Left sunlit emerald-slate slope
+        pxRect(cx - hw, y, hw, 2, '#5c7c85');
+        pxRect(cx - hw, y, Math.min(6, hw), 2, '#47656e');
+        pxRect(cx - Math.round(hw * 0.45), y, Math.max(2, Math.round(hw * 0.45)), 2, '#6d9098');
+        // Right shaded deep pine-teal slope
+        pxRect(cx, y, hw, 2, '#2a5a52');
+        pxRect(cx + Math.round(hw * 0.55), y, Math.max(2, Math.round(hw * 0.45)), 2, '#214842');
+        // Crisp layered snow cap with natural jagged edge
         if (row < snowH) {
-          const jagged = ((row >> 1) % 3 === 0) ? 2 : 0;
-          pxRect(cx - hw, y, hw, 2, '#f8fafc');
-          pxRect(cx, y, Math.max(2, hw - jagged), 2, '#e2e8f0');
+          const jagged = ((row >> 1) % 3 === 0) ? 4 : (((row >> 1) % 2 === 0) ? 2 : 0);
+          pxRect(cx - hw, y, hw, 2, '#ffffff');
+          pxRect(cx, y, Math.max(2, hw - jagged), 2, '#e2eef5');
         }
       }
     }
 
-    function drawLilyPad(cx, cy, r, notchAngle, bob) {
+    function drawLotusFlower(cx, cy, bob) {
       const y = cy + bob;
-      // Dark green shaded rim underneath (3D pixel depth)
+      // Soft pink lotus petals
+      pxRect(cx - 8, y - 3, 16, 4, '#f472b6');
+      pxRect(cx - 6, y - 7, 12, 4, '#f9a8d4');
+      pxRect(cx - 3, y - 10, 6, 4, '#fce7f3');
+      // Golden center
+      pxRect(cx - 2, y - 4, 4, 2, '#facc15');
+    }
+
+    function drawLilyPad(cx, cy, r, notchAngle, bob, hasLotus = false) {
+      const y = cy + bob;
+      // Soft water ripple ring around lily pad
       pCtx.save();
       pCtx.beginPath();
-      pCtx.arc(cx, y + 6, r, notchAngle + 0.35, notchAngle + Math.PI * 2 - 0.35);
-      pCtx.lineTo(cx, y + 6);
+      pCtx.ellipse(cx, y + 7, r + 5 + Math.sin(tAnim * 2 + cx) * 1.4, (r + 5) * 0.42, 0, 0, Math.PI * 2);
+      pCtx.strokeStyle = 'rgba(224, 242, 254, 0.42)';
+      pCtx.lineWidth = 2;
+      pCtx.stroke();
+
+      // Dark shaded 3D rim underneath
+      pCtx.beginPath();
+      pCtx.arc(cx, y + 5, r, notchAngle + 0.35, notchAngle + Math.PI * 2 - 0.35);
+      pCtx.lineTo(cx, y + 5);
       pCtx.closePath();
       pCtx.fillStyle = '#15803d';
       pCtx.fill();
 
-      // Lighter outer ring on top
+      // Outer lush emerald ring
       pCtx.beginPath();
       pCtx.arc(cx, y, r, notchAngle + 0.35, notchAngle + Math.PI * 2 - 0.35);
       pCtx.lineTo(cx, y);
@@ -5586,33 +6092,45 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
       pCtx.fillStyle = '#16a34a';
       pCtx.fill();
 
-      // Bright mint-green inner top
+      // Bright sunlit mint inner pad
       pCtx.beginPath();
       pCtx.arc(cx, y, r - 4, notchAngle + 0.38, notchAngle + Math.PI * 2 - 0.38);
       pCtx.lineTo(cx, y);
       pCtx.closePath();
       pCtx.fillStyle = '#4ade80';
       pCtx.fill();
+
+      // Subtle highlight vein
+      pCtx.beginPath();
+      pCtx.arc(cx, y, r - 9, notchAngle + 1.1, notchAngle + 2.5);
+      pCtx.strokeStyle = 'rgba(220, 252, 231, 0.65)';
+      pCtx.lineWidth = 2;
+      pCtx.stroke();
       pCtx.restore();
+
+      if (hasLotus) drawLotusFlower(cx - 2, y - 3, bob * 0.5);
     }
 
     function drawPierPlank(x, y, w, h, d, alt) {
-      // Dark bottom/back rim
-      pxRect(x, y + d, w, h, '#78350f');
-      // Right/front vertical face (burnt orange-brown)
-      pxRect(x, y + d, w, h - 2, alt ? '#b45309' : '#a14408');
-      // Slight shadow edge on left side of block
-      pxRect(x, y + d, 2, h - 2, '#7c3408');
-      // Sunlit top face
-      pxRect(x, y, w, d + 2, alt ? '#e08214' : '#d97706');
-      // Subtle top highlight stripe
-      pxRect(x + 2, y + 2, w - 4, 2, '#f59e0b');
+      // Dark bottom rim
+      pxRect(x, y + d, w, h, '#713f12');
+      // Vertical wooden face with grain shading
+      pxRect(x, y + d, w, h - 2, alt ? '#c25e0c' : '#b45309');
+      pxRect(x, y + d, 3, h - 2, '#78350f');
+      pxRect(x + w - 3, y + d, 3, h - 2, '#92400e');
+      // Sunlit warm honey-wood top face
+      pxRect(x, y, w, d + 2, alt ? '#f59e0b' : '#ea8c14');
+      pxRect(x + 2, y + 2, w - 4, 2, '#fcd34d');
+      // Wood plank seam + tiny iron nail studs
+      pxRect(x + 4, y + 6, w - 8, 1, 'rgba(120, 53, 15, 0.35)');
+      pxRect(x + 4, y + 3, 2, 2, '#78350f');
+      pxRect(x + w - 6, y + 3, 2, 2, '#78350f');
     }
 
-    function drawChibiDoctor(cx, footY, gender, bob) {
+    function drawChibiDoctor(cx, footY, gender, bob, isBlink) {
       const y = footY + bob;
       // Ground shadow on wooden plank
-      pxRect(cx - 16, footY - 2, 32, 4, 'rgba(69,26,3,0.45)');
+      pxRect(cx - 17, footY - 2, 34, 4, 'rgba(69,26,3,0.42)');
 
       // Shoes & navy pants
       pxRect(cx - 10, y - 12, 8, 12, '#1e293b');
@@ -5620,94 +6138,114 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
       pxRect(cx - 11, y - 4, 9, 4, '#0f172a');
       pxRect(cx + 2, y - 4, 9, 4, '#0f172a');
 
-      // White doctor lab coat body
+      // White doctor lab coat body with crisp shading
       pxRect(cx - 16, y - 40, 32, 29, '#f8fafc');
-      // Soft side shading
       pxRect(cx - 16, y - 40, 4, 28, '#e2e8f0');
       pxRect(cx + 12, y - 40, 4, 28, '#cbd5e1');
-      // Coat center seam
       pxRect(cx - 1, y - 28, 2, 16, '#cbd5e1');
+      // Cute stethoscope draping over coat
+      pxRect(cx - 9, y - 38, 3, 12, '#334155');
+      pxRect(cx + 6, y - 38, 3, 10, '#334155');
+      pxRect(cx - 10, y - 27, 5, 4, '#94a3b8');
+      pxRect(cx + 5, y - 29, 5, 5, '#0ea5e9');
+      // Red mini cross badge on chest pocket
+      pxRect(cx - 11, y - 21, 5, 2, '#ef4444');
+      pxRect(cx - 10, y - 22, 2, 5, '#ef4444');
 
-      // Mint/teal clipboard held on right side
-      pxRect(cx + 12, y - 34, 14, 18, '#6ee7b7');
-      pxRect(cx + 14, y - 32, 10, 14, '#ecfdf5');
-      pxRect(cx + 16, y - 29, 6, 2, '#94a3b8');
-      pxRect(cx + 16, y - 25, 6, 2, '#94a3b8');
+      // Mint/teal medical clipboard held on right side
+      pxRect(cx + 12, y - 34, 15, 19, '#10b981');
+      pxRect(cx + 14, y - 32, 11, 15, '#ecfdf5');
+      pxRect(cx + 16, y - 35, 7, 3, '#64748b');
+      pxRect(cx + 16, y - 28, 7, 2, '#34d399');
+      pxRect(cx + 16, y - 24, 5, 2, '#94a3b8');
 
-      // Turquoise/cyan scrub collar / stethoscope
+      // Turquoise scrub collar
       pxRect(cx - 14, y - 44, 28, 7, '#06b6d4');
       pxRect(cx - 10, y - 42, 20, 4, '#22d3ee');
 
-      // Head / face
+      // Head / hair
       if (gender === 'female') {
-        // Red bow ribbon on back-left of head
-        pxRect(cx - 26, y - 66, 8, 10, '#ef4444');
-        pxRect(cx - 26, y - 60, 8, 4, '#dc2626');
-        // Back ponytail hair
+        pxRect(cx - 26, y - 66, 8, 10, '#f43f5e');
+        pxRect(cx - 26, y - 60, 8, 4, '#e11d48');
         pxRect(cx - 24, y - 58, 6, 16, '#6b2f11');
       }
-      // Face skin (big cute square chibi head)
+      // Face skin
       pxRect(cx - 20, y - 74, 40, 32, '#fde8c5');
-      // Hair top & sides
       const hairMain = gender === 'female' ? '#6b2f11' : '#1f2937';
-      const hairHi = gender === 'female' ? '#85401d' : '#334155';
+      const hairHi = gender === 'female' ? '#9a4c22' : '#475569';
       pxRect(cx - 22, y - 80, 44, 12, hairMain);
       pxRect(cx - 18, y - 78, 36, 4, hairHi);
-      // Side bangs
       pxRect(cx - 22, y - 72, 6, gender === 'female' ? 24 : 14, hairMain);
       pxRect(cx + 16, y - 72, 6, gender === 'female' ? 24 : 14, hairMain);
-      // Forehead fringe
       pxRect(cx - 16, y - 70, 32, 4, hairMain);
 
-      // Big cute square eyes with brown frame & white catchlight
-      pxRect(cx - 14, y - 60, 10, 10, '#451a03');
-      pxRect(cx - 12, y - 58, 6, 6, '#ffffff');
-      pxRect(cx - 10, y - 57, 4, 4, '#451a03');
+      // Animated cute blinking eyes
+      if (isBlink) {
+        pxRect(cx - 14, y - 55, 10, 2, '#451a03');
+        pxRect(cx + 4, y - 55, 10, 2, '#451a03');
+      } else {
+        pxRect(cx - 14, y - 60, 10, 10, '#451a03');
+        pxRect(cx - 12, y - 58, 6, 6, '#ffffff');
+        pxRect(cx - 10, y - 57, 4, 4, '#451a03');
+        pxRect(cx - 12, y - 58, 2, 2, '#ffffff');
 
-      pxRect(cx + 4, y - 60, 10, 10, '#451a03');
-      pxRect(cx + 6, y - 58, 6, 6, '#ffffff');
-      pxRect(cx + 8, y - 57, 4, 4, '#451a03');
+        pxRect(cx + 4, y - 60, 10, 10, '#451a03');
+        pxRect(cx + 6, y - 58, 6, 6, '#ffffff');
+        pxRect(cx + 8, y - 57, 4, 4, '#451a03');
+        pxRect(cx + 6, y - 58, 2, 2, '#ffffff');
+      }
 
-      // Pink blush cheeks
+      // Rosy blush cheeks & tiny smile
       pxRect(cx - 15, y - 49, 6, 4, '#fda4af');
       pxRect(cx + 9, y - 49, 6, 4, '#fda4af');
+      pxRect(cx - 3, y - 47, 6, 2, '#d97757');
     }
 
-    function drawPixelCat(cx, footY, bob, wag) {
+    function drawPixelCat(cx, footY, bob, wag, isBlink) {
       const y = footY + bob * 0.6;
       // Ground shadow
-      pxRect(cx - 12, footY - 2, 24, 4, 'rgba(15,23,42,0.4)');
-      // Tail wagging to the right
-      pxRect(cx + 10, y - 8 + wag, 12, 4, '#0f172a');
+      pxRect(cx - 12, footY - 2, 24, 4, 'rgba(15,23,42,0.38)');
+      // Tail gently curling & wagging
+      pxRect(cx + 10, y - 9 + wag, 12, 4, '#111827');
+      pxRect(cx + 19, y - 13 + wag, 4, 6, '#1f2937');
       // Body
       pxRect(cx - 10, y - 20, 22, 18, '#0f172a');
-      // Legs/paws
+      pxRect(cx - 6, y - 18, 12, 10, '#1e293b');
+      // Paws
       pxRect(cx - 8, y - 4, 6, 4, '#1e293b');
       pxRect(cx + 4, y - 4, 6, 4, '#1e293b');
+      // Cute red collar + tiny golden bell
+      pxRect(cx - 10, y - 20, 22, 3, '#ef4444');
+      pxRect(cx - 1, y - 19, 4, 4, '#facc15');
       // Head
-      pxRect(cx - 12, y - 34, 24, 16, '#0f172a');
-      // Pointy ears
+      pxRect(cx - 12, y - 34, 24, 15, '#0f172a');
+      // Ears
       pxRect(cx - 12, y - 40, 6, 6, '#0f172a');
       pxRect(cx + 6, y - 40, 6, 6, '#0f172a');
-      pxRect(cx - 10, y - 38, 2, 4, '#334155');
-      pxRect(cx + 8, y - 38, 2, 4, '#334155');
-      // Glowing yellow pixel eyes
-      pxRect(cx - 8, y - 28, 6, 4, '#facc15');
-      pxRect(cx + 2, y - 28, 6, 4, '#facc15');
-      pxRect(cx - 6, y - 28, 2, 4, '#0f172a');
-      pxRect(cx + 4, y - 28, 2, 4, '#0f172a');
+      pxRect(cx - 10, y - 38, 2, 4, '#f472b6');
+      pxRect(cx + 8, y - 38, 2, 4, '#f472b6');
+      // Blinking glowing yellow eyes
+      if (isBlink) {
+        pxRect(cx - 8, y - 26, 6, 2, '#facc15');
+        pxRect(cx + 2, y - 26, 6, 2, '#facc15');
+      } else {
+        pxRect(cx - 8, y - 28, 6, 4, '#facc15');
+        pxRect(cx + 2, y - 28, 6, 4, '#facc15');
+        pxRect(cx - 6, y - 28, 2, 4, '#0f172a');
+        pxRect(cx + 4, y - 28, 2, 4, '#0f172a');
+      }
     }
 
     const WATER_DASHES = [
-      [12,138,24],[88,136,28],[196,142,20],[312,138,26],[442,140,22],
-      [48,162,24],[144,160,22],[288,164,26],[394,160,24],[478,166,22],
-      [20,188,26],[112,190,22],[226,186,20],[356,192,24],[462,186,26],
-      [62,216,26],[168,218,24],[284,214,22],[416,218,26],[490,214,20],
-      [18,244,24],[124,246,22],[244,242,26],[362,248,24],[468,242,26],
-      [44,272,26],[166,274,24],[298,270,22],[424,276,26],
-      [16,300,26],[110,304,24],[228,298,26],[344,302,24],[462,298,26],
-      [58,328,28],[172,330,24],[288,326,26],[404,332,26],[486,326,20],
-      [24,356,26],[140,358,28],[262,354,24],[378,358,26],[468,354,22]
+      [12,136,24],[88,134,28],[196,138,20],[312,136,26],[442,138,22],
+      [48,158,24],[144,156,22],[288,160,26],[394,156,24],[478,162,22],
+      [20,182,26],[112,184,22],[226,180,20],[356,186,24],[462,180,26],
+      [62,208,26],[168,210,24],[284,206,22],[416,210,26],[490,206,20],
+      [18,234,24],[124,236,22],[244,232,26],[362,238,24],[468,232,26],
+      [44,260,26],[166,262,24],[298,258,22],[424,264,26],
+      [16,286,26],[110,290,24],[228,284,26],[344,288,24],[462,284,26],
+      [58,312,28],[172,314,24],[288,310,26],[404,316,26],[486,310,20],
+      [24,338,26],[140,340,28],[262,336,24],[378,340,26],[468,336,22]
     ];
 
     function drawGameScene() {
@@ -5716,91 +6254,122 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
         return;
       }
       gameAnimRunning = true;
-      tAnim += 0.035;
+      tAnim += 0.032;
 
-      // 1. Sky gradient bands matching screenshot
-      pxRect(0, 0, 520, 44, '#7bc8f9');
-      pxRect(0, 44, 520, 40, '#9bdbfa');
-      pxRect(0, 84, 520, 38, '#c2e9fd');
+      // 1. Bright cheerful morning sky gradient bands
+      pxRect(0, 0, 520, 32, '#5cc0fb');
+      pxRect(0, 32, 520, 34, '#7dd3fc');
+      pxRect(0, 66, 520, 30, '#bae6fd');
+      pxRect(0, 96, 520, 26, '#e0f2fe');
 
-      // Peeking pale yellow sun on far top-right behind 50:50 button
-      pxRect(472, 34, 48, 38, '#fef08a');
-      pxRect(478, 30, 42, 6, '#fef9c3');
-      // Crisp white pixel cloud right under Score / Streak gap
-      pxRect(348, 42, 36, 10, '#ffffff');
-      pxRect(354, 38, 24, 6, '#ffffff');
+      // Warm glowing sun nestled cleanly in the open sky between peaks (clear of HUD & side buttons!)
+      pCtx.save();
+      pCtx.fillStyle = 'rgba(254, 240, 138, 0.28)';
+      pCtx.beginPath(); pCtx.arc(366, 68, 34 + Math.sin(tAnim * 1.4) * 2, 0, Math.PI * 2); pCtx.fill();
+      pCtx.fillStyle = '#fef08a';
+      pCtx.beginPath(); pCtx.arc(366, 68, 21, 0, Math.PI * 2); pCtx.fill();
+      pCtx.fillStyle = '#fef9c3';
+      pCtx.beginPath(); pCtx.arc(364, 66, 14, 0, Math.PI * 2); pCtx.fill();
+      pCtx.restore();
 
-      // 2. Three layered snow-capped mountains matching exact peak positions
-      drawPixelMountain(86, 56, 122, 66, 20);
-      drawPixelMountain(252, 42, 122, 86, 24);
-      drawPixelMountain(432, 56, 126, 76, 19);
+      // Soft drifting pixel clouds
+      drawPixelCloud(((140 + tAnim * 6) % 580) - 50, 48, 0.85, 0.88);
+      drawPixelCloud(((350 + tAnim * 4.5) % 580) - 50, 38, 1.0, 0.94);
 
-      // 3. Distant green shoreline strip + grey rock slabs
-      pxRect(0, 120, 520, 6, '#15803d');
-      for (let gx = 0; gx < 520; gx += 16) {
-        pxRect(gx + 2, 120, 10, 4, '#4ade80');
+      // 2. Three layered snow-capped mountains (exact iconic layout!)
+      drawPixelMountain(86, 54, 120, 68, 22);
+      drawPixelMountain(252, 42, 120, 88, 26);
+      drawPixelMountain(432, 54, 128, 78, 21);
+
+      // Distant subtle pine tree silhouettes along far shore
+      for (const tx of [12, 24, 148, 160, 172, 336, 348, 362, 492, 504]) {
+        pxRect(tx, 108, 8, 12, '#14532d');
+        pxRect(tx + 2, 103, 4, 6, '#166534');
       }
-      // Left, center-left, and right grey shoreline slabs
-      pxRect(26, 118, 38, 16, '#475569');
-      pxRect(26, 118, 38, 4, '#64748b');
-      pxRect(118, 118, 26, 14, '#475569');
-      pxRect(436, 118, 38, 16, '#475569');
-      pxRect(436, 118, 38, 4, '#64748b');
 
-      // 4. Layered ocean water bands
-      pxRect(0, 126, 520, 40, '#27b0e8');
-      pxRect(0, 166, 520, 56, '#1490d0');
-      pxRect(0, 222, 520, 74, '#0d73b2');
-      pxRect(0, 296, 520, 84, '#095e96');
+      // 3. Vibrant green shoreline strip + grey rock slabs
+      pxRect(0, 118, 520, 7, '#15803d');
+      for (let gx = 0; gx < 520; gx += 16) {
+        pxRect(gx + 2, 118, 10, 4, '#4ade80');
+      }
+      pxRect(26, 116, 38, 14, '#475569'); pxRect(26, 116, 38, 4, '#94a3b8');
+      pxRect(118, 116, 26, 12, '#475569');
+      pxRect(436, 116, 38, 14, '#475569'); pxRect(436, 116, 38, 4, '#94a3b8');
 
-      // Gently drifting horizontal water ripples
+      // 4. Shimmering layered lake water bands
+      pxRect(0, 125, 520, 38, '#29b6ec');
+      pxRect(0, 163, 520, 52, '#1494d4');
+      pxRect(0, 215, 520, 68, '#0c78b8');
+      pxRect(0, 283, 520, 77, '#086098');
+
+      // Warm golden sun reflection sparkles on lake surface
+      for (let r = 0; r < 6; r++) {
+        const rw = 42 - r * 5;
+        const rx = 346 + Math.sin(tAnim * 2.1 + r) * 6 + r * 2;
+        pxRect(rx, 130 + r * 14, rw, 3, 'rgba(254, 249, 195, 0.42)');
+      }
+
+      // Gently drifting water ripples
       const drift = Math.sin(tAnim * 0.9) * 7;
       for (let i = 0; i < WATER_DASHES.length; i++) {
         const [wx, wy, ww] = WATER_DASHES[i];
         const dir = i % 2 === 0 ? 1 : -1;
-        pxRect(((wx + drift * dir) % 520 + 520) % 520, wy, ww, 3, '#bae6fd');
+        pxRect(((wx + drift * dir) % 520 + 520) % 520, wy, ww, 3, i % 5 === 0 ? '#e0f2fe' : 'rgba(186,230,253,0.78)');
       }
 
-      // 5. Back wooden pilings & right lily pads peeking behind bridge
-      const bobLily = Math.sin(tAnim * 1.4) * 1.4;
-      pxRect(96, 152, 10, 62, '#451a03');
-      pxRect(98, 152, 4, 62, '#5c2808');
-      // Subtle dark timber post rising behind left shoulder of doctor (exact screenshot detail)
-      pxRect(228, 156, 10, 42, '#5c2808');
-      pxRect(230, 156, 4, 42, '#78350f');
+      // 5. Back wooden pilings & right lily pads
+      const bobLily = Math.sin(tAnim * 1.4) * 1.5;
+      pxRect(96, 148, 10, 60, '#451a03'); pxRect(98, 148, 4, 60, '#78350f');
+      pxRect(228, 152, 10, 42, '#5c2808'); pxRect(230, 152, 4, 42, '#92400e');
 
-      // Two lily pads peeking out on far-right behind pier & bottom-right edge
-      drawLilyPad(378, 228, 26, 5.2, bobLily);
-      drawLilyPad(414, 268, 26, 5.8, -bobLily * 0.7);
+      drawLilyPad(378, 222, 26, 5.2, bobLily, false);
+      drawLilyPad(414, 260, 25, 5.8, -bobLily * 0.7, true);
 
-      // 6. Diagonal 3D wooden pier bridge (14 planks upper-left -> lower-right)
+      // 6. Diagonal 3D wooden pier bridge (14 planks)
       const steps = 14;
       for (let i = 0; i < steps; i++) {
         const px = 104 + i * 21.5;
-        const py = 122 + i * 10.6;
+        const py = 118 + i * 10.3;
         if (i === 5) {
-          // Middle support piling plunging straight into the middle lily pad
-          pxRect(px + 10, py + 24, 10, 64, '#451a03');
-          pxRect(px + 12, py + 24, 4, 64, '#5c2808');
+          pxRect(px + 10, py + 24, 10, 62, '#451a03');
+          pxRect(px + 12, py + 24, 4, 62, '#78350f');
         }
         if (i === 11) {
-          // Lower-right support piling
-          pxRect(px + 18, py + 26, 10, 60, '#451a03');
-          pxRect(px + 20, py + 26, 4, 60, '#5c2808');
+          pxRect(px + 18, py + 25, 10, 58, '#451a03');
+          pxRect(px + 20, py + 25, 4, 58, '#78350f');
         }
         drawPierPlank(px, py, 36, 20, 12, i % 2 === 0);
       }
 
-      // 7. Foreground lily pads matching exact overlapping left pair & center pad
-      drawLilyPad(98, 232, 28, 5.5, bobLily);
-      drawLilyPad(134, 260, 27, 5.4, -bobLily);
-      drawLilyPad(224, 240, 28, 6.0, bobLily * 0.8);
+      // 7. Foreground lily pads (with delicate lotus flower!)
+      drawLilyPad(96, 226, 28, 5.5, bobLily, false);
+      drawLilyPad(134, 254, 27, 5.4, -bobLily, true);
+      drawLilyPad(224, 234, 28, 6.0, bobLily * 0.8, false);
 
-      // 8. Chibi doctor standing on pier & black pixel cat sitting to the right
-      const idleBob = Math.round(Math.sin(tAnim * 2.2) * 2);
-      const wag = Math.sin(tAnim * 3.8) > 0 ? -2 : 0;
-      drawChibiDoctor(272, 202, playerGender, idleBob);
-      drawPixelCat(346, 238, idleBob, wag);
+      // 8. Chibi doctor & cute black cat (gentle breathing + occasional blink + wagging tail!)
+      const idleBob = Math.round(Math.sin(tAnim * 2.1) * 2);
+      const wag = Math.sin(tAnim * 4.2) > 0 ? -2 : 0;
+      const isBlink = (Math.floor(tAnim * 10) % 45) === 0;
+      drawChibiDoctor(272, 196, playerGender, idleBob, isBlink);
+      drawPixelCat(346, 232, idleBob, wag, (Math.floor(tAnim * 10 + 18) % 52) === 0);
+
+      // 9. Ambient floating petals / sparkles
+      for (let i = 0; i < 6; i++) {
+        const fx = ((i * 93 + tAnim * (10 + i * 2)) % 540) - 10;
+        const fy = 128 + ((i * 37 + Math.sin(tAnim * 1.5 + i) * 14) % 190);
+        pxRect(fx, fy, 3, 3, i % 2 === 0 ? 'rgba(255,255,255,0.75)' : 'rgba(249,168,212,0.82)');
+      }
+
+      // 10. Celebration confetti particles on correct answers
+      for (let i = gameParticles.length - 1; i >= 0; i--) {
+        const p = gameParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14;
+        p.life--;
+        pxRect(p.x, p.y, p.size, p.size, p.color);
+        if (p.life <= 0) gameParticles.splice(i, 1);
+      }
 
       requestAnimationFrame(drawGameScene);
     }
@@ -6082,7 +6651,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
       }, (val || proxyVal) ? 'Lưu ngay' : 'Xóa cấu hình');
     }
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { closeApiKeyModal(); closeLibViewer(); closeCertificateModal(); closeLibLinkModal(); }
+      if (e.key === 'Escape') { closeApiKeyModal(); closeLibViewer(); closeCertificateModal(); closeLibLinkModal(); closeImgZoom(); }
       if (viewerAssetId && document.getElementById('libViewerModal')?.classList.contains('open')) {
         if (e.key === 'ArrowLeft') viewerPrevImg();
         if (e.key === 'ArrowRight') viewerNextImg();
