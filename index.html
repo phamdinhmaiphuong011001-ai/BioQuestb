@@ -1931,6 +1931,32 @@
               if (shareKeyToCloud && GEMINI_API_KEY) sharedCloudAiKey = GEMINI_API_KEY;
             }
           }
+          // Live-subscribe to public_config/ai so EVERY visitor gets AI automatically the instant owner updates it (no refresh needed)
+          if (!window._aiConfigUnsub && db.collection) {
+            try {
+              window._aiConfigUnsub = db.collection('public_config').doc('ai').onSnapshot((snap) => {
+                if (!snap.exists) return;
+                const d = snap.data() || {};
+                const hadAI = hasActiveAI();
+                if (typeof d.proxyUrl === 'string' && /^https?:\/\//i.test(d.proxyUrl.trim())) {
+                  AI_PROXY_URL = d.proxyUrl.trim();
+                } else if (!localStorage.getItem('bioquest_ai_proxy')) {
+                  AI_PROXY_URL = '';
+                }
+                if (typeof d.sharedKey === 'string' && d.sharedKey.trim()) {
+                  sharedCloudAiKey = d.sharedKey.trim();
+                  if (isOwner() && !GEMINI_API_KEY) GEMINI_API_KEY = sharedCloudAiKey;
+                } else {
+                  sharedCloudAiKey = '';
+                }
+                updateApiKeyStatusLine();
+                if (!hadAI && hasActiveAI()) {
+                  ensureGameBuffer(false);
+                  ensureExamBuffer(false);
+                }
+              }, () => {});
+            } catch (_) {}
+          }
         } catch (_) {}
         publicConfigLoaded = true;
         publicConfigPromise = null;
@@ -7309,7 +7335,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
       setTimeout(() => document.getElementById('apiKeyInput').focus(), 50);
     };
     const closeApiKeyModal = () => document.getElementById('apiKeyModal').classList.remove('open');
-    function requestSaveApiKey() {
+    async function requestSaveApiKey() {
       if (!requireOwner()) return;
       const val = document.getElementById('apiKeyInput').value.trim();
       const proxyVal = (document.getElementById('aiProxyInput')?.value || '').trim();
@@ -7319,10 +7345,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
         return;
       }
       closeApiKeyModal();
-      const msg = (val || proxyVal)
-        ? (shareChk || proxyVal ? 'Lưu cấu hình AI và đồng bộ cho mọi thiết bị người dùng?' : 'Lưu Gemini API Key này cho thiết bị hiện tại?')
-        : 'Xóa cấu hình AI hiện tại?';
-      askInAppSave(msg, async () => {
+      const doSave = async () => {
         if (!requireOwner()) return;
         GEMINI_API_KEY = val;
         AI_PROXY_URL = proxyVal;
@@ -7359,11 +7382,17 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
         if (cloudErrMsg) {
           showToast(`⚠️ ${cloudErrMsg}`, true);
         } else if (val || proxyVal) {
-          showToast(cloudSynced && (shareChk || proxyVal) ? 'Đã lưu & bật đồng bộ cấu hình AI lên đám mây!' : 'Đã lưu cấu hình AI trên thiết bị này!');
+          showToast(cloudSynced && (shareChk || proxyVal) ? 'Đã lưu & bật AI tự động cho mọi người dùng!' : 'Đã lưu cấu hình AI trên thiết bị này!');
         } else {
           showToast('Đã xóa cấu hình AI');
         }
-      }, (val || proxyVal) ? 'Lưu ngay' : 'Xóa cấu hình');
+      };
+      // Only show confirmation when deleting/clearing config; saving turns AI on immediately in 1 click
+      if (!val && !proxyVal) {
+        askInAppSave('Xóa cấu hình AI hiện tại?', doSave, 'Xóa cấu hình');
+      } else {
+        await doSave();
+      }
     }
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') { closeApiKeyModal(); closeLibViewer(); closeCertificateModal(); closeLibLinkModal(); closeImgZoom(); }
