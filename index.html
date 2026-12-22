@@ -3518,6 +3518,21 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
     }
 
     // ===== AI AUTO-CROP HELPERS & ANSWER-KEY JUNK FILTER =====
+    // Detect images/questions that expose or are glued together with the answer key
+    function hasEmbeddedAnswer(q) {
+      if (!q) return false;
+      if (q.hasAnswerInImage === true) return true;
+      const comb = stripDiacritics(`${q.q || ''} ${q.exp || ''}`.toLowerCase());
+      const spoiledPatterns = [
+        /dap\s*an\s*(?:duoc\s*)?(?:khoanh|to\s*dam|gach\s*chan|danh\s*dau|tich\s*x|in\s*do|mau\s*do|mau\s*xanh)/,
+        /(?:phuong\s*an|lua\s*chon|chu\s*cai)\s*[abcd]\s*(?:duoc\s*)?(?:khoanh|to\s*mau|gach\s*chan|danh\s*dau)/,
+        /trong\s*hinh\s*(?:co\s*)?(?:khoanh|ghi\s*san|dinh\s*kem|kem\s*theo)\s*dap\s*an/,
+        /huong\s*dan\s*giai\s*trong\s*hinh/,
+        /loi\s*giai\s*chi\s*tiet\s*:/
+      ];
+      return spoiledPatterns.some((re) => re.test(comb));
+    }
+
     function isTrashLibraryQuestion(q) {
       if (!q || !q.q) return true;
       const text = stripDiacritics(String(q.q).toLowerCase());
@@ -3531,7 +3546,9 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
         /so\s*bao\s*danh/,
         /thi\s*sinh\s*khong\s*duoc\s*su\s*dung\s*tai\s*lieu/,
         /thoi\s*gian\s*lam\s*bai.*\d+\s*phut/,
-        /truong\s*thpt.*ma\s*de/
+        /truong\s*thpt.*ma\s*de/,
+        /huong\s*dan\s*giai/,
+        /loi\s*giai\s*:/
       ];
       if (junkPatterns.some((re) => re.test(text))) return true;
       // Reject options that are solely single letters A/B/C/D (typically extracted from answer keys!)
@@ -3653,7 +3670,10 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
             a.extractedQuestions.forEach((q) => {
               if (q && q.q && Array.isArray(q.opts) && q.opts.length === 4 && Number.isInteger(q.ans) && !isTrashLibraryQuestion(q)) {
                 const idx = Math.min(Math.max(0, q.imgIdx || 0), Math.max(0, a.blobs.length - 1));
-                const cropBox = (q.hasFigure !== false && isValidCropBox(q.cropBox)) ? q.cropBox.map((n) => Math.round(Number(n))) : null;
+                const answerGlued = hasEmbeddedAnswer(q);
+                const cropBox = (!answerGlued && q.hasFigure !== false && isValidCropBox(q.cropBox)) ? q.cropBox.map((n) => Math.round(Number(n))) : null;
+                // If an image is glued to the answer, drop the image (and if question strictly requires an image, skip it)
+                if (answerGlued && q.hasFigure) return;
                 const cleanQ = healSpacedVietnamese(stripQuestionPrefix(q.q));
                 const cleanOpts = q.opts.map((o) => healSpacedVietnamese(String(o || '').replace(/^[A-D][.)]\s+/i, '').trim()));
                 libImageQuestions.push({
@@ -3687,24 +3707,25 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
         try {
           const im = await compressImageFile(a.blobs[i], 1280, 0.82);
           const prompt = `Quan sát kỹ hình ảnh trang đề / tư liệu Sinh học này.
-QUY TẮC LỌC RÁC BẮT BUỘC:
+QUY TẮC LỌC RÁC & CHỐNG LỘ ĐÁP ÁN BẮT BUỘC:
 - Nếu ảnh là TRANG BÌA, HƯỚNG DẪN, BẢNG ĐÁP ÁN, PHIẾU TRẢ LỜI, hoặc chỉ chứa MÃ ĐỀ (5010, made, bảng A/B/C/D): TRẢ VỀ MẢNG RỖNG [] NGAY!
+- TUYỆT ĐỐI KHÔNG lấy hình bị DÍNH LIỀN VỚI ĐÁP ÁN: nếu vùng hình vẽ bị khoanh tròn đáp án, gạch chân/tô màu/đánh dấu ✓, có chữ "Đáp án", "Chọn A/B/C/D", "Lời giải", "HD:", viết bút đỏ đáp án, hoặc bảng đáp án dính sát không tách rời được khỏi hình -> ĐẶT "hasAnswerInImage": true, "hasFigure": false, "cropBox": null (và NẾU câu hỏi bắt buộc phải có hình đó để giải thì BỎ QUA luôn câu đó, KHÔNG trả về!).
 - BỎ QUA mọi câu hỏi bị thiếu dữ kiện, thiếu hình minh họa cần thiết, chữ mờ không đọc rõ, hoặc không thể tự giải độc lập.
 - KHÔNG ghi tiền tố "Câu 1:", "Câu 5:", "Question 2:" ở đầu trường "q".
 - Tự kiểm chứng lại tính chính xác khoa học giữa dữ kiện đề, hình vẽ và opts[ans] trước khi trả về.
 
 NHIỆM VỤ:
-1) Nếu trong ảnh có sẵn câu hỏi trắc nghiệm ĐẦY ĐỦ DỮ KIỆN & ĐỌC RÕ: giữ nguyên nội dung câu hỏi & 4 đáp án (chuẩn hóa chữ sạch đẹp).
-2) Nếu là hình vẽ/sơ đồ/bảng số liệu rõ ràng (đầy đủ chú thích): tạo 1 câu hỏi Sinh học THPT chính xác bám sát trực tiếp hình đó.
+1) Nếu trong ảnh có sẵn câu hỏi trắc nghiệm ĐẦY ĐỦ DỮ KIỆN & ĐỌC RÕ (và KHÔNG bị lộ đáp án ngay trên hình): giữ nguyên nội dung câu hỏi & 4 đáp án (chuẩn hóa chữ sạch đẹp).
+2) Nếu là hình vẽ/sơ đồ/bảng số liệu rõ ràng (KHÔNG dính đáp án, đầy đủ chú thích): tạo 1 câu hỏi Sinh học THPT chính xác bám sát trực tiếp hình đó.
 3) CẮT ẢNH CHÍNH XÁC TUYỆT ĐỐI (cực kỳ quan trọng!):
-   - Chỉ khi câu hỏi THẬT SỰ CÓ HÌNH MINH HỌA riêng (sơ đồ, phả hệ, đồ thị, bảng số liệu, ảnh kính hiển vi, cấu trúc phân tử/neuron/gene...) mới đặt "hasFigure": true và trả "cropBox": [ymin, xmin, ymax, xmax] (0–1000).
-   - "cropBox" PHẢI bao TRỌN VẸN 100% hình vẽ + MỌI chú thích, mũi tên, số [1] [2] [3] [4], tên trục, tiêu đề/ghi chú của hình — KHÔNG ĐƯỢC CẮT MẤT BẤT KỲ NHÃN NÀO ở rìa trái/phải/trên/dưới!
-   - Đồng thời LOẠI BỎ các dòng chữ đề bài không thuộc hình nằm phía trên/dưới hình.
-   - Nếu là câu LÝ THUYẾT SUÔNG hoặc bài tập chỉ có chữ, BẮT BUỘC đặt "hasFigure": false và "cropBox": null!
+   - Chỉ khi câu hỏi THẬT SỰ CÓ HÌNH MINH HỌA SẠCH (KHÔNG dính đáp án/lời giải/phương án A,B,C,D đã đánh dấu) mới đặt "hasFigure": true, "hasAnswerInImage": false và trả "cropBox": [ymin, xmin, ymax, xmax] (0–1000).
+   - "cropBox" PHẢI bao TRỌN VẸN 100% hình vẽ + MỌI chú thích, mũi tên, số [1] [2] [3] [4], tên trục, tiêu đề/ghi chú của hình — KHÔNG ĐƯỢC CẮT MẤT BẤT KỲ NHÃN NÀO ở rìa!
+   - "cropBox" TUYỆT ĐỐI KHÔNG bao gồm dòng đáp án A/B/C/D, "Đáp án:", "Lời giải:", "HD:", hay bảng khóa đáp án ở phía dưới/bên cạnh hình!
+   - Nếu là câu LÝ THUYẾT SUÔNG hoặc hình bị dính liền đáp án không tách sạch được, BẮT BUỘC đặt "hasFigure": false và "cropBox": null!
 ${langRule()}
 ${BIO_NO_LATEX_RULE}
-Trả về JSON mảng (0–2 câu; trả [] nếu ảnh là bảng đáp án hoặc không có câu hỏi đạt chuẩn):
-[{"q":"<không ghi Câu X:>","opts":["...","...","...","..."],"ans":2,"correctText":"<chép chính xác nội dung đáp án đúng trong opts>","exp":"<giải thích rõ từng bước>","topic":"abo|mendel|morgan|molecular|physiology|ecology","hasFigure":true,"cropBox":[ymin,xmin,ymax,xmax]}]
+Trả về JSON mảng (0–2 câu; trả [] nếu ảnh là bảng đáp án, bị lộ đáp án, hoặc không có câu hỏi đạt chuẩn):
+[{"q":"<không ghi Câu X:>","opts":["...","...","...","..."],"ans":2,"correctText":"<chép chính xác nội dung đáp án đúng trong opts>","exp":"<giải thích rõ từng bước>","topic":"abo|mendel|morgan|molecular|physiology|ecology","hasFigure":true,"hasAnswerInImage":false,"cropBox":[ymin,xmin,ymax,xmax]}]
 LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ngẫu nhiên 0/1/2/3 và đảm bảo opts[ans] === correctText khớp tuyệt đối với giải thích.`;
           const arr = parseRobustJson(await callGeminiAPI([
             { text: prompt },
@@ -3715,11 +3736,13 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
               if (!q?.q || !Array.isArray(q.opts) || q.opts.length !== 4) continue;
               q.q = stripQuestionPrefix(q.q);
               if (isTrashLibraryQuestion(q)) continue;
+              // Strictly drop any figure that has an answer glued/marked onto it
+              if (hasEmbeddedAnswer(q)) continue;
               reconcileQuestionAnswer(q);
               if (!Number.isInteger(q.ans) || q.ans < 0 || q.ans > 3) continue;
-              // Only crop when the question genuinely has a well-formed figure (reject full pages & skinny strips)
+              // Only crop when the question genuinely has a clean, answer-free figure
               let validBox = null;
-              if (q.hasFigure !== false && isValidCropBox(q.cropBox)) {
+              if (q.hasFigure !== false && q.hasAnswerInImage !== true && isValidCropBox(q.cropBox)) {
                 const [y1, x1, y2, x2] = q.cropBox.map(Number);
                 validBox = [Math.round(y1), Math.round(x1), Math.round(y2), Math.round(x2)];
               }
@@ -4533,7 +4556,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
       const a = privateAssets.find((x) => x.id === assetId);
       if (!a || !Array.isArray(a.extractedQuestions)) return;
       const before = a.extractedQuestions.length;
-      a.extractedQuestions = a.extractedQuestions.filter((q) => !isTrashLibraryQuestion(q)).map((q) => ({ ...q, q: stripQuestionPrefix(q.q) }));
+      a.extractedQuestions = a.extractedQuestions.filter((q) => !isTrashLibraryQuestion(q) && !hasEmbeddedAnswer(q)).map((q) => ({ ...q, q: stripQuestionPrefix(q.q) }));
       const removed = before - a.extractedQuestions.length;
       a.updatedAt = Date.now();
       await idbPut(a);
@@ -4740,7 +4763,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
               </div>
               ${a.extractedQuestions.map((eq, qi) => {
                 const eqImg = eq.croppedImg || resolveQuestionImageUrl({ ...eq, imgRef: isValidCropBox(eq.cropBox) ? { assetId: a.id, imgIdx: eq.imgIdx || 0, cropBox: eq.cropBox } : null });
-                const isJunk = isTrashLibraryQuestion(eq);
+                const isJunk = isTrashLibraryQuestion(eq) || hasEmbeddedAnswer(eq);
                 return `<div class="lib-q-item" style="${isJunk ? 'opacity:0.6;' : ''}">
                   ${eqImg ? `<img src="${escapeHtml(eqImg)}" alt="Crop" onclick="openImgZoom(this.src)" />` : ''}
                   <div style="flex:1;min-width:0;">
