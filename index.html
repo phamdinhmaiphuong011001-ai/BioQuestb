@@ -1773,14 +1773,19 @@
       if (!key) throw new Error(isEn() ? 'AI is not configured for this device yet.' : 'Chưa cấu hình AI (Gemini API Key / Proxy) cho thiết bị này.');
       // Prefer fast Flash-Lite models FIRST for speed (chat, game buffer & short calls); fallback to Flash for heavy work
       const isHeavyCall = maxTokens >= 5000;
-      const defaultModels = isHeavyCall
+      const deadModels = (window._bioquestDeadModels = window._bioquestDeadModels || new Set());
+      const defaultModels = (isHeavyCall
         ? ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest']
-        : ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
-      const modelList = window._bioquestWorkingGeminiModel
+        : ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-2.5-flash']
+      ).filter((x) => !deadModels.has(x));
+      const baseList = window._bioquestWorkingGeminiModel && !deadModels.has(window._bioquestWorkingGeminiModel)
         ? [window._bioquestWorkingGeminiModel, ...defaultModels.filter((x) => x !== window._bioquestWorkingGeminiModel)]
         : defaultModels.slice();
+      const modelList = baseList.length ? baseList : ['gemini-flash-lite-latest', 'gemini-2.5-flash'];
       const tried = new Set();
       let discovered = false;
+      let attemptsUsed = 0;
+      const maxAttempts = isHeavyCall ? 4 : 3;
       let lastErr = 'Không gọi được Gemini API.';
 
       const fetchWithTimeout = (url, bodyObj, ms = 12000) => {
@@ -1794,10 +1799,11 @@
         }).finally(() => clearTimeout(t));
       };
 
-      for (let idx = 0; idx < modelList.length; idx++) {
+      for (let idx = 0; idx < modelList.length && attemptsUsed < maxAttempts; idx++) {
         const m = modelList[idx];
-        if (!m || tried.has(m)) continue;
+        if (!m || tried.has(m) || deadModels.has(m)) continue;
         tried.add(m);
+        attemptsUsed++;
         try {
           const wantsFastNoThink = (isChat || maxTokens <= 3000) && /^gemini-(2\.5|3\.)/.test(m);
           const reqBody = {
@@ -1807,7 +1813,7 @@
               ...(wantsFastNoThink ? { thinkingConfig: { thinkingBudget: 0 } } : {})
             }
           };
-          const reqTimeoutMs = isChat ? 10000 : (maxTokens <= 2500 ? 11000 : 20000);
+          const reqTimeoutMs = isChat ? 8000 : (maxTokens <= 2500 ? 9500 : 15000);
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
           let r = await fetchWithTimeout(endpoint, reqBody, reqTimeoutMs);
           let j = await r.json().catch(() => ({}));
@@ -1839,21 +1845,25 @@
             lastErr = isEn() ? `Quota exceeded on ${m}. Trying fallback...` : `Model ${m} hết lượt gọi tạm thời (429).`;
             continue;
           }
-          // Auto-discover active Gemini Flash models if a model is retired / 404
-          if (!discovered && (r.status === 404 || /no longer available|not found|update your code/i.test(errMsg))) {
-            discovered = true;
-            try {
-              const mr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
-              const mj = await mr.json().catch(() => ({}));
-              const found = (mj.models || [])
-                .filter((x) => Array.isArray(x.supportedGenerationMethods) && x.supportedGenerationMethods.includes('generateContent'))
-                .map((x) => String(x.name || '').replace(/^models\//, ''))
-                .filter((name) => /gemini/i.test(name) && /flash/i.test(name) && !/image|tts|audio|embedding/i.test(name))
-                .sort((a, b) => b.localeCompare(a));
-              for (const fn of found) {
-                if (!tried.has(fn) && !modelList.includes(fn)) modelList.push(fn);
-              }
-            } catch (_) {}
+          // Remember retired/404 models so we never waste time retrying them; cap discovery to 2 fast candidates
+          if (r.status === 404 || /no longer available|not found|update your code/i.test(errMsg)) {
+            deadModels.add(m);
+            if (!discovered) {
+              discovered = true;
+              try {
+                const mr = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+                const mj = await mr.json().catch(() => ({}));
+                const found = (mj.models || [])
+                  .filter((x) => Array.isArray(x.supportedGenerationMethods) && x.supportedGenerationMethods.includes('generateContent'))
+                  .map((x) => String(x.name || '').replace(/^models\//, ''))
+                  .filter((name) => /gemini/i.test(name) && /flash/i.test(name) && !/image|tts|audio|embedding|exp|preview/i.test(name) && !deadModels.has(name))
+                  .sort((a, b) => ((/lite/i.test(b) ? 1 : 0) - (/lite/i.test(a) ? 1 : 0)) || b.localeCompare(a))
+                  .slice(0, 2);
+                for (const fn of found) {
+                  if (!tried.has(fn) && !modelList.includes(fn)) modelList.push(fn);
+                }
+              } catch (_) {}
+            }
           }
           lastErr = errMsg;
         } catch (err) {
@@ -2312,12 +2322,20 @@
         if (Array.isArray(saved.recentG)) recentGameKeys = [...new Set([...recentGameKeys, ...saved.recentG])].slice(-500);
         if (Array.isArray(saved.recentE)) recentExamKeys = [...new Set([...recentExamKeys, ...saved.recentE])].slice(-500);
         if (saved.gameBuf && typeof saved.gameBuf === 'object') {
-          if ((saved.gameBuf.vi?.length || 0) > (gameAiBuffers.vi?.length || 0)) gameAiBuffers.vi = saved.gameBuf.vi;
-          if ((saved.gameBuf.en?.length || 0) > (gameAiBuffers.en?.length || 0)) gameAiBuffers.en = saved.gameBuf.en;
+          const cleanVi = (saved.gameBuf.vi || []).filter((x) => !isLegacyLibImageItem(x));
+          const cleanEn = (saved.gameBuf.en || []).filter((x) => !isLegacyLibImageItem(x));
+          if (cleanVi.length > (gameAiBuffers.vi?.length || 0)) gameAiBuffers.vi = cleanVi;
+          if (cleanEn.length > (gameAiBuffers.en?.length || 0)) gameAiBuffers.en = cleanEn;
         }
         if (saved.examBuf && typeof saved.examBuf === 'object') {
-          if (saved.examBuf.vi && (saved.examBuf.vi.mcqs?.length || 0) > (examAiBuffers.vi.mcqs?.length || 0)) examAiBuffers.vi = saved.examBuf.vi;
-          if (saved.examBuf.en && (saved.examBuf.en.mcqs?.length || 0) > (examAiBuffers.en.mcqs?.length || 0)) examAiBuffers.en = saved.examBuf.en;
+          if (saved.examBuf.vi && Array.isArray(saved.examBuf.vi.mcqs)) {
+            const viMcqs = saved.examBuf.vi.mcqs.filter((x) => !isLegacyLibImageItem(x));
+            if (viMcqs.length > (examAiBuffers.vi.mcqs?.length || 0)) examAiBuffers.vi = { ...saved.examBuf.vi, mcqs: viMcqs };
+          }
+          if (saved.examBuf.en && Array.isArray(saved.examBuf.en.mcqs)) {
+            const enMcqs = saved.examBuf.en.mcqs.filter((x) => !isLegacyLibImageItem(x));
+            if (enMcqs.length > (examAiBuffers.en.mcqs?.length || 0)) examAiBuffers.en = { ...saved.examBuf.en, mcqs: enMcqs };
+          }
         }
         seenBigramSets = [];
         seenShingleSets = [];
@@ -3307,6 +3325,13 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
       return false;
     }
 
+    function isLegacyLibImageItem(item) {
+      if (!item) return false;
+      if (item.imgRef) return true;
+      const tag = String(item.sourceTag || '');
+      return tag === 'Đệm AI (Ảnh)' || tag === 'AI + Img' || tag === 'Ảnh Thư viện' || tag === 'Library Img';
+    }
+
     function pruneDuplicateBufferItems() {
       const dedupeList = (arr, getStem, checkAnswer = false) => {
         const out = [];
@@ -3314,6 +3339,7 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
         const localKeys = [];
         const localAns = new Set();
         for (const item of arr || []) {
+          if (isLegacyLibImageItem(item)) continue;
           const stem = getStem(item);
           if (!stem) continue;
           const nk = normalizeQuestionKey(stem);
@@ -3462,17 +3488,19 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
       const eBuf = getExamBuffer();
       const gBadge = document.getElementById('gameCorpusBadge');
       if (gBadge) {
+        const gErrTag = (!gameBufferBusy && !gBuf.length && window._lastGameBufErr) ? ` • ⚠️ ${window._lastGameBufErr}` : '';
         gBadge.textContent = isEn()
-          ? `🧠 AI Buffer (EN): ${gBuf.length}${gameBufferBusy ? '…' : ''} • 📚 Sources: ${privateAssets.length}`
-          : `🧠 Đệm AI (VI): ${gBuf.length}${gameBufferBusy ? '…' : ''} • 📚 Tư liệu: ${privateAssets.length}`;
+          ? `🧠 AI Buffer (EN): ${gBuf.length}${gameBufferBusy ? '…' : ''}${gErrTag} • 📚 Sources: ${privateAssets.length}`
+          : `🧠 Đệm AI (VI): ${gBuf.length}${gameBufferBusy ? '…' : ''}${gErrTag} • 📚 Tư liệu: ${privateAssets.length}`;
       }
       const eStatus = document.getElementById('examBufferStatus');
       if (eStatus) {
         const libQs = parseLibraryQuestions(libraryCorpusText).length;
         const aiCount = (eBuf.mcqs?.length || 0) + (eBuf.tfs?.length || 0) + (eBuf.shorts?.length || 0);
+        const eErrTag = (!examBufferBusy && aiCount === 0 && window._lastExamBufErr) ? ` • ⚠️ ${window._lastExamBufErr}` : '';
         eStatus.textContent = isEn()
-          ? `🧠 AI Buffer (EN): ${aiCount}${examBufferBusy ? ' (refilling...)' : ''} (MC:${eBuf.mcqs?.length || 0} • T/F:${eBuf.tfs?.length || 0} • SA:${eBuf.shorts?.length || 0}) • 📚 Library: ${privateAssets.length} items (${libQs} text Qs)`
-          : `🧠 Đệm AI (VI): ${aiCount}${examBufferBusy ? ' (đang nạp...)' : ''} (TN:${eBuf.mcqs?.length || 0} • Đ/S:${eBuf.tfs?.length || 0} • Ngắn:${eBuf.shorts?.length || 0}) • 📚 Thư viện: ${privateAssets.length} mục (${libQs} câu chữ)`;
+          ? `🧠 AI Buffer (EN): ${aiCount}${examBufferBusy ? ' (refilling...)' : ''} (MC:${eBuf.mcqs?.length || 0} • T/F:${eBuf.tfs?.length || 0} • SA:${eBuf.shorts?.length || 0})${eErrTag} • 📚 Library: ${privateAssets.length} items (${libQs} text Qs)`
+          : `🧠 Đệm AI (VI): ${aiCount}${examBufferBusy ? ' (đang nạp...)' : ''} (TN:${eBuf.mcqs?.length || 0} • Đ/S:${eBuf.tfs?.length || 0} • Ngắn:${eBuf.shorts?.length || 0})${eErrTag} • 📚 Thư viện: ${privateAssets.length} mục (${libQs} câu chữ)`;
       }
     }
 
@@ -3571,33 +3599,9 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
 
     function resolveQuestionImageUrl(q) {
       if (!q) return '';
+      // Library image questions are disabled — never pull/crop images from Library assets via imgRef
+      if (q.imgRef || isLegacyLibImageItem(q)) return '';
       if (q.croppedImg) return q.croppedImg;
-      if (q.imgRef && q.imgRef.assetId != null) {
-        const a = privateAssets.find((x) => x.id === q.imgRef.assetId);
-        const blob = a?.type === 'image' ? a.blobs?.[q.imgRef.imgIdx || 0] : null;
-        if (blob) {
-          if (isValidCropBox(q.imgRef.cropBox)) {
-            const cKey = cropCacheKeyFor(q.imgRef);
-            if (blobUrlCache.has(cKey)) return blobUrlCache.get(cKey);
-            // Trigger lazy async canvas crop; once ready, swap matching <img> tags smoothly!
-            cropBlobToDataUrl(blob, q.imgRef.cropBox).then((croppedUrl) => {
-              blobUrlCache.set(cKey, croppedUrl);
-              q.croppedImg = croppedUrl;
-              document.querySelectorAll(`img[data-crop-key="${cKey}"]`).forEach((el) => { el.src = croppedUrl; el.classList.remove('hidden'); });
-              const gImg = document.getElementById('gameQuestionImg');
-              if (gImg && currentGameQuestion?.imgRef && cropCacheKeyFor(currentGameQuestion.imgRef) === cKey) {
-                gImg.src = croppedUrl;
-                document.getElementById('gameImgWrap')?.classList.remove('hidden');
-                gImg.classList.remove('hidden');
-              }
-            }).catch(() => {});
-            // Return empty briefly while cropping so full page never flashes
-            return '';
-          }
-          // Pure text/theory question extracted from a page photo (no valid figure cropBox) -> show NO image!
-          return '';
-        }
-      }
       return q.img || '';
     }
 
@@ -3623,6 +3627,8 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
     }
 
     async function extractQuestionsFromImageAsset(id, silent = false) {
+      // Disabled per user request: Library images are kept purely for viewing/downloading, never pulled into Game/Exam.
+      return 0;
       if (!hasActiveAI()) {
         if (!silent) showToast(isEn() ? 'Owner Gemini API Key required to read image questions.' : 'Cần cấu hình Gemini API Key (chủ sở hữu) để tạo câu hỏi từ ảnh.', true);
         return 0;
@@ -4951,10 +4957,13 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định "ans": 0! Hãy phân bố ngẫu nhi�
               added++;
             }
           }
+          window._lastExamBufErr = '';
           saveUserData(false);
           if (force) showToast(added ? (isEn() ? `Added ${added} new questions to AI buffer` : `Đã nạp thêm ${added} câu mới vào đệm AI`) : (isEn() ? 'No unique new questions returned.' : 'Không có câu mới hợp lệ.'));
         } catch (err) {
-          if (force) showToast(`${isEn() ? 'Refill failed:' : 'Nạp đệm AI thất bại:'} ${err.message}`, true);
+          const msg = String(err?.message || err || 'Lỗi AI');
+          window._lastExamBufErr = msg.length > 52 ? msg.slice(0, 52) + '…' : msg;
+          if (force) showToast(`${isEn() ? 'Refill failed:' : 'Nạp đệm AI thất bại:'} ${msg}`, true);
         } finally {
           examBufferBusy = false;
           examBufferPromise = null;
@@ -5048,10 +5057,13 @@ KHÔNG mặc định "ans": 0! Đảm bảo opts[ans] === correctText.`;
             }
             if (totalAdded >= 3 || buf.length >= 10) break;
           }
+          window._lastGameBufErr = '';
           saveUserData(false);
           if (force) showToast(totalAdded ? (isEn() ? `Added ${totalAdded} new questions to game buffer` : `Đã nạp ${totalAdded} câu mới vào đệm Game`) : (isEn() ? 'No new unique questions returned.' : 'Chưa thêm được câu mới, hãy thử lại sau.'));
         } catch (err) {
-          if (force) showToast(`${isEn() ? 'Game refill error:' : 'Nạp đệm Game lỗi:'} ${err.message}`, true);
+          const msg = String(err?.message || err || 'Lỗi AI');
+          window._lastGameBufErr = msg.length > 52 ? msg.slice(0, 52) + '…' : msg;
+          if (force) showToast(`${isEn() ? 'Game refill error:' : 'Nạp đệm Game lỗi:'} ${msg}`, true);
         } finally {
           gameBufferBusy = false;
           gameBufferPromise = null;
