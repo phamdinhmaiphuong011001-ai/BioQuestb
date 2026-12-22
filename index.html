@@ -1353,54 +1353,67 @@
 
     function healSpacedVietnamese(raw) {
       let s = String(raw ?? '');
-      if (!s || s.length < 6) return s;
-      // Only activate when string clearly shows PDF.js split-diacritic artifacts (e.g. "N ế u", "đ ượ c", "qu ầ n")
-      const vnAcc = 'àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴĐ';
-      const vnVowels = 'àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴ';
-      const detectRe = new RegExp(`(?:^|\\s)[A-Za-zđĐ]{1,4} [${vnVowels}]{1,2}(?:\\s|$)`, 'g');
-      const hitCount = (s.match(detectRe) || []).length;
-      if (hitCount < 2) return s;
+      if (!s || s.length < 4) return s;
 
-      // Pass 1: join consonant onset / "đ" separated from accented vowel/nucleus ("N ế", "chi ế", "đ ượ", "đ em", "t ừ", "qu ầ")
-      const p1 = new RegExp(`(^|[\\s([{"'.,;:])(ngh|ng|nh|ch|gh|gi|kh|ph|qu|th|tr|[bcdfghklmnpqrstvwxzđĐBCDFGHKLMNPQRSTVWXZ]|chi|khi|nhi|thi|tri|ngi|gi|qu|nu|su|tu|du|cu|bu|mu|lu|hu|ru|di|ti|bi|mi|li|hi|ri|pi|vi|si|ki|ni|xi|eo|ao|ia|ua|oa|oe|uy|ai|ay|au|oi|ui|eu|iu|N|T|D|K|C|B|H|M|L|R|S|V|X|P|G|Q) ([${vnAcc}])`, 'g');
-      // Simpler & safer iterative join:
-      // 1) "wordFragment" + space + "vnAccentedCluster" (e.g. "chi ế", "Hi ệ", "t ượ", "qu ầ", "th ể", "gi ả", "m ứ", "d ễ", "r ơ")
-      const joinBeforeAcc = new RegExp(`([A-Za-zđĐ]) +([${vnAcc}]+)`, 'g');
-      const joinAfterAcc  = new RegExp(`([${vnAcc}]+) +([a-zA-Z]{1,3})(?=\\s|[.,;:?!)]|$)`, 'g');
-      const joinĐ         = /(^|[\s([{"'])([đĐ]) +([a-zA-Zàáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]+)/g;
-      // Preserve common real Vietnamese standalone words before accented words when preceded by space
-      const keepPrev = /^(và|là|mà|có|do|vì|từ|tới|đến|về|ở|để|cho|khi|nếu|thì|hay|hoặc|của|trong|trên|dưới|giữa|không|chưa|đã|đang|sẽ|rất|cũng|chỉ|như|với|theo|này|đó|kia|một|hai|ba|các|những|nhiều|ít|mọi|mỗi|đều|còn|nhưng|nên|được|bị|phải|vẫn|luôn|hơn|nhất|rồi|lại|ra|vào|lên|xuống|đi|đem|tạo|sinh|làm|gây|giảm|tăng|gồm|gọi|thế|thể|dễ|khó|vào|qua|đến|sau|trước)$/i;
+      // 1. CRITICAL: In Vietnamese orthography, 'đ'/'Đ' NEVER occurs mid-syllable — it ALWAYS starts a syllable!
+      //    This also heals already-glued PDF artifacts like "sauđ ây" -> "sau đ ây", "conđ ược" -> "con đ ược", "genđ ồng" -> "gen đ ồng".
+      s = s.replace(/([a-zàáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵA-ZÀ-Ỹ])([đĐ])(?=\s*[aăâeêioôơuưyàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ])/g, '$1 $2');
 
-      // Token-aware reconstruction: inspect pairs inside each space-split run
-      s = s.replace(joinBeforeAcc, (m, left, right, offset, full) => {
-        // Look backward to grab the full left token
-        const before = full.slice(0, offset + 1);
-        const leftTok = (before.match(/[A-Za-zđĐàáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]+$/) || [''])[0];
-        if (keepPrev.test(leftTok) && right.length >= 2) return m;
-        // Single consonant or known PDF-broken onset always joins
-        if (leftTok.length <= 2 || /[bcdfghklmnpqrstvwxzđĐ]$/.test(leftTok) || /(?:i|u|o|e|a)$/.test(leftTok) && right.length === 1) {
-          return left + right;
-        }
-        return m;
-      });
-      // Join accented vowel cluster + short coda ("ệ n", "ầ n", "ậ t", "ả m", "ẫ n", "ớ i", "ờ i", "ể u", "ố i", "ị", "ư ờ", "ắ n", "ấ y", "ơ i", "ề", "ế t")
-      const keepNext = /^(và|là|có|do|vì|từ|bị|đi|ra|đã|để|so|về|ở|sẽ|họ|ta|em|an|ai|ảo|ăn|ôm|ôn|ổn|út|ít|ốc|ếch|ý|ô|a|mà|gì|nó|họ|vì|ba|ha|ca|da|la|ma|na|pa|sa|va|xa|bi|di|gi|hi|ki|li|mi|ni|pi|ri|si|ti|vi|xi|bo|co|go|ho|lo|mo|no|po|ro|so|to|vo|xo|bu|cu|du|gu|hu|ku|lu|mu|nu|pu|ru|su|tu|vu|xu|be|de|ge|he|ke|le|me|ne|pe|re|se|te|ve|xe|cho|qua|nhu|khi|nếu|lại|làm|nên|rồi|này|kia|sau|đây|đó|cây|con|hai|một|ba|vào|của|hay|trên|dưới|giữa|trong|theo|nào|nơi|gồm|gọi|vật|hệ|số|độ|bộ|tế|bào|cá|thể|dòng|lọc|quá|với|sinh|tới|đến|đem|thu|chỉ|như|môi|hội|gặp|gỡ|cơ|đầu|cuối|tối|mới|rơi|sự|hỗ|trợ|tăng|giảm|dẫn|diệt|vong|chống|chọi|những|thay|đổi|trồng|người|chiết|cành|nuôi|cấy|hạt|phấn|lưỡng|bội|hóa|kiểu|gen|phối|gần|giữa|giao|nhân|nguyên|kích|thước|trạng|thái|suy|mức|bao|nhiêu|đây|thiểu|thiếu|đứng|biến|chất|nước|lượng)$/i;
-      for (let pass = 0; pass < 3; pass++) {
-        s = s.replace(new RegExp(`([${vnAcc}]+) +([bcdfghklmnpqrstvwxz][a-z]{0,2}|[uoiye])(?=\\s|[.,;:?!)]|$)`, 'g'), (m, left, right) => {
-          if (keepNext.test(right)) return m;
-          return left + right;
-        });
+      // 2. Fix space right after standalone 'đ'/'Đ' before its vowel ("đ ây" -> "đây", "đ ược" -> "được", "đ ồng" -> "đồng", "đ em" -> "đem")
+      s = s.replace(/(?<![a-zà-ỹA-ZÀ-Ỹ])([đĐ])\s+([aăâeêioôơuưyàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ])/g, '$1$2');
+
+      // 3. Targeted dictionary of frequent Vietnamese PDF split-syllable glitches (exact & zero false-positives!)
+      const exactFixes = [
+        [/\bcủ\s+a\b/gi, 'của'], [/\bnế\s+u\b/gi, 'nếu'], [/\bhoạ\s+t\b/gi, 'hoạt'],
+        [/\bthuy\s+ết\b/gi, 'thuyết'], [/\btruy\s+ền\b/gi, 'truyền'], [/\bquy\s+ết\b/gi, 'quyết'],
+        [/\bchuy\s+ển\b/gi, 'chuyển'], [/\btuy\s+ệt\b/gi, 'tuyệt'], [/\bluy\s+ện\b/gi, 'luyện'],
+        [/\bnguy\s+ên\b/gi, 'nguyên'], [/\bduy\s+ên\b/gi, 'duyên'], [/\bnhi\s+ễm\b/gi, 'nhiễm'],
+        [/\bdi\s+ễn\b/gi, 'diễn'], [/\bti\s+ến\b/gi, 'tiến'], [/\bki\s+ểu\b/gi, 'kiểu'],
+        [/\bhi\s+ểu\b/gi, 'hiểu'], [/\bbi\s+ểu\b/gi, 'biểu'], [/\bnhi\s+ều\b/gi, 'nhiều'],
+        [/\bđi\s+ều\b/gi, 'điều'], [/\bđi\s+ểm\b/gi, 'điểm'], [/\bđi\s+ện\b/gi, 'điện'],
+        [/\bti\s+êu\b/gi, 'tiêu'], [/\bnghi\s+ệm\b/gi, 'nghiệm'], [/\bthư\s+ờng\b/gi, 'thường'],
+        [/\btrư\s+ờng\b/gi, 'trường'], [/\bdư\s+ợc\b/gi, 'dược'], [/\bđư\s+ợc\b/gi, 'được'],
+        [/\bđư\s+ờng\b/gi, 'đường'], [/\bngư\s+ời\b/gi, 'người'], [/\bnư\s+ớc\b/gi, 'nước'],
+        [/\bbư\s+ớc\b/gi, 'bước'], [/\bphư\s+ơng\b/gi, 'phương'], [/\bchư\s+ơng\b/gi, 'chương'],
+        [/\blư\s+ợng\b/gi, 'lượng'], [/\blư\s+ỡng\b/gi, 'lưỡng'], [/\btư\s+ơng\b/gi, 'tương'],
+        [/\btư\s+ởng\b/gi, 'tưởng'], [/\bxư\s+ơng\b/gi, 'xương'], [/\bhư\s+ớng\b/gi, 'hướng'],
+        [/\bđồ\s+ng\b/gi, 'đồng'], [/\bđộ\s+ng\b/gi, 'động'], [/\bđộ\s+t\b/gi, 'đột'],
+        [/\bqu\s+á\b/gi, 'quá'], [/\bqu\s+ần\b/gi, 'quần'], [/\bqu\s+ang\b/gi, 'quang'],
+        [/\bqu\s+ả\b/gi, 'quả'], [/\bph\s+ân\b/gi, 'phân'], [/\bph\s+át\b/gi, 'phát'],
+        [/\bph\s+ấn\b/gi, 'phấn'], [/\bph\s+áp\b/gi, 'pháp'], [/\bth\s+ực\b/gi, 'thực'],
+        [/\bth\s+ể\b/gi, 'thể'], [/\bth\s+ụ\b/gi, 'thụ'], [/\bth\s+u\b/gi, 'thu'],
+        [/\bnh\s+ân\b/gi, 'nhân'], [/\bnh\s+ững\b/gi, 'những'], [/\btr\s+ong\b/gi, 'trong'],
+        [/\btr\s+ội\b/gi, 'trội'], [/\btr\s+ồng\b/gi, 'trồng'], [/\bkh\s+ông\b/gi, 'không'],
+        [/\bgi\s+ống\b/gi, 'giống'], [/\bgi\s+ảm\b/gi, 'giảm'], [/\bgi\s+ải\b/gi, 'giải'],
+        [/\bch\s+ất\b/gi, 'chất'], [/\bch\s+ọn\b/gi, 'chọn'], [/\bng\s+uồn\b/gi, 'nguồn'],
+        [/\bnu\s+ôi\b/gi, 'nuôi'], [/\blo\s+ài\b/gi, 'loài'], [/\bmô\s+i\b/gi, 'môi'],
+        [/\bti\s+ết\b/gi, 'tiết'], [/\bchi\s+ết\b/gi, 'chiết'], [/\bb\s+ộ\b/gi, 'bộ'],
+        [/\bs\s+ẽ\b/gi, 'sẽ'], [/\bđ\s+ã\b/gi, 'đã'], [/\bc\s+ó\b/gi, 'có'],
+        [/\bd\s+ưới\b/gi, 'dưới'], [/\btrư\s+ớc\b/gi, 'trước'], [/\bsa\s+u\b/gi, 'sau'],
+        [/\bm\s+ột\b/gi, 'một'], [/\bm\s+ỗi\b/gi, 'mỗi'], [/\bđể\s+u\b/gi, 'đều'],
+        [/\bđặ\s+c\b/gi, 'đặc'], [/\btí\s+nh\b/gi, 'tính'], [/\btrí\s+ch\b/gi, 'trích'],
+        [/\bhạ\s+t\b/gi, 'hạt'], [/\bsử\s+dụ\s+ng\b/gi, 'sử dụng'], [/\btự\s+thụ\b/gi, 'tự thụ'],
+        [/\bđượ\s+c\b/gi, 'được'], [/\bngườ\s+i\b/gi, 'người'], [/\bnướ\s+c\b/gi, 'nước'],
+        [/\bbướ\s+c\b/gi, 'bước'], [/\bthườ\s+ng\b/gi, 'thường'], [/\btrườ\s+ng\b/gi, 'trường'],
+        [/\bphươ\s+ng\b/gi, 'phương'], [/\blượ\s+ng\b/gi, 'lượng'], [/\blưỡ\s+ng\b/gi, 'lưỡng'],
+        [/\btươ\s+ng\b/gi, 'tương'], [/\btưở\s+ng\b/gi, 'tưởng'], [/\bchố\s+ng\b/gi, 'chống'],
+        [/\bsố\s+ng\b/gi, 'sống'], [/\bgiố\s+ng\b/gi, 'giống'], [/\btrồ\s+ng\b/gi, 'trồng'],
+        [/\bkhô\s+ng\b/gi, 'không'], [/\btrươ\s+ng\b/gi, 'trương'], [/\bhướ\s+ng\b/gi, 'hướng']
+      ];
+      for (const [re, rep] of exactFixes) {
+        s = s.replace(re, (m) => (m[0] === m[0].toUpperCase() && m[0] !== m[0].toLowerCase()) ? rep[0].toUpperCase() + rep.slice(1) : rep);
       }
-      // Join standalone "đ" / "Đ" before broken vowel ("đ em", "đ ượ c", "đ ây", "đ ổi")
-      s = s.replace(/(^|[\s([{"'])([đĐ]) +([a-zàáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]{1,4})(?=\s|[.,;:?!)]|$)/g, '$1$2$3');
-      // Join single floating consonant at end of word after lowercase letters ("đượ c", "thướ c", "chố ng", "ngườ i", "gầ n")
-      for (let pass = 0; pass < 2; pass++) {
-        s = s.replace(/([A-Za-zđĐàáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵ]) +([cghmnpt]|ng|nh|ch|i|u)(?=\s|[.,;:?!)]|$)/g, (m, prev, tail) => {
-          if (/^[iu]$/i.test(tail)) return prev + tail;
-          if (/^(?:c|g|h|m|n|p|t|ng|nh|ch)$/i.test(tail)) return prev + tail;
-          return m;
-        });
-      }
+
+      // 4. Safe general rule for tone-marked Vietnamese vowel split from trailing consonant coda ('ng'/'nh'/'ch' or single 't'/'c'/'p'/'m'/'n')
+      //    (Notice: NEVER merges across 'đ'/'Đ', and skips standalone real words!)
+      const vnToneVowels = 'àáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ';
+      s = s.replace(new RegExp(`([${vnToneVowels}])\\s+(ng|nh|ch)(?=\\s|[.,;:?!)]|$)`, 'gi'), '$1$2');
+      // Only merge a standalone broken onset consonant + accented vowel (NEVER merge 'đ'/'Đ' onto previous word!)
+      const vnAccNoD = 'àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬÈÉẺẼẸÊỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌÔỒỐỔỖỘƠỜỚỞỠỢÙÚỦŨỤƯỪỨỬỮỰỲÝỶỸỴ';
+      s = s.replace(new RegExp(`(^|[\\s([{"'.,;:])([b-cfghklmnpqrstvwxzB-CFGHKLMNPQRSTVWXZ])\\s+([${vnAccNoD}]{1,3})(?=\\s|[.,;:?!)]|$)`, 'g'), '$1$2$3');
+
+      // 5. Fix stray spaces before punctuation, after opening brackets, and collapse repeated spaces
+      s = s.replace(/\s+([.,;:?!)\]])/g, '$1').replace(/([(\[])\s+/g, '$1').replace(/[ \t]{2,}/g, ' ');
       return s;
     }
 
@@ -2322,18 +2335,18 @@
         if (Array.isArray(saved.recentG)) recentGameKeys = [...new Set([...recentGameKeys, ...saved.recentG])].slice(-500);
         if (Array.isArray(saved.recentE)) recentExamKeys = [...new Set([...recentExamKeys, ...saved.recentE])].slice(-500);
         if (saved.gameBuf && typeof saved.gameBuf === 'object') {
-          const cleanVi = (saved.gameBuf.vi || []).filter((x) => !isLegacyLibImageItem(x));
-          const cleanEn = (saved.gameBuf.en || []).filter((x) => !isLegacyLibImageItem(x));
+          const cleanVi = (saved.gameBuf.vi || []).filter((x) => !isTrashLibraryQuestion(x));
+          const cleanEn = (saved.gameBuf.en || []).filter((x) => !isTrashLibraryQuestion(x));
           if (cleanVi.length > (gameAiBuffers.vi?.length || 0)) gameAiBuffers.vi = cleanVi;
           if (cleanEn.length > (gameAiBuffers.en?.length || 0)) gameAiBuffers.en = cleanEn;
         }
         if (saved.examBuf && typeof saved.examBuf === 'object') {
           if (saved.examBuf.vi && Array.isArray(saved.examBuf.vi.mcqs)) {
-            const viMcqs = saved.examBuf.vi.mcqs.filter((x) => !isLegacyLibImageItem(x));
+            const viMcqs = saved.examBuf.vi.mcqs.filter((x) => !isTrashLibraryQuestion(x));
             if (viMcqs.length > (examAiBuffers.vi.mcqs?.length || 0)) examAiBuffers.vi = { ...saved.examBuf.vi, mcqs: viMcqs };
           }
           if (saved.examBuf.en && Array.isArray(saved.examBuf.en.mcqs)) {
-            const enMcqs = saved.examBuf.en.mcqs.filter((x) => !isLegacyLibImageItem(x));
+            const enMcqs = saved.examBuf.en.mcqs.filter((x) => !isTrashLibraryQuestion(x));
             if (enMcqs.length > (examAiBuffers.en.mcqs?.length || 0)) examAiBuffers.en = { ...saved.examBuf.en, mcqs: enMcqs };
           }
         }
@@ -3134,7 +3147,7 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
             const gap = prevEndX !== null ? (x - prevEndX) : 0;
             if (dy > fs * 0.45 || it.hasEOL) {
               pageText += ' ';
-            } else if (gap > fs * 0.18 && !/\s$/.test(pageText) && !/^\s/.test(str)) {
+            } else if (gap > fs * 0.28 && !/\s$/.test(pageText) && !/^\s/.test(str)) {
               pageText += ' ';
             }
           }
@@ -3339,9 +3352,9 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
         const localKeys = [];
         const localAns = new Set();
         for (const item of arr || []) {
-          if (isLegacyLibImageItem(item)) continue;
           const stem = getStem(item);
           if (!stem) continue;
+          if (item.q && isTrashLibraryQuestion(item)) continue;
           const nk = normalizeQuestionKey(stem);
           if (!nk || isDuplicateOrSimilar(stem, localToks, localKeys)) continue;
           if (checkAnswer) {
@@ -3499,8 +3512,8 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
         const aiCount = (eBuf.mcqs?.length || 0) + (eBuf.tfs?.length || 0) + (eBuf.shorts?.length || 0);
         const eErrTag = (!examBufferBusy && aiCount === 0 && window._lastExamBufErr) ? ` • ⚠️ ${window._lastExamBufErr}` : '';
         eStatus.textContent = isEn()
-          ? `🧠 AI Buffer (EN): ${aiCount}${examBufferBusy ? ' (refilling...)' : ''} (MC:${eBuf.mcqs?.length || 0} • T/F:${eBuf.tfs?.length || 0} • SA:${eBuf.shorts?.length || 0})${eErrTag} • 📚 Library: ${privateAssets.length} items (${libQs} text Qs)`
-          : `🧠 Đệm AI (VI): ${aiCount}${examBufferBusy ? ' (đang nạp...)' : ''} (TN:${eBuf.mcqs?.length || 0} • Đ/S:${eBuf.tfs?.length || 0} • Ngắn:${eBuf.shorts?.length || 0})${eErrTag} • 📚 Thư viện: ${privateAssets.length} mục (${libQs} câu chữ)`;
+          ? `🧠 AI Buffer (EN): ${aiCount}${examBufferBusy ? ' (refilling...)' : ''} (MC:${eBuf.mcqs?.length || 0} • T/F:${eBuf.tfs?.length || 0} • SA:${eBuf.shorts?.length || 0})${eErrTag} • 📚 Library: ${privateAssets.length} items (${libQs} text + ${libImageQuestions.length} img Qs)`
+          : `🧠 Đệm AI (VI): ${aiCount}${examBufferBusy ? ' (đang nạp...)' : ''} (TN:${eBuf.mcqs?.length || 0} • Đ/S:${eBuf.tfs?.length || 0} • Ngắn:${eBuf.shorts?.length || 0})${eErrTag} • 📚 Thư viện: ${privateAssets.length} mục (${libQs} câu chữ + ${libImageQuestions.length} câu ảnh)`;
       }
     }
 
@@ -3546,7 +3559,7 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
       return true;
     }
 
-    function cropBlobToDataUrl(blob, box, padRatio = 0.045) {
+    function cropBlobToDataUrl(blob, box, padRatio = 0.055) {
       return new Promise((res, rej) => {
         if (!blob || !isValidCropBox(box)) { rej(new Error('Invalid crop input')); return; }
         const [ymin, xmin, ymax, xmax] = box.map(Number);
@@ -3559,16 +3572,16 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
             let y1 = (ymin / 1000) * natH;
             let x2 = (xmax / 1000) * natW;
             let y2 = (ymax / 1000) * natH;
-            // Generous safe margin so edge labels like [1], [2], [3], [4] and axes are NEVER sliced off
-            const padX = Math.max(14, (x2 - x1) * padRatio + 10);
-            const padY = Math.max(14, (y2 - y1) * padRatio + 10);
+            // Generous smart padding so edge labels [1], [2], [3], [4], arrows & axes are NEVER sliced off
+            const padX = Math.max(16, (x2 - x1) * padRatio + 12);
+            const padY = Math.max(16, (y2 - y1) * padRatio + 12);
             x1 = Math.max(0, Math.floor(x1 - padX));
             y1 = Math.max(0, Math.floor(y1 - padY));
             x2 = Math.min(natW, Math.ceil(x2 + padX));
             y2 = Math.min(natH, Math.ceil(y2 + padY));
             const cw = Math.max(24, x2 - x1);
             const ch = Math.max(24, y2 - y1);
-            const scale = Math.min(1.5, 1100 / Math.max(cw, ch));
+            const scale = Math.min(1.6, 1200 / Math.max(cw, ch));
             const canvas = document.createElement('canvas');
             canvas.width = Math.max(24, Math.round(cw * scale));
             canvas.height = Math.max(24, Math.round(ch * scale));
@@ -3599,9 +3612,29 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
 
     function resolveQuestionImageUrl(q) {
       if (!q) return '';
-      // Library image questions are disabled — never pull/crop images from Library assets via imgRef
-      if (q.imgRef || isLegacyLibImageItem(q)) return '';
       if (q.croppedImg) return q.croppedImg;
+      if (q.imgRef && q.imgRef.assetId != null) {
+        const a = privateAssets.find((x) => x.id === q.imgRef.assetId);
+        const blob = a?.type === 'image' ? a.blobs?.[q.imgRef.imgIdx || 0] : null;
+        if (blob && isValidCropBox(q.imgRef.cropBox)) {
+          const cKey = cropCacheKeyFor(q.imgRef);
+          if (blobUrlCache.has(cKey)) return blobUrlCache.get(cKey);
+          // Lazy high-res smart canvas crop with safe padding; swaps matching <img> tags smoothly once ready!
+          cropBlobToDataUrl(blob, q.imgRef.cropBox).then((croppedUrl) => {
+            blobUrlCache.set(cKey, croppedUrl);
+            q.croppedImg = croppedUrl;
+            document.querySelectorAll(`img[data-crop-key="${cKey}"]`).forEach((el) => { el.src = croppedUrl; el.classList.remove('hidden'); });
+            const gImg = document.getElementById('gameQuestionImg');
+            if (gImg && currentGameQuestion?.imgRef && cropCacheKeyFor(currentGameQuestion.imgRef) === cKey) {
+              gImg.src = croppedUrl;
+              document.getElementById('gameImgWrap')?.classList.remove('hidden');
+              gImg.classList.remove('hidden');
+            }
+          }).catch(() => {});
+          return '';
+        }
+        return '';
+      }
       return q.img || '';
     }
 
@@ -3611,24 +3644,36 @@ Trả về JSON duy nhất: {"term":"...","formula":"<công thức / ý cốt l�
         .map((a) => `[${a.title}]\n${a.text}`)
         .join('\n\n')
         .slice(0, 12000);
-      // Library image questions are intentionally disabled — Game & Exam no longer pull cropped images from Library.
       libraryImageUrls = [];
       libImageQuestions = [];
-      // Also purge any previously cached library-image items from active AI buffers
-      for (const lang of ['vi', 'en']) {
-        if (Array.isArray(gameAiBuffers[lang])) {
-          gameAiBuffers[lang] = gameAiBuffers[lang].filter((x) => !x?.imgRef && x?.sourceTag !== 'Đệm AI (Ảnh)' && x?.sourceTag !== 'AI + Img' && x?.sourceTag !== 'Ảnh Thư viện' && x?.sourceTag !== 'Library Img');
+      privateAssets.forEach((a) => {
+        if (a.type === 'image' && Array.isArray(a.blobs)) {
+          a.blobs.forEach((b, i) => libraryImageUrls.push({ title: a.title, assetId: a.id, imgIdx: i, url: getAssetUrl(`${a.id}_${i}`, b) }));
+          if (Array.isArray(a.extractedQuestions)) {
+            a.extractedQuestions.forEach((q) => {
+              if (q && q.q && Array.isArray(q.opts) && q.opts.length === 4 && Number.isInteger(q.ans) && !isTrashLibraryQuestion(q)) {
+                const idx = Math.min(Math.max(0, q.imgIdx || 0), Math.max(0, a.blobs.length - 1));
+                const cropBox = (q.hasFigure !== false && isValidCropBox(q.cropBox)) ? q.cropBox.map((n) => Math.round(Number(n))) : null;
+                const cleanQ = healSpacedVietnamese(stripQuestionPrefix(q.q));
+                const cleanOpts = q.opts.map((o) => healSpacedVietnamese(String(o || '').replace(/^[A-D][.)]\s+/i, '').trim()));
+                libImageQuestions.push({
+                  ...q,
+                  q: cleanQ,
+                  opts: cleanOpts,
+                  imgRef: cropBox ? { assetId: a.id, imgIdx: idx, cropBox } : null,
+                  croppedImg: cropBox ? (q.croppedImg || '') : '',
+                  img: '',
+                  sourceTag: cropBox ? (isEn() ? 'Library Img' : 'Ảnh Thư viện') : (isEn() ? 'Library' : 'Thư viện')
+                });
+              }
+            });
+          }
         }
-        if (Array.isArray(examAiBuffers[lang]?.mcqs)) {
-          examAiBuffers[lang].mcqs = examAiBuffers[lang].mcqs.filter((x) => !x?.imgRef && x?.sourceTag !== 'Đệm AI (Ảnh)' && x?.sourceTag !== 'AI + Img' && x?.sourceTag !== 'Ảnh Thư viện' && x?.sourceTag !== 'Library Img');
-        }
-      }
+      });
       updateBufferBadges();
     }
 
     async function extractQuestionsFromImageAsset(id, silent = false) {
-      // Disabled per user request: Library images are kept purely for viewing/downloading, never pulled into Game/Exam.
-      return 0;
       if (!hasActiveAI()) {
         if (!silent) showToast(isEn() ? 'Owner Gemini API Key required to read image questions.' : 'Cần cấu hình Gemini API Key (chủ sở hữu) để tạo câu hỏi từ ảnh.', true);
         return 0;
@@ -3741,12 +3786,12 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
       for (const blk of blocks) {
         const m = blk.match(/^Câu\s+\d+\s*[:.)]\s*([\s\S]+?)\s*A[.)]\s*([^\n]+?)\s*B[.)]\s*([^\n]+?)\s*C[.)]\s*([^\n]+?)\s*D[.)]\s*([^\n]+)/i);
         if (!m) continue;
-        const q = m[1].replace(/\s+/g, ' ').trim();
-        const opts = [m[2], m[3], m[4], m[5]].map((x) => x.replace(/\s+/g, ' ').trim());
+        const q = healSpacedVietnamese(stripQuestionPrefix(m[1].replace(/\s+/g, ' ').trim()));
+        const opts = [m[2], m[3], m[4], m[5]].map((x) => healSpacedVietnamese(x.replace(/\s+/g, ' ').replace(/^[A-D][.)]\s+/i, '').trim()));
         const keyMatch = blk.match(/(?:Đáp\s*án|Khóa|Key)\s*[:\-]?\s*([ABCD])/i);
         const ans = keyMatch ? 'ABCD'.indexOf(keyMatch[1].toUpperCase()) : 0;
         const nk = normalizeQuestionKey(q);
-        if (q.length < 12 || opts.some((o) => !o) || seenLocal.has(nk)) continue;
+        if (q.length < 12 || opts.some((o) => !o) || seenLocal.has(nk) || isTrashLibraryQuestion({ q, opts })) continue;
         seenLocal.add(nk);
         out.push({ q, opts, ans, topic: inferTopic(q), sourceTag: 'Thư viện', exp: 'Câu hỏi trích xuất từ đề bạn đã tải lên Thư Viện.' });
       }
@@ -4580,7 +4625,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
         else if (res.error) showToast(res.error, true);
         renderLibrary();
         await syncLibraryFromCloud(false);
-        // Do not auto-extract image questions into Game/Exam (Library stays clean for viewing/downloading!)
+        if (hasActiveAI()) extractQuestionsFromImageAsset(a.id, true);
       } catch (err) {
         showToast(`${isEn() ? 'Image save error:' : 'Lỗi lưu ảnh:'} ${err?.message || err}`, true);
       }
@@ -4658,7 +4703,8 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
             ${owner ? `
               <button class="btn-secondary" data-aid="${safeId}" onclick="startEditLibraryAsset(this.dataset.aid)">${isEn() ? '✏️ Rename / Category' : '✏️ Đổi tên / Phân loại'}</button>
               ${a.type === 'image'
-                ? `<button class="btn-secondary" data-aid="${safeId}" onclick="triggerAppendImages(this.dataset.aid)">${isEn() ? '➕ Add images' : '➕ Thêm nhiều ảnh'}</button>`
+                ? `<button class="btn-secondary" data-aid="${safeId}" onclick="triggerAppendImages(this.dataset.aid)">${isEn() ? '➕ Add images' : '➕ Thêm nhiều ảnh'}</button>
+                   <button class="btn-secondary" data-aid="${safeId}" onclick="extractQuestionsFromImageAsset(this.dataset.aid, false)">${isEn() ? '🔍 AI Qs from images' : '🔍 AI tạo câu hỏi từ ảnh'}</button>`
                 : (a.type === 'link'
                     ? ''
                     : `<button class="btn-secondary" data-aid="${safeId}" onclick="triggerReplaceFile(this.dataset.aid)">${isEn() ? '🔄 Replace file' : '🔄 Cập nhật file gốc'}</button>`)}
@@ -5136,6 +5182,7 @@ KHÔNG mặc định "ans": 0! Đảm bảo opts[ans] === correctText.`;
       const eBuf = getExamBuffer();
       const rawMcqs = pickFromPools(18, [
         { list: eBuf.mcqs || [], tag: 'Đệm AI', mutate: (rest) => { eBuf.mcqs = rest; } },
+        { list: libImageQuestions || [], tag: 'Ảnh Thư viện' },
         { list: libMcqs, tag: 'Thư viện' },
         { list: shuffle(THPT_MCQ_BANK), tag: 'VDC' }
       ], (x) => x.q);
@@ -6496,11 +6543,32 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
         return null;
       };
 
-      // Ưu tiên 1: Đệm AI theo đúng ngôn ngữ hiện tại (đã loại bỏ hoàn toàn câu ảnh Thư viện)
+      // Xen kẽ câu hỏi có HÌNH ẢNH từ Thư Viện Đề (đã cắt khéo với đệm lề an toàn & lọc bỏ bảng đáp án)
+      const hasAnyImg = (item) => Boolean(item && (item.img || item.croppedImg || (item.imgRef && isValidCropBox(item.imgRef.cropBox))));
+      const wantsImageTurn = (gameLevel % 3 === 0 || gameLevel % 3 === 2) && !hasAnyImg(currentGameQuestion);
+      if (wantsImageTurn) {
+        const gImgPool = gBuf.filter(hasAnyImg);
+        if (gImgPool.length) {
+          const pickedImg = pickBestFromPool(gImgPool, false);
+          if (pickedImg) {
+            const gi = gBuf.indexOf(pickedImg);
+            if (gi >= 0) gBuf.splice(gi, 1);
+            q = pickedImg;
+          }
+        }
+        if (!q && libImageQuestions.length) {
+          q = pickBestFromPool(shuffle(libImageQuestions.filter(hasAnyImg)), false);
+        }
+      }
+      // Ưu tiên 1: Đệm AI theo đúng ngôn ngữ hiện tại
       if (!q) {
         q = pickBestFromPool(gBuf, true);
       }
-      // Ưu tiên 2: Câu hỏi chữ tách từ Thư Viện Đề (đã đồng bộ đám mây)
+      // Ưu tiên 2: Câu hỏi hình ảnh / trích xuất từ Thư Viện Đề
+      if (!q && libImageQuestions.length) {
+        q = pickBestFromPool(shuffle(libImageQuestions), false);
+      }
+      // Ưu tiên 3: Câu hỏi chữ tách từ Thư Viện Đề (đã đồng bộ đám mây)
       if (!q && libraryCorpusText) {
         q = pickBestFromPool(shuffle(parseLibraryQuestions(libraryCorpusText)), false);
       }
