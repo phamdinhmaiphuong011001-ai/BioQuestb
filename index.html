@@ -4901,10 +4901,23 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định "ans": 0! Hãy phân bố ngẫu nhi�
       return examBufferPromise;
     }
 
+    function isDiacriticStrippedVietnamese(text) {
+      const s = String(text || '');
+      if (/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i.test(s)) return false;
+      const lower = s.toLowerCase();
+      const hits = lower.match(/\b(khi|noi|cua|khong|duoc|nhung|nao|sau|day|trong|giua|cau truc|chuc nang|dong mach|tinh mach|mao mach|huyet ap|te bao|sinh vat|thuc vat|dong vat|di truyen|kieu gen|kieu hinh|bien di|dot bien|quang hop|ho hap|nhan doi|phien ma|dich ma|giam phan|nguyen phan|tuan hoan|tieu hoa|bai tiet|mien dich)\b/g);
+      return Boolean(hits && hits.length >= 3);
+    }
+
     async function ensureGameBuffer(force = false) {
       if (gameBufferBusy && gameBufferPromise) return gameBufferPromise;
       const targetLang = appLang;
-      const buf = gameAiBuffers[targetLang] || gameAiBuffers.vi;
+      const rawBuf = gameAiBuffers[targetLang] || gameAiBuffers.vi;
+      // Purge any cached broken no-diacritic Vietnamese questions automatically
+      for (let i = rawBuf.length - 1; i >= 0; i--) {
+        if (isDiacriticStrippedVietnamese(rawBuf[i]?.q)) rawBuf.splice(i, 1);
+      }
+      const buf = rawBuf;
       if (!force && buf.length >= 12) { updateBufferBadges(); return; }
       if (!hasActiveAI()) {
         if (force) showToast(isEn() ? 'Owner Gemini API Key required to refill game buffer.' : 'Cần Gemini API Key (chủ sở hữu) để nạp đệm AI cho Game.', true);
@@ -4918,22 +4931,33 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định "ans": 0! Hãy phân bố ngẫu nhi�
 
       gameBufferPromise = (async () => {
         try {
-          const libContext = libraryCorpusText ? `\nTham khảo tư liệu thư viện:\n${libraryCorpusText.slice(0, 2200)}` : '';
+          const libContext = libraryCorpusText ? `\n${targetLang === 'en' ? 'Reference material:' : 'Tham khảo tư liệu thư viện:'}\n${libraryCorpusText.slice(0, 2200)}` : '';
           let totalAdded = 0;
 
           for (let attempt = 0; attempt < 3; attempt++) {
             const focusTopics = nextMicroTopics(targetLang, 10);
-            const bufSnippets = buf.slice(-25).map((x) => `${plainBioText(x.q).slice(0, 85)} [ĐA: ${plainBioText(x.opts?.[x.ans] || '').slice(0, 25)}]`);
+            const bufSnippets = buf.slice(-25).map((x) => `${plainBioText(x.q).slice(0, 85)} [A: ${plainBioText(x.opts?.[x.ans] || '').slice(0, 25)}]`);
             const recentAvoid = [...new Set([...recentAskedReadable.slice(-50), ...bufSnippets])].join('\n- ');
-            const prompt = `${targetLang === 'en' ? 'Create 10 completely NEW multiple-choice high-school Biology questions for Path of Medicine.' : 'Tạo 10 câu trắc nghiệm Sinh học THPT HOÀN TOÀN MỚI cho game Path of Medicine.'}
-${targetLang === 'en' ? 'Respond strictly in clear, natural English.' : 'Viết hoàn toàn bằng tiếng Việt rõ ràng, chuẩn xác.'}
+            const prompt = targetLang === 'en'
+              ? `Create 10 completely NEW multiple-choice high-school Biology questions for the game "Path of Medicine".
+STRICT LANGUAGE RULE: Write 100% in natural, fluent ENGLISH. NEVER output Vietnamese or romanized/unaccented Vietnamese.
+Write EXACTLY 1 question for EACH distinct topic below (10 questions = 10 different topics):
+${focusTopics.map((t, idx) => `${idx + 1}. ${t}`).join('\n')}
+Difficulty distribution: 2 easy, 5 medium, 3 hard.
+DO NOT repeat or paraphrase any question or answer from this recent list:
+- ${recentAvoid || '(none)'}${libContext}
+${BIO_NO_LATEX_RULE}
+Return a valid JSON array of exactly 10 objects: [{"q":"[Grade 10/11/12] ...","opts":["...","...","...","..."],"ans":2,"correctText":"<exact copy of the correct option text>","exp":"...","topic":"abo|mendel|morgan|molecular|physiology|ecology"}]
+MANDATORY GRADING RULE: DO NOT default to "ans": 0! Solve completely in "exp", copy the exact winning answer into "correctText", and set "ans" (0/1/2/3) so opts[ans] === correctText.`
+              : `Tạo 10 câu trắc nghiệm Sinh học THPT HOÀN TOÀN MỚI cho game Path of Medicine.
+QUY TẮC NGÔN NGỮ BẮT BUỘC: Viết 100% bằng TIẾNG VIỆT CÓ DẤU đầy đủ, chuẩn xác. TUYỆT ĐỐI KHÔNG viết tiếng Việt không dấu.
 BẮT BUỘC: Viết ĐÚNG 1 câu cho MỖI chủ đề riêng biệt sau (10 câu = 10 chủ đề khác hẳn nhau):
 ${focusTopics.map((t, idx) => `${idx + 1}. ${t}`).join('\n')}
 Phân hóa độ khó: ít câu dễ (2 dễ, 5 trung bình/hiểu, 3 khó/vận dụng cao).
 TUYỆT ĐỐI CẤM lặp lại câu hỏi, CẤM diễn đạt lại ý cũ, CẤM lặp lại cùng đáp án đúng với danh sách ĐÃ HỎI SAU:
 - ${recentAvoid || '(chưa có)'}${libContext}
 ${BIO_NO_LATEX_RULE}
-Trả về JSON mảng đúng 10 phần tử: [{"q":"[${targetLang === 'en' ? 'Grade' : 'Lớp'} 10/11/12] ...","opts":["...","...","...","..."],"ans":2,"correctText":"<chép chính xác nội dung đáp án đúng trong opts>","exp":"...","topic":"abo|mendel|morgan|molecular|physiology|ecology"}]
+Trả về JSON mảng đúng 10 phần tử: [{"q":"[Lớp 10/11/12] ...","opts":["...","...","...","..."],"ans":2,"correctText":"<chép chính xác nội dung đáp án đúng trong opts>","exp":"...","topic":"abo|mendel|morgan|molecular|physiology|ecology"}]
 QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra kết quả cuối cùng trong "exp", chép ĐÚNG kết quả đó vào "correctText", rồi đặt "ans" (0/1/2/3) sao cho opts[ans] === correctText.`;
             const temp = attempt === 0 ? 0.65 : attempt === 1 ? 0.85 : 0.95;
             const arr = parseRobustJson(await callGeminiAPI([{ text: prompt }], false, 3400, true, temp));
@@ -4943,6 +4967,7 @@ QUY TẮC CHẤM BẮT BUỘC: KHÔNG mặc định "ans": 0! Tự giải ra k�
               const localAns = new Set(buf.flatMap((x) => answerSignaturesFor(x)));
               for (const q of arr) {
                 if (!q?.q || !Array.isArray(q.opts) || q.opts.length !== 4) continue;
+                if (isDiacriticStrippedVietnamese(q.q) || q.opts.some((o) => isDiacriticStrippedVietnamese(o))) continue;
                 reconcileQuestionAnswer(q);
                 if (!Number.isInteger(q.ans) || q.ans < 0 || q.ans > 3) continue;
                 if (isDuplicateOrSimilar(q.q, localToks, localKeys)) continue;
