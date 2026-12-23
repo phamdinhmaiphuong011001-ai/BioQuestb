@@ -1787,14 +1787,25 @@
       // Prefer fast Flash-Lite models FIRST for speed (chat, game buffer & short calls); fallback to Flash for heavy work
       const isHeavyCall = maxTokens >= 5000;
       const deadModels = (window._bioquestDeadModels = window._bioquestDeadModels || new Set());
-      const defaultModels = (isHeavyCall
+      const cooldowns = (window._bioquestCooldownModels = window._bioquestCooldownModels || new Map());
+      const nowMs = Date.now();
+      const notCooling = (x) => (cooldowns.get(x) || 0) <= nowMs;
+      const rawDefaults = (isHeavyCall
         ? ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest']
-        : ['gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5-flash-lite', 'gemini-2.5-flash']
+        : ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-2.5-flash']
       ).filter((x) => !deadModels.has(x));
-      const baseList = window._bioquestWorkingGeminiModel && !deadModels.has(window._bioquestWorkingGeminiModel)
+      const freshDefaults = rawDefaults.filter(notCooling);
+      const defaultModels = freshDefaults.length ? freshDefaults : rawDefaults;
+      const baseList = window._bioquestWorkingGeminiModel && !deadModels.has(window._bioquestWorkingGeminiModel) && notCooling(window._bioquestWorkingGeminiModel)
         ? [window._bioquestWorkingGeminiModel, ...defaultModels.filter((x) => x !== window._bioquestWorkingGeminiModel)]
         : defaultModels.slice();
-      const modelList = baseList.length ? baseList : ['gemini-flash-lite-latest', 'gemini-2.5-flash'];
+      const modelList = baseList.length ? baseList : ['gemini-3.5-flash-lite', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+      // Ensure chat/contents never ends on a trailing 'model' turn (strictly rejected by Gemini 3.5!)
+      if (Array.isArray(payload.contents) && payload.contents.length > 1) {
+        while (payload.contents.length > 1 && payload.contents[payload.contents.length - 1]?.role === 'model') {
+          payload.contents.pop();
+        }
+      }
       const tried = new Set();
       let discovered = false;
       let attemptsUsed = 0;
@@ -1818,21 +1829,33 @@
         tried.add(m);
         attemptsUsed++;
         try {
-          const wantsFastNoThink = (isChat || maxTokens <= 3000) && /^gemini-(2\.5|3\.)/.test(m);
-          const reqBody = {
+          // Gemini 3.5 Flash-Lite STRICT RULES:
+          // - Rejects custom `temperature` -> omit temperature on 3.5 models!
+          // - Uses `thinkingLevel: 'MINIMAL'` instead of `thinkingBudget: 0`!
+          const isG35 = /^gemini-3\.5/i.test(m);
+          const isG25 = /^gemini-2\.5/i.test(m);
+          const genCfg = { ...payload.generationConfig };
+          if (isG35) {
+            delete genCfg.temperature;
+            if (isChat || maxTokens <= 3000) genCfg.thinkingConfig = { thinkingLevel: 'MINIMAL' };
+          } else if (isG25 && (isChat || maxTokens <= 3000)) {
+            genCfg.thinkingConfig = { thinkingBudget: 0 };
+          }
+          const reqBody = { ...payload, generationConfig: genCfg };
+          const minimalBody = {
             ...payload,
             generationConfig: {
-              ...payload.generationConfig,
-              ...(wantsFastNoThink ? { thinkingConfig: { thinkingBudget: 0 } } : {})
+              maxOutputTokens: genCfg.maxOutputTokens,
+              ...(genCfg.responseMimeType ? { responseMimeType: genCfg.responseMimeType } : {})
             }
           };
-          const reqTimeoutMs = isChat ? 8000 : (maxTokens <= 2500 ? 9500 : 15000);
+          const reqTimeoutMs = isChat ? 8500 : (maxTokens <= 2500 ? 10000 : 16000);
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`;
           let r = await fetchWithTimeout(endpoint, reqBody, reqTimeoutMs);
           let j = await r.json().catch(() => ({}));
-          // If a model rejects thinkingConfig, retry once cleanly without it
-          if (!r.ok && wantsFastNoThink && r.status === 400 && /thinking/i.test(j.error?.message || '')) {
-            r = await fetchWithTimeout(endpoint, payload, reqTimeoutMs);
+          // If a model rejects thinkingConfig or temperature (HTTP 400), retry once with minimal clean config
+          if (!r.ok && r.status === 400 && /thinking|temperature|top_?p|top_?k|invalid argument|unsupported/i.test(j.error?.message || '')) {
+            r = await fetchWithTimeout(endpoint, minimalBody, reqTimeoutMs);
             j = await r.json().catch(() => ({}));
           }
           if (r.ok) {
@@ -1855,7 +1878,9 @@
               : `Gemini API Key không hợp lệ hoặc bị giới hạn (${errMsg}). Hãy kiểm tra lại key trên Google AI Studio.`);
           }
           if (r.status === 429 || errStatus === 'RESOURCE_EXHAUSTED') {
-            lastErr = isEn() ? `Quota exceeded on ${m}. Trying fallback...` : `Model ${m} hết lượt gọi tạm thời (429).`;
+            cooldowns.set(m, Date.now() + 45000);
+            window._bioquestLast429At = Date.now();
+            lastErr = isEn() ? `Quota exceeded on ${m} (429).` : `Model ${m} hết lượt gọi tạm thời (429).`;
             continue;
           }
           // Remember retired/404 models so we never waste time retrying them; cap discovery to 2 fast candidates
@@ -4976,6 +5001,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố đáp án đúng ng
       const needTf = Math.max(0, 4 - (buf.tfs?.length || 0));
       const needShort = Math.max(0, 6 - (buf.shorts?.length || 0));
       if (!force && needMcq <= 4 && needTf <= 1 && needShort <= 1) { updateBufferBadges(); return; }
+      if (!force && window._bioquestLast429At && Date.now() - window._bioquestLast429At < 30000) { updateBufferBadges(); return; }
       if (!hasActiveAI()) {
         if (force) showToast(isEn() ? 'Owner Gemini API Key required to refill AI buffer.' : 'Cần Gemini API Key (chủ sở hữu) để nạp đệm câu hỏi AI.', true);
         updateBufferBadges();
@@ -5087,6 +5113,7 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định "ans": 0! Hãy phân bố ngẫu nhi�
       }
       const buf = rawBuf;
       if (!force && buf.length >= 12) { updateBufferBadges(); return; }
+      if (!force && window._bioquestLast429At && Date.now() - window._bioquestLast429At < 30000) { updateBufferBadges(); return; }
       if (!hasActiveAI()) {
         if (force) showToast(isEn() ? 'Owner Gemini API Key required to refill game buffer.' : 'Cần Gemini API Key (chủ sở hữu) để nạp đệm AI cho Game.', true);
         updateBufferBadges();
@@ -7263,8 +7290,19 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
           sess.messages.push({ role: 'bot', text: reply });
         }
       } catch (e) {
-        const fb = offlineDrCodaReply(txt);
-        sess.messages.push({ role: 'bot', text: `${fb}\n\n_(Lỗi AI: ${e.message})_`, isError: true });
+        const msg = String(e?.message || e || '');
+        if (/429|RESOURCE_EXHAUSTED|hết lượt|Quota/i.test(msg)) {
+          sess.messages.push({
+            role: 'bot',
+            text: isEn()
+              ? `⏳ Gemini AI hit the temporary rate limit (429) on the Free Tier — please wait ~20–60 seconds and try again!\n\n_(Detail: ${msg})_`
+              : `⏳ Gemini AI đang chạm giới hạn lượt gọi tạm thời (lỗi **429** của gói miễn phí). Bạn đợi khoảng **20–60 giây** rồi gửi lại nhé!\n\n_(Chi tiết: ${msg})_`,
+            isError: true
+          });
+        } else {
+          const fb = offlineDrCodaReply(txt);
+          sess.messages.push({ role: 'bot', text: `${fb}\n\n_(Lỗi AI: ${msg})_`, isError: true });
+        }
       } finally {
         chatBusy = false;
         document.getElementById('chatSendBtn').disabled = false;
@@ -7657,9 +7695,13 @@ LƯU Ý BẮT BUỘC: KHÔNG mặc định ans=0. Phân bố ngẫu nhiên 0/1/2
       renderWikiGrid();
       setLabMode('abo');
       ensureGameLoop();
-      // Chủ động nạp đệm AI ngay khi vào app (nếu có AI Proxy / Key)
+      // Chủ động nạp đệm AI ngay khi vào app — so le 2.5s để không bắn 2 request cùng lúc gây 429!
       ensureGameBuffer(false);
-      ensureExamBuffer(false);
+      setTimeout(() => {
+        if (!window._bioquestLast429At || Date.now() - window._bioquestLast429At > 30000) {
+          ensureExamBuffer(false);
+        }
+      }, 2500);
     });
   </script>
 </body>
